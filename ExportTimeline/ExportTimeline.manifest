@@ -1,0 +1,10 @@
+{
+	"autodeskProduct": "Fusion360",
+	"type": "script",
+	"author": "",
+	"description": {
+		"": "Export the active design's timeline, parameters and component tree to a JSON file."
+	},
+	"supportedOS": "windows|mac",
+	"editEnabled": true
+}
