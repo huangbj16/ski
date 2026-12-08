@@ -24,7 +24,7 @@ A handheld, snow- and splash-proof controller case for Claude designed for singl
 | **FR-1** | Single-handed operation in bulky ski gloves (or thinner photographer gloves) | Oversized 24 mm concave thumbstick cap; two 15 mm back-button plungers protruding 6 mm with tactile ridge on Upper button for blind differentiation. |
 | **FR-2** | Palm-filling ergonomic grip | Contoured control-handle silhouette (flared bottom pinky pommel, tapered palm waist, bulbous top thumb head, rounded palm-filling back — no flat back). |
 | **FR-3** | Blind operation — no screen, speaker, mic, or power-button openings | Eliminates unnecessary leak paths; only the joystick and two back buttons penetrate the shell. |
-| **FR-4** | Tool-free quick opening on the slope | Hinged clamshell + stainless over-center toggle latch so the user can swap in a warm spare M5StickS3 from an inside pocket (or charge via USB-C indoors) with no loose screws to drop in snow. |
+| **FR-4** | External power bank + tool-free quick opening on the slope | External USB-C power bank stays warm inside the skier's jacket pocket, feeding the M5StickS3's bottom USB-C port through a clamped split-seam `5.5 mm` cable exit channel (`X = 0, Y = 0`, bottom `-Z`) with a `22 mm` internal bottom plug/Grove pocket. Hinged clamshell + stainless toggle latch still allows tool-free opening for servicing or swapping M5StickS3s. |
 | **FR-5** | Snow-, wet-glove-, and splash-proof | Full underwater submersion is **not** required. Cold-weather performance down to freezing ski temps is required. |
 | **FR-6** | Anti-drop wrist tether | Integrated bottom wrist-strap lug (`10 × 5 mm` slot) sized for a purchased adjustable camera/GoPro wrist lanyard that cinches over ski gloves. |
 | **FR-7** | Flush hardware integration | Hinge must not dig into the palm; screw head and locknut must stay recessed inside the grip contour. |
@@ -93,7 +93,8 @@ A handheld, snow- and splash-proof controller case for Claude designed for singl
 | `btn_cap_d` (I) | **`12.0 mm`** | **STL-VERIFIED** | Native button top cap ~`12.0 mm` dia (`~17.8 mm` bezel collar), NOT `6.5 mm` |
 | `btn_offset_z` | `6.0 mm` | DESIGN (tunable) | Vertical Z offset of Dual Button Unit for hand/glove ergonomics |
 | `stack_gap` | `1.0 mm` | DESIGN | Gap between M5StickS3 back and Dual Button Unit front |
-| `cable_pocket_h` (M) | **`14.0 mm`** | **MEASURED** | Bottom internal pocket for Grove HY2.0-4P cable loop + tied balloon neck |
+| `cable_pocket_h` (M) | **`22.0 mm`** | **DESIGN (v7)** | Deepened bottom internal pocket for USB-C plug/boot + Grove HY2.0-4P loop + tied balloon neck (was `14.0 mm` in v5/v6) |
+| `usb_exit_d` | **`5.5 mm`** | **DESIGN (v7)** | Clamped split-seam bottom USB-C cable exit channel (`X = 0, Y = 0`, fits round or flat retractable 60W USB-C cables) |
 | `wall` | `3.0 mm` | DESIGN | Minimum PETG shell wall thickness |
 | `clr_xy` / `clr_front` / `clr_top` | `2.0 mm` | DESIGN | Internal balloon + print tolerance clearances |
 | `back_plunger_gap` | `1.0 mm` | DESIGN | Space between native button tip and inner back wall for balloon + captive flange |

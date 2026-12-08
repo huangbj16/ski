@@ -4,12 +4,12 @@ The agent reads this at the start of every session and updates it at the end. Ke
 
 ## Where things stand
 
-- Latest version: `v6` (`versions/case_v06_stl_verified.f3d`, 9 bodies, 0 overlaps)
+- Latest version: `v7` (`versions/case_v07_usbc_exit.f3d`, 9 bodies, 0 overlaps)
 - Target deadline: **2026-12-21** (working v1 ready for skiing)
-- Last session stopped at: Built **`v6`** (`10_v6_stl_verified.py`) synced to official M5Stack STLs (`hardware/StickS3.stl` & `hardware/Unit_Dual_Button.stl`) + measured `A = 77.0 mm`: `joy_h = 29 mm`, `Back Shell` cavity deepened `+1.5 mm` (`Y = 14.0 mm`), and back plungers upgraded to `18 × 10 mm` horizontal rounded trigger paddles at the exact `14.0 mm` pitch (`23 mm` & `37 mm` from Grove end, `3.2 mm` PETG bridge). Verified 0 overlaps, rendered `renders/v06_*.png`, saved `versions/case_v06_stl_verified.f3d`, and re-exported all 5 printable STLs into `stl/`.
+- Last session stopped at: Built **`v7`** (`11_v7_usbc_exit.py`) adding external USB-C power bank support (`cable_pocket_h = 22.0 mm` bottom pocket + `5.5 mm` clamped split-seam USB-C cable exit channel at `X = 0, Y = 0` through the bottom dome, `3.25 mm` behind the wrist-strap lug). Verified 0 overlaps, rendered `renders/v07_*.png`, saved `versions/case_v07_usbc_exit.f3d`, and re-exported all 5 printable STLs into `stl/`.
 - Not done or not verified:
+  - Commit & push `v7` to `origin/main` when requested.
   - Measure remaining Joystick HAT dims (`B, C, D, E`) and PATIKIL 1.5" toggle latch (`J, K1/K2, L`).
-  - Commit & push `v6` (`case_v06_stl_verified.f3d`, updated `stl/*.stl`, `renders/v06_*.png`, `10_v6_stl_verified.py`) to `origin/main`.
   - Build v2 waterproof upgrade (2.0 mm Buna-N O-ring perimeter groove + clamped local latex membrane bezels).
 
 ## Goal
