@@ -1,8 +1,10 @@
 # Talks to the StickS3 and the Joystick Hat.
 # Everything that only works on the real device lives here.
 
+import time
+
 import M5
-from M5 import BtnA, BtnB, Power
+from M5 import BtnA, BtnB, Imu, Power
 from hardware import I2C, Pin
 from hat import JoystickHat
 
@@ -14,6 +16,28 @@ def start():
     M5.begin()
     # The hat connector's 5V power is off by default on the StickS3.
     Power.setExtOutput(True)
+
+
+def read_motion():
+    """
+    The StickS3's built-in motion sensor.
+    Returns (accel, gyro): accel (x, y, z) in g, gyro (x, y, z) in degrees per second.
+    """
+    return Imu.getAccel(), Imu.getGyro()
+
+
+class Clock:
+    """Milliseconds since start. Unlike time.ticks_ms(), it never wraps back to 0."""
+
+    def __init__(self):
+        self.last_tick = time.ticks_ms()
+        self.ms = 0
+
+    def now(self):
+        tick = time.ticks_ms()
+        self.ms += time.ticks_diff(tick, self.last_tick)
+        self.last_tick = tick
+        return self.ms
 
 
 class Controller:

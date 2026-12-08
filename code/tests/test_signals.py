@@ -5,17 +5,33 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 import config
 import signals
 
-MOTORS = list(config.MOTORS)
+PROFILE = config.FIVE_BUZZERS
+MOTORS = list(PROFILE["motors"])
 
 
-def run(x=0.0, y=0.0, click=False, a=False, b=False, connected=True):
-    inputs = signals.make_inputs(x, y, click, a, b, connected)
-    return signals.decide(config.SIGNALS, MOTORS, config.STRENGTHS, inputs)
+def run(x=0.0, y=0.0, click=False, a=False, b=False, connected=True, fall=False):
+    inputs = signals.make_inputs(x, y, click, a, b, connected, fall)
+    return signals.decide(PROFILE["signals"], MOTORS, config.STRENGTHS, inputs)
 
 
 class TestDefaultSettings(unittest.TestCase):
     def test_settings_have_no_typos(self):
-        self.assertEqual(signals.check_settings(config.SIGNALS, MOTORS, config.STRENGTHS), [])
+        self.assertEqual(signals.check_profiles(config.PROFILES, config.STRENGTHS, config.PROFILE_BUTTON), [])
+
+    def test_fall_is_emergency(self):
+        strengths, names = run(fall=True)
+        self.assertEqual(names, ["FALL"])
+        self.assertTrue(all(s == 100 for s in strengths.values()))
+
+    def test_eleven_buzzer_left_reaches_down_the_arm(self):
+        profile = config.ELEVEN_BUZZERS
+        def strongest(x):
+            inputs = signals.make_inputs(x=x)
+            strengths, _ = signals.decide(profile["signals"], list(profile["motors"]), config.STRENGTHS, inputs)
+            return [m for m, s in strengths.items() if s > 0]
+        self.assertEqual(strongest(-0.3), ["left_arm_1"])
+        self.assertEqual(strongest(-0.6), ["left_arm_2"])
+        self.assertEqual(strongest(-0.9), ["left_arm_3"])
 
     def test_idle_keeps_pace(self):
         strengths, names = run()
@@ -58,7 +74,7 @@ class TestCustomSettings(unittest.TestCase):
             {"name": "A", "when": "always", "buzz": ["m"], "strength": "weak"},
             {"name": "B", "when": "always", "buzz": ["m"], "strength": "strong"},
         ]
-        strengths, names = signals.decide(rules, ["m"], config.STRENGTHS, signals.make_inputs(0, 0, False, False, False, True))
+        strengths, names = signals.decide(rules, ["m"], config.STRENGTHS, signals.make_inputs())
         self.assertEqual((strengths["m"], names), (config.STRENGTHS["weak"], ["A"]))
 
     def test_typos_are_reported(self):
@@ -66,8 +82,17 @@ class TestCustomSettings(unittest.TestCase):
             {"name": "X", "when": "sideways", "buzz": ["nose"], "strength": "loud"},
             {"name": "Y", "when": "up"},
         ]
-        problems = signals.check_settings(rules, MOTORS, config.STRENGTHS)
+        problems = signals.check_signals(rules, MOTORS, config.STRENGTHS)
         self.assertEqual(len(problems), 4)
+
+    def test_profile_button_cannot_be_a_signal(self):
+        profile = {"name": "P", "motors": {"m": {"x": 0, "y": 0}},
+                   "signals": [{"name": "X", "when": "button_b", "buzz": ["m"], "strength": "weak"}]}
+        problems = signals.check_profiles([profile], config.STRENGTHS, "button_b")
+        self.assertEqual(len(problems), 1)
+
+    def test_empty_profiles(self):
+        self.assertEqual(len(signals.check_profiles([], config.STRENGTHS, "button_b")), 1)
 
     def test_deadzone(self):
         self.assertEqual(signals.to_amount(5, 127, 0.1), 0.0)

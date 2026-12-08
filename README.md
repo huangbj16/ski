@@ -9,21 +9,35 @@ to bright red (full strength).
 
 ## Changing what the signals mean
 
-**Only edit [`config.py`](config.py).** It has four sections:
+**Only edit [`config.py`](config.py).** It has five sections:
 
 1. **Strengths**: names for vibration levels (`weak`, `medium`, `strong`) and their numbers.
-2. **Motors**: one line per motor and where it appears on screen. Add or delete lines to change the count.
-3. **Signals**: "when the joystick does X, buzz these motors at this strength". Signals higher in the list win.
-4. **Testing**: which button pretends the connection dropped.
+2. **Profiles**: each profile is a complete setup with its own motors (and where they're drawn
+   on screen) and signals ("when the joystick does X, buzz these motors at this strength";
+   signals higher in the list win).
+3. **Switching profiles**: which profiles the side button cycles through, in order.
+4. **Fall detection**: which method to use and its thresholds.
+5. **Testing**: an optional button that pretends the connection dropped.
 
 If you make a typo (for example a motor name that doesn't exist), the StickS3
 shows a "Fix config.py" message with what's wrong.
 
+## The screen
+
+- **Top:** the current profile's name, and a dot that's green when connected and red when not.
+- **Middle:** the wearer from behind, with a circle for each motor.
+- **Bottom:** the signals that are active right now.
+
 ## Default behaviour
+
+Press the **side button (B)** to switch between the two profiles.
+
+**"5 buzzers"** (the current design): three across the chest, one on each arm.
 
 | Controller action             | Signal       | Motors                      |
 |-------------------------------|--------------|-----------------------------|
-| Connection lost / hold **B**  | EMERGENCY    | all, strong                 |
+| Connection lost               | EMERGENCY    | all, strong                 |
+| Fall detected                 | FALL         | all, strong                 |
 | Push joystick all the way up  | EMERGENCY    | all, strong                 |
 | Press front button **A**      | STOP         | right arm, strong           |
 | Pull joystick down            | SLOW DOWN    | left arm, strong            |
@@ -32,19 +46,39 @@ shows a "Fix config.py" message with what's wrong.
 | Push left (a little / a lot)  | LEFT / SHARP LEFT  | left chest, weak / strong   |
 | Push right (a little / a lot) | RIGHT / SHARP RIGHT | right chest, weak / strong |
 
+**"11 buzzers"** (the original design): two stop motors, three across the chest, three down each arm.
+
+| Controller action             | Signal       | Motors                      |
+|-------------------------------|--------------|-----------------------------|
+| Connection lost / fall / all the way up | EMERGENCY / FALL | all, strong |
+| Press front button **A**      | STOP         | both stop motors            |
+| Pull joystick down            | SLOW DOWN    | whole chest, strong         |
+| Click joystick in             | SPEED UP     | whole chest, weak           |
+| Push left (further = further down the arm) | LEFT 1 / 2 / 3 | left arm motor 1, 2 or 3 |
+| Push right (same idea)        | RIGHT 1 / 2 / 3 | right arm motor 1, 2 or 3 |
+
 There's no wireless link yet. For now, "connection lost" means the joystick
-hat can't be read (e.g. it was unplugged) or the fake-disconnect button is held.
+hat can't be read (for example, it was unplugged).
+
+## Fall detection
+
+The StickS3's built-in motion sensor watches for falls. There are five methods to choose
+from with `FALL_DETECTOR` in `config.py`; the default, `"impact_then_still"`, looks for a hard
+jolt followed by the stick lying still. **[docs/fall-detection.md](docs/fall-detection.md)**
+summarises the research each method comes from, what it means for skiing, and how to tune it.
 
 ## Files
 
 | File | What it does |
 |------|--------------|
 | `config.py`  | All settings. Edit this one. |
-| `main.py`    | The main loop: read joystick, decide, show. |
+| `main.py`    | The main loop: read the controls, decide, show. Also switches profiles. |
 | `signals.py` | Turns joystick input into motor strengths. Plain Python, no hardware. |
-| `device.py`  | Reads the joystick and buttons. Real motor output goes in `set_motor()`. |
-| `screen.py`  | Draws the body and motors. |
-| `tests/`     | Laptop tests for `signals.py` and the default settings. |
+| `falls.py`   | The fall detection methods. Plain Python, no hardware. |
+| `device.py`  | Reads the joystick, buttons and motion sensor. Real motor output goes in `set_motor()`. |
+| `screen.py`  | Draws the body, motors and text. |
+| `tests/`     | Laptop tests for `signals.py`, `falls.py` and the default settings. |
+| `docs/`      | Background reading, such as the fall detection research. |
 
 ## Putting it on the StickS3
 
@@ -62,7 +96,7 @@ uvx mpremote resume exec "import esp32; n = esp32.NVS('uiflow'); n.set_u8('boot_
 **Every time you change the code:** copy the files over, then restart the stick:
 
 ```bash
-uvx mpremote resume cp config.py main.py signals.py device.py screen.py :/flash/
+uvx mpremote resume cp config.py main.py signals.py falls.py device.py screen.py :/flash/
 ```
 
 ```bash

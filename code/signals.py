@@ -4,12 +4,13 @@
 # on a laptop. The flow is:
 #
 #   raw joystick + buttons  ->  make_inputs()  ->  "how much" each trigger is active (0.0 - 1.0)
-#   inputs + SIGNALS        ->  decide()       ->  strength for every motor, plus active signal names
+#   inputs + a profile's signals  ->  decide()  ->  strength for every motor, plus active signal names
 
 DEFAULT_HOW_FAR = (0.5, 1.0)
 
 TRIGGERS = (
     "connection_lost",
+    "fall_detected",
     "up", "down", "left", "right",
     "joystick_click",
     "button_a",
@@ -26,13 +27,15 @@ def to_amount(reading, max_reading, deadzone):
     return amount
 
 
-def make_inputs(x, y, joystick_click, button_a, button_b, connected):
+def make_inputs(x=0.0, y=0.0, joystick_click=False, button_a=False, button_b=False,
+                connected=True, fall_detected=False):
     """
     Describe the controller state as {trigger: how much, from 0.0 to 1.0}.
     x and y go from -1.0 to 1.0 (right and up are positive).
     """
     return {
         "connection_lost": 0.0 if connected else 1.0,
+        "fall_detected": 1.0 if fall_detected else 0.0,
         "up": max(0.0, y),
         "down": max(0.0, -y),
         "right": max(0.0, x),
@@ -86,11 +89,33 @@ def decide(signals, motor_names, strengths, inputs):
     return motor_strengths, active_names
 
 
-def check_settings(signals, motor_names, strengths):
+def check_profiles(profiles, strengths, profile_button):
     """
-    Look for typos in config.py. Returns a list of plain-English problems
-    (empty if everything looks fine).
+    Look for typos in config.py's profiles. Returns a list of plain-English
+    problems (empty if everything looks fine).
     """
+    if not profiles:
+        return ["PROFILES is empty: list at least one profile"]
+
+    problems = []
+    for number, profile in enumerate(profiles, start=1):
+        missing = [key for key in ("name", "motors", "signals") if key not in profile]
+        if missing:
+            problems.append('Profile #{} is missing "{}"'.format(number, missing[0]))
+            continue
+
+        for problem in check_signals(profile["signals"], list(profile["motors"]), strengths):
+            problems.append("{}: {}".format(profile["name"], problem))
+
+        for signal in profile["signals"]:
+            if signal.get("when") == profile_button:
+                problems.append('{}: "{}" uses {}, which switches profiles'.format(
+                    profile["name"], signal.get("name"), profile_button))
+    return problems
+
+
+def check_signals(signals, motor_names, strengths):
+    """Look for typos in one profile's signals."""
     problems = []
     for number, signal in enumerate(signals, start=1):
         where = "Signal #{} ({})".format(number, signal.get("name", "no name"))

@@ -11,8 +11,13 @@ LINE_HEIGHT = 22
 
 # Screen areas for text: (x, y, width, height).
 # The whole area is wiped before new text is drawn, so no old text is left behind.
-STATUS_AREA = (0, 0, WIDTH, 28)                # "LINK OK" / "NO LINK" at the top
+PROFILE_AREA = (0, 0, WIDTH - 22, 28)          # profile name at the top
 SIGNAL_AREA = (0, 172, WIDTH, HEIGHT - 172)    # active signal names under the body
+
+# Connection dot in the top-right corner: green = connected, red = not.
+LINK_DOT = (WIDTH - 11, 13, 6)                 # (x, y, radius)
+LINK_OK_COLOR = 0x00C000
+LINK_LOST_COLOR = 0xFF0000
 
 
 def blend(color_a, color_b, fraction):
@@ -39,8 +44,7 @@ def draw_body():
     Lcd.drawLine(106, 70, 122, 135, c)              # right arm
 
 
-def draw_motor(name, strength):
-    spot = config.MOTORS[name]
+def draw_motor(spot, strength):
     Lcd.fillCircle(spot["x"], spot["y"], config.MOTOR_RADIUS, motor_color(strength))
     Lcd.drawCircle(spot["x"], spot["y"], config.MOTOR_RADIUS, config.BODY_OUTLINE_COLOR)
 
@@ -54,6 +58,11 @@ def write_lines(lines, area, color):
     Lcd.setTextColor(color, config.BACKGROUND_COLOR)
     for row, line in enumerate(lines):
         Lcd.drawString(line, x + 3, y + 2 + row * LINE_HEIGHT)
+
+
+def draw_link_dot(connected):
+    x, y, radius = LINK_DOT
+    Lcd.fillCircle(x, y, radius, LINK_OK_COLOR if connected else LINK_LOST_COLOR)
 
 
 def show_problems(problems):
@@ -77,7 +86,13 @@ class Screen:
 
     def __init__(self):
         Lcd.setRotation(0)
+        self.motors = {}
+
+    def show_profile(self, profile):
+        """Start again with a new profile: redraw the body, its motors and its name."""
+        self.motors = profile["motors"]
         draw_body()
+        write_lines([profile["name"]], PROFILE_AREA, config.TEXT_COLOR)
         self.shown_strengths = {}
         self.shown_names = None
         self.shown_connected = None
@@ -85,7 +100,7 @@ class Screen:
     def update(self, motor_strengths, signal_names, connected):
         for name, strength in motor_strengths.items():
             if self.shown_strengths.get(name) != strength:
-                draw_motor(name, strength)
+                draw_motor(self.motors[name], strength)
                 self.shown_strengths[name] = strength
 
         if signal_names != self.shown_names:
@@ -93,8 +108,5 @@ class Screen:
             self.shown_names = signal_names
 
         if connected != self.shown_connected:
-            if connected:
-                write_lines(["LINK OK"], STATUS_AREA, 0x00C000)
-            else:
-                write_lines(["NO LINK"], STATUS_AREA, 0xFF0000)
+            draw_link_dot(connected)
             self.shown_connected = connected
