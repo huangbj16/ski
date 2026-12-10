@@ -1,25 +1,84 @@
-# Step 08 (read-only): Export all 5 printable bodies to stl/ as high-refinement STL files
-# for slicing in Bambu Studio / PrusaSlicer. Excludes Hardware stand-ins.
+# Step 08 (read-only): Export all 5 printable bodies to stl/ as high-refinement binary STL files
+# pre-oriented flat on the build plate (min_z = 0, centered in X/Y) for slicing in Bambu Studio / PrusaSlicer.
+# Excludes Hardware stand-ins.
+#
+# Print orientations applied (proper right-handed rotations, preserving outward triangle normals):
+#   - Front Shell & Back Shell: upright bottom-up on Z = -27.0 mm flat base -> identity (x, y, z)
+#   - Joystick Cap: thumb-face down (Y = -31.0 -> Z = 0, shaft socket pointing +Z) -> +90 deg X (x, -z, y)
+#   - Upper/Lower Button Plungers: inner-flange/nub down (Y = +12.9 -> Z = 0, paddle +Z) -> +90 deg X (x, -z, y)
+
+import struct
+
+
+def _rot_identity(v):
+    return v
+
+
+def _rot_x_plus90(v):
+    return (v[0], -v[2], v[1])
 
 
 PRINTABLE = [
-    ('Front Shell', 'Front Shell', 'front_shell.stl'),
-    ('Back Shell', 'Back Shell', 'back_shell.stl'),
-    ('Joystick Cap', 'Joystick Cap', 'joystick_cap.stl'),
-    ('Upper Button Plunger', 'Upper Button Plunger', 'upper_button_plunger.stl'),
-    ('Lower Button Plunger', 'Lower Button Plunger', 'lower_button_plunger.stl'),
+    ('Front Shell', 'Front Shell', 'front_shell.stl', _rot_identity),
+    ('Back Shell', 'Back Shell', 'back_shell.stl', _rot_identity),
+    ('Joystick Cap', 'Joystick Cap', 'joystick_cap.stl', _rot_x_plus90),
+    ('Upper Button Plunger', 'Upper Button Plunger', 'upper_button_plunger.stl', _rot_x_plus90),
+    ('Lower Button Plunger', 'Lower Button Plunger', 'lower_button_plunger.stl', _rot_x_plus90),
 ]
+
+
+def _reorient_binary_stl(path, rot_fn):
+    with open(path, 'rb') as f:
+        header = f.read(80)
+        count_bytes = f.read(4)
+        count = struct.unpack('<I', count_bytes)[0]
+        tris = []
+        mins = [1e9, 1e9, 1e9]
+        maxs = [-1e9, -1e9, -1e9]
+        for _ in range(count):
+            data = struct.unpack('<12fH', f.read(50))
+            n = rot_fn(data[0:3])
+            v1 = rot_fn(data[3:6])
+            v2 = rot_fn(data[6:9])
+            v3 = rot_fn(data[9:12])
+            attr = data[12]
+            for v in (v1, v2, v3):
+                for i in range(3):
+                    if v[i] < mins[i]:
+                        mins[i] = v[i]
+                    if v[i] > maxs[i]:
+                        maxs[i] = v[i]
+            tris.append((n, v1, v2, v3, attr))
+
+    # Center X/Y around 0 and ground min_z = 0.0
+    dx = -(mins[0] + maxs[0]) / 2.0
+    dy = -(mins[1] + maxs[1]) / 2.0
+    dz = -mins[2]
+    with open(path, 'wb') as f:
+        f.write(header)
+        f.write(count_bytes)
+        for n, v1, v2, v3, attr in tris:
+            f.write(struct.pack(
+                '<12fH',
+                n[0], n[1], n[2],
+                v1[0] + dx, v1[1] + dy, v1[2] + dz,
+                v2[0] + dx, v2[1] + dy, v2[2] + dz,
+                v3[0] + dx, v3[1] + dy, v3[2] + dz,
+                attr,
+            ))
+    return (round(maxs[0] - mins[0], 2), round(maxs[1] - mins[1], 2), round(maxs[2] - mins[2], 2)), count
 
 
 def run(_context: str):
     folder = out_dir('stl')
     em = design.exportManager
-    for cname, bname, fname in PRINTABLE:
+    for cname, bname, fname, rot_fn in PRINTABLE:
         b = body(cname, bname)
         path = os.path.join(folder, fname)
         opts = em.createSTLExportOptions(b, path)
         opts.meshRefinement = adsk.fusion.MeshRefinementSettings.MeshRefinementHigh
         ok = em.execute(opts)
         size = os.path.getsize(path) if os.path.exists(path) else 0
-        log('stl:', fname, 'ok=', ok, 'bytes=', size, path)
+        dims, tris = _reorient_binary_stl(path, rot_fn) if ok and size > 84 else ((0, 0, 0), 0)
+        log('stl:', fname, 'ok=', ok, 'tris=', tris, 'size_mm=', dims, 'bytes=', size, path)
     finish()

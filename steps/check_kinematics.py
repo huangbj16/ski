@@ -1,0 +1,102 @@
+# Read-only kinematic check:
+#   1. Sweep Back Shell around the hinge axis (X=-20, Y=0) from 0..120 deg
+#      and verify 0.000 mm3 collision with Front Shell (tests both hinge knuckles and USB-C clamping tongue).
+#   2. Press Upper & Lower Button Plungers inward (-0.8 mm in Y) vs Back Shell, plus report exact
+#      gap/travel margin between the plunger flange, actuator nub, and Dual Button Unit shroud rim (Y=12.6).
+#   3. Slide Joystick Cap ±4.0 mm (±X, ±Z, diagonal) and center-click +0.8 mm in Y (design estimates —
+#      verify with calipers!) and check collision against BOTH Front Shell AND the Joystick HAT body face.
+
+tbm = adsk.fusion.TemporaryBRepManager.get()
+
+
+def _world_copy(cname, bname):
+    b = body(cname, bname)
+    occ = occ_of(b.parentComponent)
+    t = tbm.copy(b)
+    if occ is not None:
+        tbm.transform(t, occ.transform2 if hasattr(occ, 'transform2') else occ.transform)
+    return t
+
+
+def _intersect_info(ta, tb):
+    a2 = tbm.copy(ta)
+    try:
+        tbm.booleanOperation(a2, tbm.copy(tb), adsk.fusion.BooleanTypes.IntersectionBooleanType)
+        if not a2 or a2.volume <= 0:
+            return 0.0, None
+        bb = a2.boundingBox
+        box = [[round(v / MM, 2) for v in (bb.minPoint.x, bb.minPoint.y, bb.minPoint.z)],
+               [round(v / MM, 2) for v in (bb.maxPoint.x, bb.maxPoint.y, bb.maxPoint.z)]]
+        return a2.volume * 1000.0, box
+    except Exception:
+        return -1.0, None
+
+
+def run(_context: str):
+    tf = _world_copy('Front Shell', 'Front Shell')
+    tb = _world_copy('Back Shell', 'Back Shell')
+    tjc = _world_copy('Joystick Cap', 'Joystick Cap')
+    tup = _world_copy('Upper Button Plunger', 'Upper Button Plunger')
+    tlo = _world_copy('Lower Button Plunger', 'Lower Button Plunger')
+    that = _world_copy('Hardware', 'Joystick HAT')
+    tbtn = _world_copy('Hardware', 'Dual Button Unit')
+
+    # 1. Hinge swing: rotate Back Shell around (X=-20, Y=0) Z-axis from 0..150 deg
+    origin = P(-20.0, 0.0, 0.0)
+    z_axis = adsk.core.Vector3D.create(0, 0, 1)
+    for deg in [5, 15, 30, 60, 90, 120]:
+        m = adsk.core.Matrix3D.create()
+        m.setToRotation(math.radians(deg), z_axis, origin)
+        tb_rot = tbm.copy(tb)
+        tbm.transform(tb_rot, m)
+        v, box = _intersect_info(tf, tb_rot)
+        log('hinge %3d deg: vol=%8.3f mm3  bbox=%s' % (deg, v, box))
+
+    # 2. Plunger press travel (-0.8 mm in Y) vs Back Shell and each other
+    m_press = adsk.core.Matrix3D.create()
+    m_press.translation = adsk.core.Vector3D.create(0, -0.8 * MM, 0)
+    for name, tp in [('Upper', tup), ('Lower', tlo)]:
+        tp2 = tbm.copy(tp)
+        tbm.transform(tp2, m_press)
+        v, box = _intersect_info(tb, tp2)
+        log('plunger press (-0.8 mm Y) %s vs Back Shell: %.4f mm3  bbox=%s' % (name, v, box))
+    v, box = _intersect_info(tup, tlo)
+    log('plunger Upper vs Lower overlap: %.4f mm3' % v)
+
+    # Report exact actuation clearances vs Dual Button Unit shroud rim (Y = max_y of stand-in)
+    y_shroud = tbtn.boundingBox.maxPoint.y / MM
+    y_nub_tip = tup.boundingBox.minPoint.y / MM
+    y_flange_in = y_nub_tip + 0.8
+    log('plunger clearance check: shroud_y=%.2f, nub_tip_y=%.2f (gap=%.2f), flange_in_y=%.2f (max travel to shroud=%.2f -> nub reaches Y=%.2f)'
+        % (y_shroud, y_nub_tip, y_nub_tip - y_shroud, y_flange_in, y_flange_in - y_shroud, y_nub_tip - (y_flange_in - y_shroud)))
+
+    # 3. Sliding Joystick Cap: ±4.0 mm lateral slide (±X, ±Z, diagonal) + simultaneous +0.8 mm center-click
+    #    Check against BOTH Front Shell AND Joystick HAT body face (Y = -joy_d)
+    y_hat_face = -pv('joy_d')
+    y_cap_nose = tjc.boundingBox.maxPoint.y / MM
+    log('joystick nose clearance check: HAT_face_y=%.2f, cap_nose_y=%.2f (gap=%.2f mm -> margin after 0.8 mm click = %.2f mm)'
+        % (y_hat_face, y_cap_nose, y_hat_face - y_cap_nose, (y_hat_face - y_cap_nose) - 0.8))
+    for label, dx, dy, dz in [
+        ('slide +X 4.0 mm', 4.0, 0.0, 0.0),
+        ('slide -X 4.0 mm', -4.0, 0.0, 0.0),
+        ('slide +Z 4.0 mm', 0.0, 0.0, 4.0),
+        ('slide -Z 4.0 mm', 0.0, 0.0, -4.0),
+        ('center-click +0.8 mm Y', 0.0, 0.8, 0.0),
+        ('slide +Z 4.0 mm + click +0.8 mm Y', 0.0, 0.8, 4.0),
+        ('slide +X/+Z 4.0 mm diag + click +0.8 mm Y', 2.83, 0.8, 2.83),
+    ]:
+        m = adsk.core.Matrix3D.create()
+        m.translation = adsk.core.Vector3D.create(dx * MM, dy * MM, dz * MM)
+        t2 = tbm.copy(tjc)
+        tbm.transform(t2, m)
+        v_shell, box_s = _intersect_info(tf, t2)
+        log('joystick %s vs Front Shell: %.4f mm3  bbox=%s' % (label, v_shell, box_s))
+    # Direct center-click collision test vs Joystick HAT body (at +0.8 mm and +1.0 mm)
+    for dy_click in [0.8, 1.0]:
+        m = adsk.core.Matrix3D.create()
+        m.translation = adsk.core.Vector3D.create(0.0, dy_click * MM, 0.0)
+        t2 = tbm.copy(tjc)
+        tbm.transform(t2, m)
+        v_hat, box_h = _intersect_info(that, t2)
+        log('joystick click +%.1f mm Y vs Joystick HAT: %.4f mm3  bbox=%s' % (dy_click, v_hat, box_h))
+    finish()

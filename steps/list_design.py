@@ -8,8 +8,14 @@ def run(_context: str):
     tl = timeline()
     if tl is not None:
         healthy = adsk.fusion.FeatureHealthStates.HealthyFeatureHealthState
-        bad = [(it.index, it.name, it.errorOrWarningMessage) for it in timeline_items()
-               if it.healthState != healthy]
+        bad = []
+        for it in timeline_items():
+            if it.healthState != healthy:
+                try:
+                    idx = it.index
+                except Exception:
+                    idx = -1
+                bad.append((idx, it.name, it.errorOrWarningMessage))
         log('unhealthy items (groups looked inside):', len(bad))
         for row in bad:
             log('  unhealthy', row)

@@ -4,13 +4,13 @@ The agent reads this at the start of every session and updates it at the end. Ke
 
 ## Where things stand
 
-- Latest version: `v7` (`versions/case_v07_usbc_exit.f3d`, 9 bodies, 0 overlaps)
+- Latest version: `v9` (`versions/case_v09_sliding_joy_cap.f3d`, 9 bodies, 0 overlaps, 0 unhealthy timeline items)
 - Target deadline: **2026-12-21** (working v1 ready for skiing)
-- Last session stopped at: Built **`v7`** (`11_v7_usbc_exit.py`) adding external USB-C power bank support (`cable_pocket_h = 22.0 mm` bottom pocket + `5.5 mm` clamped split-seam USB-C cable exit channel at `X = 0, Y = 0` through the bottom dome, `3.25 mm` behind the wrist-strap lug). Verified 0 overlaps, rendered `renders/v07_*.png`, saved `versions/case_v07_usbc_exit.f3d`, and re-exported all 5 printable STLs into `stl/`.
+- Last session stopped at: Built **`v8`** (`12_v8_cradles_and_printability.py`) and **`v9`** (`13_v9_sliding_joystick_cap.py`) — full 3D cradles (`Front Shell` `Z = -0.5..77.2 mm`, `Y = -14.5 mm` edge ribs; `Back Shell` closed above `Z = 54.5 mm`, `15 mm` Grove notch, `stack_gap = 0.6 mm`), bottom-up printability (`Z = -27.0 mm` flat base, 45° `-Z` undersides), coaxial USB-C lay-in U-slot (`Y = -9.9 mm`) + hinge-arc-cleared clamping tongue, flush lower-back wrist-strap lug, `50°` `-X` hinge-opening relief bevel, lower-profile sliding `Joystick Cap` (`13.5 mm` tall, `Y = -14.5..-28.0 mm`, `Ø 7.5 mm` nose, `Ø 4.30 mm` / `3.35 mm` D-flat socket), and offset `18 × 9 mm` back trigger paddles (`Z = 25.5 & 46.5 mm`) with asymmetric captive flanges + centered `Ø 9 × 0.8 mm` nubs. Verified `0` static overlaps, `0.0000 mm³` kinematic clearance (`0–90°` hinge sweep, plunger press, simultaneous `±4.0 mm` joystick slide + `+0.8 mm` center-click), rendered `renders/v08_*.png` & `renders/v09_*.png`, saved `versions/case_v09_sliding_joy_cap.f3d`, and exported all 5 pre-oriented, grounded (`min_z = 0`) STLs to `stl/`.
 - Not done or not verified:
-  - Commit & push `v7` to `origin/main` when requested.
-  - Measure remaining Joystick HAT dims (`B, C, D, E`) and PATIKIL 1.5" toggle latch (`J, K1/K2, L`).
-  - Build v2 waterproof upgrade (2.0 mm Buna-N O-ring perimeter groove + clamped local latex membrane bezels).
+  - Test print all 5 pre-oriented `v9` STLs in `stl/` and check fit with physical electronics + ski gloves.
+  - Measure PATIKIL 1.5" toggle latch (`J, K1/K2, L`) and dedicated ski USB-C plug on arrival.
+  - Waterproof v2 subproject (`SPEC_V2_WATERPROOF.md`, `fingercot-versions/`): Stage 1 bench/freezer test **Coupons 1–3** built & exported (`fingercot-versions/versions/coupons_v01_stage1.f3d`, 9 pre-oriented STLs in `fingercot-versions/stl/`, `0` overlaps, `0.0000 mm³` kinematic clearance, sized for CONOVOZON Medium nitrile finger cots `B0BNJDT8M5`) — print & test Coupons 1–3, then build Coupon 4 (USB-C) and full v2 CAD.
 
 ## Goal
 
@@ -42,7 +42,7 @@ A handheld, snow- and splash-proof controller case for Claude used while skiing 
 - Handheld, operable with bulky ski gloves (or thinner photographer gloves): joystick cap and back buttons must stick out and be easy to find and actuate by feel.
 - Tool-free opening/closing on the slope (no loose bolts/screws to drop in snow).
 - Snow-, wet-glove-, and splash-proof (full underwater submersion is NOT required).
-- No external USB-C cutout, no screen window, and no mic/speaker/power-button holes.
+- Coaxial bottom USB-C cable exit (`5.5 mm` lay-in U-slot at `X = 0, Y = -9.9 mm` with hinge-arc-cleared clamping tongue); no screen window and no mic/speaker/power-button holes.
 - Integrated, sturdy **wrist strap loop**.
 - **Parameterized dimensions**: Every unmeasured M5Stack dimension AND the back-button vertical offset (`btn_offset_z`) must be named Fusion user parameters so they can be updated once parts are measured or after a hand-fit test.
 - Aside from being comfortably handheld, no strict outer size or weight limit.
