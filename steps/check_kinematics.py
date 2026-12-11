@@ -63,27 +63,26 @@ def run(_context: str):
     v, box = _intersect_info(tup, tlo)
     log('plunger Upper vs Lower overlap: %.4f mm3' % v)
 
-    # Report exact actuation clearances vs Dual Button Unit shroud rim (Y = max_y of stand-in)
+    # Report exact flat-flange actuation clearance vs Dual Button Unit shroud rim (Y = max_y of stand-in)
     y_shroud = tbtn.boundingBox.maxPoint.y / MM
-    y_nub_tip = tup.boundingBox.minPoint.y / MM
-    y_flange_in = y_nub_tip + 0.8
-    log('plunger clearance check: shroud_y=%.2f, nub_tip_y=%.2f (gap=%.2f), flange_in_y=%.2f (max travel to shroud=%.2f -> nub reaches Y=%.2f)'
-        % (y_shroud, y_nub_tip, y_nub_tip - y_shroud, y_flange_in, y_flange_in - y_shroud, y_nub_tip - (y_flange_in - y_shroud)))
+    y_flange_in = tup.boundingBox.minPoint.y / MM
+    log('plunger flat-flange check: standin_y=%.2f, flange_in_y=%.2f (gap=%.2f mm)'
+        % (y_shroud, y_flange_in, y_flange_in - y_shroud))
 
-    # 3. Sliding Joystick Cap: ±4.0 mm lateral slide (±X, ±Z, diagonal) + simultaneous +0.8 mm center-click
+    # 3. Sliding Joystick Cap: ±4.0 mm lateral slide (±X, ±Z, diagonal) + measured +0.30 mm center-click
     #    Check against BOTH Front Shell AND Joystick HAT body face (Y = -joy_d)
     y_hat_face = -pv('joy_d')
     y_cap_nose = tjc.boundingBox.maxPoint.y / MM
-    log('joystick nose clearance check: HAT_face_y=%.2f, cap_nose_y=%.2f (gap=%.2f mm -> margin after 0.8 mm click = %.2f mm)'
-        % (y_hat_face, y_cap_nose, y_hat_face - y_cap_nose, (y_hat_face - y_cap_nose) - 0.8))
+    log('joystick nose clearance check: HAT_face_y=%.2f, cap_nose_y=%.2f (gap=%.2f mm -> margin after 0.30 mm click = %.2f mm)'
+        % (y_hat_face, y_cap_nose, y_hat_face - y_cap_nose, (y_hat_face - y_cap_nose) - 0.30))
     for label, dx, dy, dz in [
         ('slide +X 4.0 mm', 4.0, 0.0, 0.0),
         ('slide -X 4.0 mm', -4.0, 0.0, 0.0),
         ('slide +Z 4.0 mm', 0.0, 0.0, 4.0),
         ('slide -Z 4.0 mm', 0.0, 0.0, -4.0),
-        ('center-click +0.8 mm Y', 0.0, 0.8, 0.0),
-        ('slide +Z 4.0 mm + click +0.8 mm Y', 0.0, 0.8, 4.0),
-        ('slide +X/+Z 4.0 mm diag + click +0.8 mm Y', 2.83, 0.8, 2.83),
+        ('center-click +0.30 mm Y', 0.0, 0.30, 0.0),
+        ('slide +Z 4.0 mm + click +0.30 mm Y', 0.0, 0.30, 4.0),
+        ('slide +X/+Z 4.0 mm diag + click +0.30 mm Y', 2.83, 0.30, 2.83),
     ]:
         m = adsk.core.Matrix3D.create()
         m.translation = adsk.core.Vector3D.create(dx * MM, dy * MM, dz * MM)
@@ -91,12 +90,12 @@ def run(_context: str):
         tbm.transform(t2, m)
         v_shell, box_s = _intersect_info(tf, t2)
         log('joystick %s vs Front Shell: %.4f mm3  bbox=%s' % (label, v_shell, box_s))
-    # Direct center-click collision test vs Joystick HAT body (at +0.8 mm and +1.0 mm)
-    for dy_click in [0.8, 1.0]:
+    # Direct center-click collision test vs Joystick HAT body (measured 0.30 mm + 0.50 mm margin)
+    for dy_click in [0.30, 0.50]:
         m = adsk.core.Matrix3D.create()
         m.translation = adsk.core.Vector3D.create(0.0, dy_click * MM, 0.0)
         t2 = tbm.copy(tjc)
         tbm.transform(t2, m)
         v_hat, box_h = _intersect_info(that, t2)
-        log('joystick click +%.1f mm Y vs Joystick HAT: %.4f mm3  bbox=%s' % (dy_click, v_hat, box_h))
+        log('joystick click +%.2f mm Y vs Joystick HAT: %.4f mm3  bbox=%s' % (dy_click, v_hat, box_h))
     finish()

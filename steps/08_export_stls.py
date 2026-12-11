@@ -1,11 +1,12 @@
-# Step 08 (read-only): Export all 5 printable bodies to stl/ as high-refinement binary STL files
+# Step 08 (read-only): Export all 6 printable bodies to stl/ as high-refinement binary STL files
 # pre-oriented flat on the build plate (min_z = 0, centered in X/Y) for slicing in Bambu Studio / PrusaSlicer.
 # Excludes Hardware stand-ins.
 #
 # Print orientations applied (proper right-handed rotations, preserving outward triangle normals):
-#   - Front Shell & Back Shell: upright bottom-up on Z = -27.0 mm flat base -> identity (x, y, z)
-#   - Joystick Cap: thumb-face down (Y = -31.0 -> Z = 0, shaft socket pointing +Z) -> +90 deg X (x, -z, y)
-#   - Upper/Lower Button Plungers: inner-flange/nub down (Y = +12.9 -> Z = 0, paddle +Z) -> +90 deg X (x, -z, y)
+#   - Front Shell & Back Shell: upright bottom-up on Z = -45.0 mm flat base -> identity (x, y, z)
+#   - Joystick Cap (Option 1 compact captive): inner flange DOWN (Y=-14.3 -> Z=0, bowl +Z) -> -90 deg X (x, z, -y)
+#   - Joystick Cap Wide Crown (Option 2 snap-on): flat underside DOWN (Y=-26.2 -> Z=0, ribs +Z) -> -90 deg X (x, z, -y)
+#   - Upper/Lower Button Plungers: flat inner flange DOWN (Y=+15.2 -> Z=0, paddle +Z) -> +90 deg X (x, -z, y)
 
 import struct
 
@@ -18,10 +19,15 @@ def _rot_x_plus90(v):
     return (v[0], -v[2], v[1])
 
 
+def _rot_x_minus90(v):
+    return (v[0], v[2], -v[1])
+
+
 PRINTABLE = [
     ('Front Shell', 'Front Shell', 'front_shell.stl', _rot_identity),
     ('Back Shell', 'Back Shell', 'back_shell.stl', _rot_identity),
-    ('Joystick Cap', 'Joystick Cap', 'joystick_cap.stl', _rot_x_plus90),
+    ('Joystick Cap', 'Joystick Cap', 'joystick_cap.stl', _rot_x_minus90),
+    ('Joystick Cap Wide Crown', 'Joystick Cap Wide Crown', 'joystick_cap_wide_crown.stl', _rot_x_minus90),
     ('Upper Button Plunger', 'Upper Button Plunger', 'upper_button_plunger.stl', _rot_x_plus90),
     ('Lower Button Plunger', 'Lower Button Plunger', 'lower_button_plunger.stl', _rot_x_plus90),
 ]
@@ -50,7 +56,6 @@ def _reorient_binary_stl(path, rot_fn):
                         maxs[i] = v[i]
             tris.append((n, v1, v2, v3, attr))
 
-    # Center X/Y around 0 and ground min_z = 0.0
     dx = -(mins[0] + maxs[0]) / 2.0
     dy = -(mins[1] + maxs[1]) / 2.0
     dz = -mins[2]

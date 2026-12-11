@@ -4,12 +4,13 @@ The agent reads this at the start of every session and updates it at the end. Ke
 
 ## Where things stand
 
-- Latest version: `v9` (`versions/case_v09_sliding_joy_cap.f3d`, 9 bodies, 0 overlaps, 0 unhealthy timeline items)
+- Latest version: `v10` (`versions/case_v10_caliper_verified.f3d`, 9 bodies, 0 overlaps, 0 unhealthy timeline items)
 - Target deadline: **2026-12-21** (working v1 ready for skiing)
-- Last session stopped at: Built **`v8`** (`12_v8_cradles_and_printability.py`) and **`v9`** (`13_v9_sliding_joystick_cap.py`) — full 3D cradles (`Front Shell` `Z = -0.5..77.2 mm`, `Y = -14.5 mm` edge ribs; `Back Shell` closed above `Z = 54.5 mm`, `15 mm` Grove notch, `stack_gap = 0.6 mm`), bottom-up printability (`Z = -27.0 mm` flat base, 45° `-Z` undersides), coaxial USB-C lay-in U-slot (`Y = -9.9 mm`) + hinge-arc-cleared clamping tongue, flush lower-back wrist-strap lug, `50°` `-X` hinge-opening relief bevel, lower-profile sliding `Joystick Cap` (`13.5 mm` tall, `Y = -14.5..-28.0 mm`, `Ø 7.5 mm` nose, `Ø 4.30 mm` / `3.35 mm` D-flat socket), and offset `18 × 9 mm` back trigger paddles (`Z = 25.5 & 46.5 mm`) with asymmetric captive flanges + centered `Ø 9 × 0.8 mm` nubs. Verified `0` static overlaps, `0.0000 mm³` kinematic clearance (`0–90°` hinge sweep, plunger press, simultaneous `±4.0 mm` joystick slide + `+0.8 mm` center-click), rendered `renders/v08_*.png` & `renders/v09_*.png`, saved `versions/case_v09_sliding_joy_cap.f3d`, and exported all 5 pre-oriented, grounded (`min_z = 0`) STLs to `stl/`.
+- Last session stopped at: Built **`v10`** (`14_v10_caliper_verified.py`) incorporating all physical `v9` print findings & caliper measurements: widened top hinge screw-head channel (`entry_d` `6.2 → 7.4 mm` for `5.39 mm` M3 head), reduced Back Shell wrist-strap lug Z-height (`10.0 → 8.5 mm` for `9 mm` clip), widened USB-C U-slot & clamping tongue (`5.5 → 5.8 mm` for `5.6 mm` jacket / `25.8 mm` boot / `3.5 mm` cord), switched Joystick Cap to symmetric double-flat socket (`Ø 4.30 mm` / `3.35 mm` across opposite parallel flats for measured `Ø 4.00 / 3.04 mm` shaft, `0.30 mm` real click stroke, nose `Y = -14.3 mm`), and replaced back button plungers with support-free flat `24.0 × 17.5 × 1.2 mm` flanges (`Y = 13.8..15.0 mm`, `0.6 mm` center gap) + tighter anti-rocking `18.3 × 9.3 mm` shafts (`0.25 mm`/side). Verified `0` static overlaps, `0.0000 mm³` across all 17 kinematic checks (including Joystick Cap vs Joystick HAT at `+0.30 / +0.50 mm` click), inspected `renders/v10_*.png`, saved `versions/case_v10_caliper_verified.f3d`, and exported all 5 pre-oriented, grounded (`min_z = 0`) STLs to `stl/`.
 - Not done or not verified:
-  - Test print all 5 pre-oriented `v9` STLs in `stl/` and check fit with physical electronics + ski gloves.
-  - Measure PATIKIL 1.5" toggle latch (`J, K1/K2, L`) and dedicated ski USB-C plug on arrival.
+  - Test print all 5 pre-oriented `v10` STLs in `stl/` (`Joystick Cap` and both `Button Plungers` now print 100% support-free!).
+  - Track down and measure PATIKIL 1.5" toggle latch (`J, K1/K2, L`).
+  - Commit & push `v10` to `origin/main` when requested.
   - Waterproof v2 subproject (`SPEC_V2_WATERPROOF.md`, `fingercot-versions/`): Stage 1 bench/freezer test **Coupons 1–3** built & exported (`fingercot-versions/versions/coupons_v01_stage1.f3d`, 9 pre-oriented STLs in `fingercot-versions/stl/`, `0` overlaps, `0.0000 mm³` kinematic clearance, sized for CONOVOZON Medium nitrile finger cots `B0BNJDT8M5`) — print & test Coupons 1–3, then build Coupon 4 (USB-C) and full v2 CAD.
 
 ## Goal
