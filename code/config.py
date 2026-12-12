@@ -12,7 +12,7 @@
 
 
 # ---------------------------------------------------------------------
-#  1. VIBRATION STRENGTHS (shared by every profile)
+#  1. VIBRATION STRENGTHS AND PULSES (shared by every profile)
 #     Give each strength level a name and a number.
 #     0 = off, 100 = as strong as the motor can go.
 # ---------------------------------------------------------------------
@@ -23,12 +23,18 @@ STRENGTHS = {
     "strong": 100,
 }
 
+# Ways to pulse (buzz on and off). Seconds on, then seconds off, repeating.
+PULSES = {
+    "fast": {"on_seconds": 0.15, "off_seconds": 0.15},
+    "slow": {"on_seconds": 0.4,  "off_seconds": 0.4},
+}
+
 
 # ---------------------------------------------------------------------
 #  2. PROFILES
 #     A profile is one complete setup: which motors there are, and what
-#     each joystick movement makes them do. You can have as many as you
-#     like and switch between them with the side button (see section 3).
+#     each control makes them do. You can have as many as you like and
+#     switch between them with the side button (see section 3).
 #
 #     Each profile has:
 #
@@ -43,12 +49,17 @@ STRENGTHS = {
 #     "signals"  Each signal means: WHEN something happens, BUZZ some
 #                motors at a STRENGTH.
 #
-#        "name"      Text shown on the screen while the signal is active.
+#        "name"      Text shown on the screen while the signal is on.
 #        "when"      What triggers it. One of:
 #                      "connection_lost"  the controller lost contact
 #                      "fall_detected"    the fall detector went off (section 4)
 #                      "up", "down", "left", "right"   joystick pushed that way
+#                                         (up = forward, away from you)
 #                      "joystick_click"   joystick pressed in
+#                      "top_button"       top button of the 2-button unit, on its own
+#                      "bottom_button"    bottom button of the 2-button unit, on its own
+#                      "both_buttons"     both buttons of the 2-button unit together
+#                      "any_button"       either button of the 2-button unit, or both
 #                      "button_a"         big button on the front of the StickS3
 #                      "button_b"         side button (only if it isn't the PROFILE_BUTTON)
 #                      "always"           all the time (useful as a default)
@@ -58,13 +69,80 @@ STRENGTHS = {
 #                    If you leave it out, it means (0.5, 1.0): "at least halfway".
 #        "buzz"      A list of motor names from "motors", or "all".
 #        "strength"  A strength name from section 1.
+#        "lasts"     (optional) Buzz for this many seconds from the moment
+#                    it's triggered, then stop, even if it's still happening.
+#                    Without it, the signal buzzes for as long as it happens.
+#        "pulse"     (optional) A pulse name from section 1, to buzz on and
+#                    off instead of steadily.
 #
 #        ORDER MATTERS: if two signals want the same motor at the same time,
 #        the one HIGHER UP in the list wins. Put the most important ones first.
+#
+#     Not possible yet: noticing that a motor has died. That needs the
+#     motor side to report back, which will come with the wireless link.
 # ---------------------------------------------------------------------
 
-FIVE_BUZZERS = {
-    "name": "5 buzzers",
+# Signals every plan shares. Each plan lists them first, so they win.
+CONNECTION_ALARM = {"name": "NO CONNECTION", "when": "connection_lost", "buzz": "all", "strength": "strong", "lasts": 2}
+FALL_ALARM       = {"name": "FALL",          "when": "fall_detected",   "buzz": "all", "strength": "strong"}
+
+
+PLAN_1 = {
+    "name": "Plan 1",
+
+    "motors": {
+        "chest_left":  {"x": 44,  "y": 95},
+        "chest_right": {"x": 90,  "y": 95},
+        "left_arm":    {"x": 14,  "y": 150},
+        "right_arm":   {"x": 120, "y": 150},
+    },
+
+    "signals": [
+        CONNECTION_ALARM,
+        FALL_ALARM,
+        {"name": "EMERGENCY STOP", "when": "up",   "how_far": (0.5, 1.0), "buzz": ["right_arm"], "strength": "strong", "lasts": 1},
+        {"name": "STOP",           "when": "down", "how_far": (0.5, 1.0), "buzz": ["left_arm"],  "strength": "strong", "pulse": "fast"},
+
+        {"name": "SPEED UP",  "when": "top_button",    "buzz": ["left_arm"], "strength": "weak"},
+        {"name": "SLOW DOWN", "when": "bottom_button", "buzz": ["left_arm"], "strength": "strong"},
+
+        {"name": "SHARP LEFT",  "when": "left",  "how_far": (0.7, 1.0), "buzz": ["chest_left"],  "strength": "strong"},
+        {"name": "LEFT",        "when": "left",  "how_far": (0.2, 0.7), "buzz": ["chest_left"],  "strength": "weak"},
+        {"name": "SHARP RIGHT", "when": "right", "how_far": (0.7, 1.0), "buzz": ["chest_right"], "strength": "strong"},
+        {"name": "RIGHT",       "when": "right", "how_far": (0.2, 0.7), "buzz": ["chest_right"], "strength": "weak"},
+    ],
+}
+
+
+PLAN_2 = {
+    "name": "Plan 2",
+
+    "motors": {
+        "chest_left":  {"x": 44,  "y": 95},
+        "chest_right": {"x": 90,  "y": 95},
+        "left_arm":    {"x": 14,  "y": 150},
+        "right_arm":   {"x": 120, "y": 150},
+    },
+
+    "signals": [
+        CONNECTION_ALARM,
+        FALL_ALARM,
+        {"name": "EMERGENCY STOP", "when": "any_button",     "buzz": ["right_arm"], "strength": "strong", "lasts": 1},
+        {"name": "STOP",           "when": "joystick_click", "buzz": ["left_arm"],  "strength": "strong", "pulse": "fast"},
+
+        {"name": "SPEED UP",  "when": "up",   "how_far": (0.3, 1.0), "buzz": ["left_arm"], "strength": "weak"},
+        {"name": "SLOW DOWN", "when": "down", "how_far": (0.3, 1.0), "buzz": ["left_arm"], "strength": "strong"},
+
+        {"name": "SHARP LEFT",  "when": "left",  "how_far": (0.7, 1.0), "buzz": ["chest_left"],  "strength": "strong"},
+        {"name": "LEFT",        "when": "left",  "how_far": (0.2, 0.7), "buzz": ["chest_left"],  "strength": "weak"},
+        {"name": "SHARP RIGHT", "when": "right", "how_far": (0.7, 1.0), "buzz": ["chest_right"], "strength": "strong"},
+        {"name": "RIGHT",       "when": "right", "how_far": (0.2, 0.7), "buzz": ["chest_right"], "strength": "weak"},
+    ],
+}
+
+
+PLAN_3 = {
+    "name": "Plan 3",
 
     "motors": {
         "chest_left":   {"x": 40,  "y": 95},
@@ -75,65 +153,74 @@ FIVE_BUZZERS = {
     },
 
     "signals": [
-        # --- Emergency: every motor on, full strength ---
-        {"name": "EMERGENCY", "when": "connection_lost",                        "buzz": "all", "strength": "strong"},
-        {"name": "FALL",      "when": "fall_detected",                          "buzz": "all", "strength": "strong"},
-        {"name": "EMERGENCY", "when": "up",              "how_far": (0.8, 1.0), "buzz": "all", "strength": "strong"},
+        CONNECTION_ALARM,
+        FALL_ALARM,
+        {"name": "EMERGENCY STOP", "when": "both_buttons",   "buzz": ["right_arm"], "strength": "strong", "lasts": 1},
+        {"name": "STOP",           "when": "joystick_click", "buzz": ["left_arm"],  "strength": "strong", "pulse": "fast"},
 
-        # --- Normal stop: right arm ---
-        {"name": "STOP",      "when": "button_a",       "buzz": ["right_arm"], "strength": "strong"},
+        {"name": "SPEED UP",  "when": "top_button",    "buzz": ["left_arm"], "strength": "weak"},
+        {"name": "SLOW DOWN", "when": "bottom_button", "buzz": ["left_arm"], "strength": "strong"},
 
-        # --- Speed: left arm ---
-        {"name": "SLOW DOWN", "when": "down",           "buzz": ["left_arm"],  "strength": "strong"},
-        {"name": "SPEED UP",  "when": "joystick_click", "buzz": ["left_arm"],  "strength": "weak"},
-        {"name": "KEEP PACE", "when": "always",         "buzz": ["left_arm"],  "strength": "medium"},
-
-        # --- Direction: across the chest. Push further for a sharper turn. ---
-        {"name": "SHARP LEFT",  "when": "left",  "how_far": (0.7, 1.0), "buzz": ["chest_left"],  "strength": "strong"},
-        {"name": "LEFT",        "when": "left",  "how_far": (0.2, 0.7), "buzz": ["chest_left"],  "strength": "weak"},
-        {"name": "SHARP RIGHT", "when": "right", "how_far": (0.7, 1.0), "buzz": ["chest_right"], "strength": "strong"},
-        {"name": "RIGHT",       "when": "right", "how_far": (0.2, 0.7), "buzz": ["chest_right"], "strength": "weak"},
+        {"name": "STRAIGHT",    "when": "up",    "how_far": (0.3, 1.0), "buzz": ["chest_middle"], "strength": "medium"},
+        {"name": "SHARP LEFT",  "when": "left",  "how_far": (0.7, 1.0), "buzz": ["chest_left"],   "strength": "strong"},
+        {"name": "LEFT",        "when": "left",  "how_far": (0.2, 0.7), "buzz": ["chest_left"],   "strength": "weak"},
+        {"name": "SHARP RIGHT", "when": "right", "how_far": (0.7, 1.0), "buzz": ["chest_right"],  "strength": "strong"},
+        {"name": "RIGHT",       "when": "right", "how_far": (0.2, 0.7), "buzz": ["chest_right"],  "strength": "weak"},
     ],
 }
 
 
-ELEVEN_BUZZERS = {
-    "name": "11 buzzers",
+PLAN_4 = {
+    "name": "Plan 4",
 
     "motors": {
-        "stop_left":    {"x": 44,  "y": 74},
-        "stop_right":   {"x": 90,  "y": 74},
-        "chest_left":   {"x": 44,  "y": 112},
-        "chest_middle": {"x": 67,  "y": 112},
-        "chest_right":  {"x": 90,  "y": 112},
-        "left_arm_1":   {"x": 23,  "y": 92},
-        "left_arm_2":   {"x": 17,  "y": 116},
-        "left_arm_3":   {"x": 11,  "y": 140},
-        "right_arm_1":  {"x": 111, "y": 92},
-        "right_arm_2":  {"x": 117, "y": 116},
-        "right_arm_3":  {"x": 123, "y": 140},
+        "left_arm":  {"x": 14,  "y": 150},
+        "right_arm": {"x": 120, "y": 150},
     },
 
     "signals": [
-        # --- Emergency: every motor on, full strength ---
-        {"name": "EMERGENCY", "when": "connection_lost",                        "buzz": "all", "strength": "strong"},
-        {"name": "FALL",      "when": "fall_detected",                          "buzz": "all", "strength": "strong"},
-        {"name": "EMERGENCY", "when": "up",              "how_far": (0.8, 1.0), "buzz": "all", "strength": "strong"},
+        CONNECTION_ALARM,
+        FALL_ALARM,
+        # Both buttons, or anything on the joystick except left/right.
+        {"name": "EMERGENCY STOP", "when": "both_buttons",   "buzz": "all", "strength": "strong", "lasts": 1},
+        {"name": "EMERGENCY STOP", "when": "up",             "buzz": "all", "strength": "strong", "lasts": 1},
+        {"name": "EMERGENCY STOP", "when": "down",           "buzz": "all", "strength": "strong", "lasts": 1},
+        {"name": "EMERGENCY STOP", "when": "joystick_click", "buzz": "all", "strength": "strong", "lasts": 1},
 
-        # --- Normal stop: the two stop motors ---
-        {"name": "STOP",      "when": "button_a", "buzz": ["stop_left", "stop_right"], "strength": "strong"},
+        {"name": "LEFT",  "when": "top_button",    "buzz": ["left_arm"],  "strength": "strong"},
+        {"name": "LEFT",  "when": "left",  "how_far": (0.2, 1.0), "buzz": ["left_arm"],  "strength": "strong"},
+        {"name": "RIGHT", "when": "bottom_button", "buzz": ["right_arm"], "strength": "strong"},
+        {"name": "RIGHT", "when": "right", "how_far": (0.2, 1.0), "buzz": ["right_arm"], "strength": "strong"},
+    ],
+}
 
-        # --- Speed: across the chest ---
-        {"name": "SLOW DOWN", "when": "down",           "buzz": ["chest_left", "chest_middle", "chest_right"], "strength": "strong"},
-        {"name": "SPEED UP",  "when": "joystick_click", "buzz": ["chest_left", "chest_middle", "chest_right"], "strength": "weak"},
 
-        # --- Direction: further left/right reaches further down that arm ---
-        {"name": "LEFT 3",  "when": "left",  "how_far": (0.8, 1.0), "buzz": ["left_arm_3"],  "strength": "strong"},
-        {"name": "LEFT 2",  "when": "left",  "how_far": (0.5, 0.8), "buzz": ["left_arm_2"],  "strength": "strong"},
-        {"name": "LEFT 1",  "when": "left",  "how_far": (0.2, 0.5), "buzz": ["left_arm_1"],  "strength": "strong"},
-        {"name": "RIGHT 3", "when": "right", "how_far": (0.8, 1.0), "buzz": ["right_arm_3"], "strength": "strong"},
-        {"name": "RIGHT 2", "when": "right", "how_far": (0.5, 0.8), "buzz": ["right_arm_2"], "strength": "strong"},
-        {"name": "RIGHT 1", "when": "right", "how_far": (0.2, 0.5), "buzz": ["right_arm_1"], "strength": "strong"},
+PLAN_5 = {
+    "name": "Plan 5",
+
+    "motors": {
+        "chest_left":   {"x": 40,  "y": 95},
+        "chest_middle": {"x": 67,  "y": 95},
+        "chest_right":  {"x": 94,  "y": 95},
+        "left_arm":     {"x": 14,  "y": 150},
+        "right_arm":    {"x": 120, "y": 150},
+    },
+
+    "signals": [
+        CONNECTION_ALARM,
+        FALL_ALARM,
+        {"name": "EMERGENCY STOP", "when": "bottom_button",  "buzz": ["right_arm"], "strength": "strong", "lasts": 1},
+        {"name": "EMERGENCY STOP", "when": "both_buttons",   "buzz": ["right_arm"], "strength": "strong", "lasts": 1},
+        {"name": "STOP",           "when": "joystick_click", "buzz": ["left_arm"],  "strength": "strong", "pulse": "fast"},
+
+        {"name": "SLOW DOWN", "when": "down", "how_far": (0.1, 1.0), "buzz": ["left_arm"], "strength": "strong"},
+        {"name": "SPEED UP",  "when": "top_button",                  "buzz": ["left_arm"], "strength": "weak"},
+
+        {"name": "STRAIGHT",    "when": "up",    "how_far": (0.3, 1.0), "buzz": ["chest_middle"], "strength": "medium"},
+        {"name": "SHARP LEFT",  "when": "left",  "how_far": (0.7, 1.0), "buzz": ["chest_left"],   "strength": "strong"},
+        {"name": "LEFT",        "when": "left",  "how_far": (0.2, 0.7), "buzz": ["chest_left"],   "strength": "weak"},
+        {"name": "SHARP RIGHT", "when": "right", "how_far": (0.7, 1.0), "buzz": ["chest_right"],  "strength": "strong"},
+        {"name": "RIGHT",       "when": "right", "how_far": (0.2, 0.7), "buzz": ["chest_right"],  "strength": "weak"},
     ],
 }
 
@@ -145,8 +232,11 @@ ELEVEN_BUZZERS = {
 #     To turn a profile off, delete it from this list (you can keep it above).
 # ---------------------------------------------------------------------
 PROFILES = [
-    FIVE_BUZZERS,
-    ELEVEN_BUZZERS,
+    PLAN_1,
+    PLAN_2,
+    PLAN_3,
+    PLAN_4,
+    PLAN_5,
 ]
 
 # Press this button to move to the next profile.
@@ -221,6 +311,12 @@ JOYSTICK_I2C_ADDRESS = 0x38
 JOYSTICK_SDA_PIN = 8
 JOYSTICK_SCL_PIN = 0
 
+# Dual Button Unit, plugged into the StickS3's Grove port (the socket on the bottom).
+# Red button = yellow wire = pin 9, blue button = white wire = pin 10.
+# If "top" and "bottom" come out swapped, swap these two numbers.
+DUAL_BUTTON_TOP_PIN = 9
+DUAL_BUTTON_BOTTOM_PIN = 10
+
 # Joystick readings go from about -128 to 127. Movements smaller than
 # JOYSTICK_DEADZONE (0.0 - 1.0) are ignored so a resting stick reads as centred.
 JOYSTICK_MAX_READING = 127
@@ -238,6 +334,12 @@ TEXT_COLOR = 0xFFFFFF
 MOTOR_OFF_COLOR = 0x202020
 MOTOR_ON_COLOR = 0xFF2000
 MOTOR_RADIUS = 10
+
+# The battery icon in the top-right corner turns red at or below this percent.
+BATTERY_LOW_PERCENT = 20
+# The battery percent is averaged over this many seconds so it doesn't jump
+# around. Bigger = steadier, but slower to follow real changes.
+BATTERY_SMOOTHING_SECONDS = 30
 
 # How many times per second to check the joystick, motion sensor and motors.
 # Fall detection needs this fairly high to catch short jolts.

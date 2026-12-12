@@ -3,8 +3,9 @@
 # Everything here is plain Python with no hardware, so it can be tested
 # on a laptop. The flow is:
 #
-#   raw joystick + buttons  ->  make_inputs()  ->  "how much" each trigger is active (0.0 - 1.0)
-#   inputs + a profile's signals  ->  decide()  ->  strength for every motor, plus active signal names
+#   joystick + buttons      ->  make_inputs()            ->  "how much" each trigger is on (0.0 - 1.0)
+#   inputs + signals        ->  SignalTimers.running()   ->  which signals are on, and for how long
+#   running signals         ->  decide()                 ->  strength for every motor, plus signal names
 
 DEFAULT_HOW_FAR = (0.5, 1.0)
 
@@ -15,6 +16,7 @@ TRIGGERS = (
     "joystick_click",
     "button_a",
     "button_b",
+    "top_button", "bottom_button", "both_buttons", "any_button",
     "always",
 )
 
@@ -27,29 +29,79 @@ def to_amount(reading, max_reading, deadzone):
     return amount
 
 
-def make_inputs(x=0.0, y=0.0, joystick_click=False, button_a=False, button_b=False,
-                connected=True, fall_detected=False):
+def make_inputs(controls, connected=True, fall_detected=False):
     """
     Describe the controller state as {trigger: how much, from 0.0 to 1.0}.
-    x and y go from -1.0 to 1.0 (right and up are positive).
+
+    controls is a dict like the one device.Controller.read() returns; anything
+    missing counts as centred / not pressed:
+      "x", "y"           joystick, -1.0 to 1.0 (right and up are positive)
+      "joystick_click", "button_a", "button_b", "top_button", "bottom_button"   True when held
     """
+    x = controls.get("x", 0.0)
+    y = controls.get("y", 0.0)
+    top = controls.get("top_button", False)
+    bottom = controls.get("bottom_button", False)
+
+    def on(flag):
+        return 1.0 if flag else 0.0
+
     return {
-        "connection_lost": 0.0 if connected else 1.0,
-        "fall_detected": 1.0 if fall_detected else 0.0,
+        "connection_lost": on(not connected),
+        "fall_detected": on(fall_detected),
         "up": max(0.0, y),
         "down": max(0.0, -y),
         "right": max(0.0, x),
         "left": max(0.0, -x),
-        "joystick_click": 1.0 if joystick_click else 0.0,
-        "button_a": 1.0 if button_a else 0.0,
-        "button_b": 1.0 if button_b else 0.0,
+        "joystick_click": on(controls.get("joystick_click", False)),
+        "button_a": on(controls.get("button_a", False)),
+        "button_b": on(controls.get("button_b", False)),
+        # One button alone, or both together (pressing both isn't also "top").
+        "top_button": on(top and not bottom),
+        "bottom_button": on(bottom and not top),
+        "both_buttons": on(top and bottom),
+        "any_button": on(top or bottom),
         "always": 1.0,
     }
 
 
-def is_active(signal, inputs):
+def is_triggered(signal, inputs):
+    """Is the signal's "when" happening right now (and far enough, for the joystick)?"""
     low, high = signal.get("how_far", DEFAULT_HOW_FAR)
     return low <= inputs[signal["when"]] <= high
+
+
+class SignalTimers:
+    """
+    Remembers when each signal started, for:
+      "lasts"  buzz for a set number of seconds from when the trigger starts,
+               then stop, even if the trigger is still happening
+      "pulse"  buzz on and off instead of steadily
+    Use a new SignalTimers for each profile.
+    """
+
+    def __init__(self):
+        self.started_at = {}       # signal number -> time it started (ms)
+        self.was_triggered = {}    # signal number -> was it triggered last update
+
+    def running(self, signals, inputs, now_ms):
+        """The signals that are on right now, top to bottom, as [(signal, ms it has been on), ...]."""
+        result = []
+        for number, signal in enumerate(signals):
+            triggered = is_triggered(signal, inputs)
+            if triggered and not self.was_triggered.get(number, False):
+                self.started_at[number] = now_ms
+            self.was_triggered[number] = triggered
+
+            if "lasts" in signal:
+                started = self.started_at.get(number)
+                on = started is not None and now_ms - started < signal["lasts"] * 1000
+            else:
+                on = triggered
+
+            if on:
+                result.append((signal, now_ms - self.started_at[number]))
+        return result
 
 
 def motors_for(signal, all_motor_names):
@@ -58,12 +110,20 @@ def motors_for(signal, all_motor_names):
     return signal["buzz"]
 
 
-def decide(signals, motor_names, strengths, inputs):
+def pulse_is_on(pulse, ms_on):
+    """During a pulse, is the motor in its "on" part right now?"""
+    on_ms = pulse["on_seconds"] * 1000
+    off_ms = pulse["off_seconds"] * 1000
+    return ms_on % (on_ms + off_ms) < on_ms
+
+
+def decide(running_signals, motor_names, strengths, pulses):
     """
     Work out the strength (0-100) for every motor.
 
-    Signals are checked from top to bottom. The first active signal that
-    asks for a motor gets it; later signals can't change that motor.
+    running_signals comes from SignalTimers.running(), top to bottom.
+    The first signal that asks for a motor gets it; later signals can't
+    change that motor (even while a pulse is in its "off" part).
 
     Returns (motor_strengths, active_signal_names).
     """
@@ -71,16 +131,17 @@ def decide(signals, motor_names, strengths, inputs):
     already_set = set()
     active_names = []
 
-    for signal in signals:
-        if not is_active(signal, inputs):
-            continue
-
+    for signal, ms_on in running_signals:
         free_motors = [m for m in motors_for(signal, motor_names) if m not in already_set]
         if not free_motors:
             continue
 
+        strength = strengths[signal["strength"]]
+        if "pulse" in signal and not pulse_is_on(pulses[signal["pulse"]], ms_on):
+            strength = 0
+
         for motor in free_motors:
-            motor_strengths[motor] = strengths[signal["strength"]]
+            motor_strengths[motor] = strength
             already_set.add(motor)
 
         if signal["name"] not in active_names:
@@ -89,7 +150,7 @@ def decide(signals, motor_names, strengths, inputs):
     return motor_strengths, active_names
 
 
-def check_profiles(profiles, strengths, profile_button):
+def check_profiles(profiles, strengths, pulses, profile_button):
     """
     Look for typos in config.py's profiles. Returns a list of plain-English
     problems (empty if everything looks fine).
@@ -104,7 +165,7 @@ def check_profiles(profiles, strengths, profile_button):
             problems.append('Profile #{} is missing "{}"'.format(number, missing[0]))
             continue
 
-        for problem in check_signals(profile["signals"], list(profile["motors"]), strengths):
+        for problem in check_signals(profile["signals"], list(profile["motors"]), strengths, pulses):
             problems.append("{}: {}".format(profile["name"], problem))
 
         for signal in profile["signals"]:
@@ -114,7 +175,7 @@ def check_profiles(profiles, strengths, profile_button):
     return problems
 
 
-def check_signals(signals, motor_names, strengths):
+def check_signals(signals, motor_names, strengths, pulses):
     """Look for typos in one profile's signals."""
     problems = []
     for number, signal in enumerate(signals, start=1):
@@ -139,5 +200,11 @@ def check_signals(signals, motor_names, strengths):
         low, high = signal.get("how_far", DEFAULT_HOW_FAR)
         if not 0.0 <= low <= high <= 1.0:
             problems.append('{}: "how_far" must be two numbers from 0.0 to 1.0, smallest first'.format(where))
+
+        if "lasts" in signal and not (isinstance(signal["lasts"], (int, float)) and signal["lasts"] > 0):
+            problems.append('{}: "lasts" must be a number of seconds above 0'.format(where))
+
+        if "pulse" in signal and signal["pulse"] not in pulses:
+            problems.append('{}: unknown pulse "{}"'.format(where, signal["pulse"]))
 
     return problems

@@ -19,6 +19,14 @@ LINK_DOT = (WIDTH - 11, 13, 6)                 # (x, y, radius)
 LINK_OK_COLOR = 0x00C000
 LINK_LOST_COLOR = 0xFF0000
 
+# Battery in the top-right corner, beside the head: an icon that fills up,
+# the percentage under it, and a lightning bolt to its left while plugged into USB.
+BATTERY_AREA = (84, 28, WIDTH - 84, 36)       # wiped before each redraw
+BATTERY_ICON = (105, 31, 24, 12)              # (x, y, width, height)
+BATTERY_OK_COLOR = 0x00C000
+BATTERY_LOW_COLOR = 0xFF0000
+CHARGING_COLOR = 0xFFD000
+
 
 def blend(color_a, color_b, fraction):
     """Mix two 0xRRGGBB colours. fraction 0.0 gives color_a, 1.0 gives color_b."""
@@ -65,6 +73,31 @@ def draw_link_dot(connected):
     Lcd.fillCircle(x, y, radius, LINK_OK_COLOR if connected else LINK_LOST_COLOR)
 
 
+def draw_battery(percent, plugged_in):
+    x, y, width, height = BATTERY_AREA
+    Lcd.fillRect(x, y, width, height, config.BACKGROUND_COLOR)
+
+    # Icon: outline, the little bump on the end, and a fill as long as the charge.
+    x, y, width, height = BATTERY_ICON
+    Lcd.drawRect(x, y, width, height, config.TEXT_COLOR)
+    Lcd.fillRect(x + width, y + 3, 3, height - 6, config.TEXT_COLOR)
+    fill_color = BATTERY_LOW_COLOR if percent <= config.BATTERY_LOW_PERCENT else BATTERY_OK_COLOR
+    fill_width = (width - 4) * percent // 100
+    Lcd.fillRect(x + 2, y + 2, fill_width, height - 4, fill_color)
+
+    if plugged_in:   # lightning bolt left of the icon, made of two triangles
+        bx = x - 13
+        Lcd.fillTriangle(bx + 6, y - 1, bx, y + 7, bx + 5, y + 7, CHARGING_COLOR)
+        Lcd.fillTriangle(bx + 4, y + 5, bx + 9, y + 5, bx + 2, y + 13, CHARGING_COLOR)
+
+    # Percentage under the icon, lined up with its right end.
+    text = str(percent) + "%"
+    Lcd.setFont(Widgets.FONTS.DejaVu12)
+    Lcd.setTextSize(1)
+    Lcd.setTextColor(fill_color, config.BACKGROUND_COLOR)
+    Lcd.drawString(text, x + width + 3 - Lcd.textWidth(text), y + height + 4)
+
+
 def show_problems(problems):
     """Show config.py mistakes so they can be fixed without a computer log."""
     Lcd.fillScreen(config.BACKGROUND_COLOR)
@@ -87,6 +120,7 @@ class Screen:
     def __init__(self):
         Lcd.setRotation(0)
         self.motors = {}
+        self.shown_battery = None
 
     def show_profile(self, profile):
         """Start again with a new profile: redraw the body, its motors and its name."""
@@ -96,6 +130,8 @@ class Screen:
         self.shown_strengths = {}
         self.shown_names = None
         self.shown_connected = None
+        if self.shown_battery is not None:      # the wipe erased it; put it back
+            draw_battery(*self.shown_battery)
 
     def update(self, motor_strengths, signal_names, connected):
         for name, strength in motor_strengths.items():
@@ -110,3 +146,8 @@ class Screen:
         if connected != self.shown_connected:
             draw_link_dot(connected)
             self.shown_connected = connected
+
+    def show_battery(self, percent, plugged_in):
+        if (percent, plugged_in) != self.shown_battery:
+            draw_battery(percent, plugged_in)
+            self.shown_battery = (percent, plugged_in)
