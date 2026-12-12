@@ -1,8 +1,8 @@
 #!/bin/sh
 # Start a power test on the stick with one command, whatever state it's in.
 #
-#   bench/power_test.sh idle          # 3 minutes (TEST_SECONDS in power_test.py)
-#   bench/power_test.sh radio 120     # 2 minutes
+#   code/bench/power_test.sh idle          # 3 minutes (TEST_SECONDS in power_test.py)
+#   code/bench/power_test.sh radio 120     # 2 minutes
 #
 # 1. Restarts the stick, which stops anything still running from before and
 #    switches battery charging back on.

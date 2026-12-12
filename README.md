@@ -10,7 +10,7 @@ to bright red (full strength).
 
 ## Changing what the signals mean
 
-**Only edit [`config.py`](config.py).** It has five sections:
+**Only edit [`code/config.py`](code/config.py).** It has five sections:
 
 1. **Strengths and pulses**: names for vibration levels (`weak`, `medium`, `strong`) and
    for on-and-off patterns (`fast`, `slow`).
@@ -61,7 +61,9 @@ summarises the research each method comes from, what it means for skiing, and ho
 
 ## Files
 
-| File | What it does |
+The program is in the [`code/`](code) folder. The `stl/` and `versions/` folders hold the case designs.
+
+| File (in `code/`) | What it does |
 |------|--------------|
 | `config.py`  | All settings. Edit this one. |
 | `main.py`    | The main loop (`Guide.update()`): read the controls, decide, show. Also switches profiles. |
@@ -70,13 +72,14 @@ summarises the research each method comes from, what it means for skiing, and ho
 | `device.py`  | Reads the joystick, buttons, motion sensor and battery. Real motor output goes in `set_motor()`. |
 | `screen.py`  | Draws the body, motors and text. |
 | `tests/`     | Laptop tests for `signals.py`, `falls.py` and the default settings. |
-| `docs/`      | Background reading, such as the fall detection research. |
-| `bench/`     | Power consumption tests; see [bench/README.md](bench/README.md). |
+| `bench/`     | Power consumption tests; see [code/bench/README.md](code/bench/README.md). |
+
+Background reading, such as the fall detection research, is in [`docs/`](docs).
 
 ## Putting it on the StickS3
 
 The StickS3 needs **UIFlow2** firmware (tested on v2.4.8; flash it with M5Burner if it doesn't have it).
-Plug it in over USB and run these from this folder.
+Plug it in over USB and run these from the `code` folder (`cd code`).
 
 **One time only:** tell UIFlow to run `main.py` at power-up instead of showing its startup menu:
 
@@ -103,6 +106,8 @@ Notes:
   catches the stick mid-loop.
 
 ## Running the tests on a laptop
+
+From the `code` folder:
 
 ```bash
 python3 -m unittest discover tests

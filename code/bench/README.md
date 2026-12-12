@@ -15,10 +15,10 @@ Subtract one from the next to see what each part adds.
 
 ## Steps
 
-With the stick on a normal data cable, start a test from this folder's parent:
+With the stick on a normal data cable, start a test from the top of the repository:
 
 ```bash
-bench/power_test.sh idle
+code/bench/power_test.sh idle
 ```
 
 The script restarts the stick (clearing anything left over), copies the current
@@ -31,15 +31,15 @@ so now:
 4. Swap back to the data cable and start the next test:
 
 ```bash
-bench/power_test.sh app
+code/bench/power_test.sh app
 ```
 
 ```bash
-bench/power_test.sh radio
+code/bench/power_test.sh radio
 ```
 
 Each test runs for 3 minutes. For a different length, add the seconds:
-`bench/power_test.sh radio 120`.
+`code/bench/power_test.sh radio 120`.
 
 When you're done, restart the stick so the normal program runs again
 (press the power button, or `uvx mpremote resume reset`).

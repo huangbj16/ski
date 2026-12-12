@@ -1,5 +1,5 @@
 # Power tests: measure how much current the stick draws, using a USB meter.
-# Start one with bench/power_test.sh (see bench/README.md).
+# Start one with code/bench/power_test.sh (see code/bench/README.md).
 #
 # Battery charging is switched OFF while a test runs, so the meter shows only
 # what the stick itself uses. It is switched back ON when the test ends,
