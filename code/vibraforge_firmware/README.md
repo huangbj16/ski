@@ -1,9 +1,14 @@
 # VibraForge Control Unit Ski Firmware (Arduino IDE)
 
-Adapted from [`huangbj16/VibraForge`](https://github.com/huangbj16/VibraForge) (`BLE_peripheral_QTPyS3.ino` and `BLE_peripheral_XIAOESP32S3.ino`) with three additions for skiing:
-1. **Silent sleep (`0xFF 0xFE 0x00`):** stops all motors and sets `sleeping = true` so walking out of BLE range during a chairlift/lodge break does **not** trigger a false emergency buzz.
-2. **2-second unexpected disconnect failsafe:** if BLE drops while `!sleeping`, buzzes all 5 configured ski motors (`SKI_MOTORS[]`) strong (`duty = 15`, `170 Hz`) for `2000 ms`, then stops and resumes BLE advertising.
-3. **Bounds checking** on `serial_group_number` (`0..3`).
+Adapted from [`huangbj16/VibraForge`](https://github.com/huangbj16/VibraForge) (`BLE_peripheral_QTPyS3.ino` and `BLE_peripheral_XIAOESP32S3.ino`) with ski-specific additions:
+1. **Silent sleep (`0xFF 0xFE 0x00`) & immediate wake (`0xFF 0xFD 0x00`):** stops all motors, turns QT Py LED dim blue (XIAO LED off), plays `left_arm` `strong → medium → weak × 1` confirmation (`540 ms`), and suppresses disconnect alarms during chairlift/lodge breaks. Waking (via `0xFF 0xFD 0x00`, active motor command, or skier `BOOT` long-press) immediately turns the LED green and re-arms the disconnect failsafe.
+2. **Skier `BOOT` button (`GPIO 0`) + two-way BLE `NOTIFY` (`BLE2902`):**
+   - **Power-on:** automatic 5-motor startup sweep confirms power & wiring.
+   - **Short press (`BOOT`):** 5-motor self-check sweep (+ left/right arm double-tap if linked; cancelled immediately by any active guide command).
+   - **Long press (`1.5 s`):** toggles Sleep/Wake locally AND notifies the guide's StickS3 (`0x02` Sleep / `0x03` Wake) so both sides stay in sync.
+3. **2-second unexpected disconnect failsafe & `2.5 s` BLE supervision timeout:** if BLE drops while `!sleeping`, buzzes all 5 configured ski motors (`SKI_MOTORS[]`) strong (`duty = 15`, `170 Hz`) for `2000 ms`, then stops and resumes BLE advertising.
+4. **2-second stale-command watchdog:** if any motor is vibrating and no BLE write arrives for `2000 ms` (e.g., guide hung while BLE stayed open), fires one 2 s all-motors alert then stops.
+5. **Bounds checking** on `serial_group_number` (`0..3`).
 
 ---
 
@@ -57,8 +62,8 @@ Keep `SKI_MOTORS[]` near the top of the `.ino` file synced with `MOTORS` in [`..
 const MotorTarget SKI_MOTORS[] = {
   {0, 0}, // chest_left   (CN1, addr 0)
   {0, 1}, // chest_right  (CN1, addr 1)
-  {1, 0}, // left_arm     (CN2, addr 0)
+  {1, 0}, // left_arm     (CN2, addr 0, elbow)
+  {1, 1}, // left_arm_2   (CN2, addr 1, wrist)
   {2, 0}, // right_arm    (CN3, addr 0)
-  {2, 1}, // right_arm_2  (CN3, addr 1)
 };
 ```
