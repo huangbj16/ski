@@ -1,0 +1,156 @@
+# Physical Print Critique & Test Log — Ski Controller Case
+
+Chronological record of physical 3D-print tests, ergonomic critiques, hardware fit findings, slicer/printing gotchas, and caliper measurements from each printed iteration. Append a new section after every print test.
+
+---
+
+## Print Test 1 — `v7` (`versions/case_v07_usbc_exit.f3d`)
+
+**Parts printed:** `Front Shell`, `Back Shell`, `Joystick Cap`, `Upper Button Plunger`, `Lower Button Plunger`
+
+### What worked
+- Overall palm-grip contour and `18 × 10 mm` horizontal back trigger paddles felt good ergonomically.
+- Recessed `-X` spine hinge fit well once cleared.
+- `22 mm` internal bottom cable pocket height was sufficient for the Grove bend loop.
+
+### Critiques & problems found
+1. **Supports were very hard to remove** — supports stuck on the rounded exterior, got trapped inside the tiny `Ø 3.3 mm` hinge pin bores, and were nearly impossible to remove cleanly from `Joystick Cap` (STLs were also exported in assembled orientation rather than flat on the build plate).
+2. **Mini Dual Button Unit slid around** inside `Back Shell` (no top/bottom Z-stops or tight Y-clamping).
+3. **USB-C cord exit was misaligned** — exit was centered at `Y = 0` directly above the wrist-strap lug, whereas the real M5StickS3 USB-C port is at `Y = -9.9 mm`.
+4. **M5StickS3 + Joystick HAT slid around and joystick sat too high** — no `Z = 0` bottom shelf, `2 mm` top slack, and wrong `joy_center_z` estimate.
+5. **Bare joystick shaft mismatch** — M5StickC Joystick HAT came with a bare `Ø 4.0 × 3.0 mm` stub shaft (no stock cap) and is a **sliding** (not tilting) thumbstick; `v7`'s cap couldn't reach or grip it.
+6. **Back buttons too close together for ski gloves** — `14.0 mm` native pitch (`4.0 mm` gap) risked pressing both buttons at once.
+
+### Addressed in `v8` / `v9`
+- Rebuilt for upright bottom-up printing (`Z = -27.0 mm` flat base), pre-oriented STLs (`min_z = 0`), full 3D cradles for all electronics, coaxial `Y = -9.9 mm` USB-C U-slot + hinge-arc clamping tongue, flush lower-back wrist-strap lug, lower-profile sliding `Joystick Cap` (`v9`), and offset (`±3.5 mm`) back paddles spread to `21.0 mm` pitch (`12.0 mm` gap).
+
+---
+
+## Print Test 2 — `v9` (`versions/case_v09_sliding_joy_cap.f3d`)
+
+**Parts printed:** Full 5-part `v9` set (with `v8`/`v9` shells, sliding `Joystick Cap`, and nub-style back plungers)
+
+### What worked
+- Overall fit and ergonomic feel were good ("Everything fits pretty well and feels good").
+- Flat-card test confirmed the Dual Button Unit's native red/blue caps sit proud of the white bezel rims, so flat-bottom plungers actuate them reliably without needing protruding nubs.
+
+### Critiques & problems found
+1. **Back-button plunger round nubs failed** — the `Ø 9.0 × 0.8 mm` nubs printed poorly on supports and did not fit cleanly inside the case. Requested flat bottoms, wider inner flanges that nearly meet, and better anti-rocking guidance.
+2. **Hinge top entry channel didn't clear the M3 screw head** — screw head rubbed when pushed down the channel (`6.2 mm` bore vs `5.39 mm` head + print tolerance).
+3. **Wrist-strap lug too tall for wristband clip** — printed at `10.7 mm` wide/tall, needed reduction to `≤ 9.0 mm`.
+4. **Joystick shaft shape was wrong in CAD** — real shaft is not a single D-flat or star; it has **two opposite parallel flats**.
+5. **USB-C strain-relief jacket extended into the bottom dome** — needed slightly wider slot (`5.6 mm` jacket at `25.8 mm` from StickS3 bottom).
+6. **Toggle latch package not yet located** — latch mounting hole dimensions (`J, K1/K2, L`) remained estimates.
+
+### Caliper measurements recorded (`MEASURED`)
+- **M3 hinge screw head:** `5.39 mm` diameter
+- **Wristband clip opening:** `9.0 mm` max (lug printed `10.7 mm`)
+- **Joystick HAT bare shaft:** `Ø 4.00 mm` round, **`3.04 mm`** across two opposite parallel flats (`~3 mm` flat width); sticks up **`3.00 mm`** unclicked, **`~2.70 mm`** clicked (**`0.30 mm`** click stroke)
+- **Mini Dual Button Unit:** button cap **`Ø 11.55 mm`**, **`3.50 mm`** unpressed, **`~2.85 mm`** pressed (**`0.65 mm`** stroke); flat card clicks them cleanly
+- **USB-C cable:** **`3.5 mm`** flexible cord OD; **`5.6 mm`** strain-relief jacket extending **`25.8 mm`** from M5StickS3 bottom
+
+### Addressed in `v10`
+- Widened hinge top entry channel (`6.2 → 7.4 mm`), shrunk wrist-strap lug Z-height (`10.0 → 8.5 mm`), widened USB-C slot/tongue (`5.5 → 5.8 mm`), switched `Joystick Cap` to symmetric double-flat socket (`Ø 4.30 / 3.35 mm`, `0.60 mm` click clearance), and replaced back plungers with support-free flat `24.0 × 17.5 × 1.2 mm` nearly-meeting flanges + tighter `18.3 × 9.3 mm` anti-rocking shafts.
+
+---
+
+## Print Test 3 — `v10` (`versions/case_v10_caliper_verified.f3d`)
+
+**Parts printed:** Full 5-part `v10` set (including test with waterproof barrier in place)
+
+### What worked
+- General assembly and controls fit well enough to evaluate glove/hand ergonomics and waterproofing retention.
+
+### Critiques & problems found
+1. **Joystick cap shape & fall-off risk:**
+   - Thumb slid off the flat-ish `Ø 24 mm` cap — needed either more sculpted grip shape *or* a smaller diameter that sits inside the edges of the thumb (requested trying one of each).
+   - With the waterproof barrier in place, press-fit retention on the bare shaft was barely tight enough — worried about the cap falling off on the slope. Requested making the cap **captive via an internal flange** passing through the front shell during assembly.
+   - Do **not** widen the front joystick hole (a wider hole lets more snow in).
+2. **Back buttons lacked vertical depression space ("give")** — plungers needed more travel room inside `Back Shell`.
+3. **Hinge hex locknut was very hard to hold while tightening** — no easy way to clamp the nut inside the round pocket while turning the `M3 × 55 mm` screw; needed an **anti-rotation hex-nut pocket** that locks the nut from turning.
+4. **Case felt too short / awkward in the palm** — when fingers sat comfortably on the back buttons and thumb sat on the joystick, the bottom didn't sit well in the palm; needed **`~0.5–1.0"` (`+13–25 mm`) more length**.
+
+### Addressed in `v11`
+- Extended lower palm handle `+18.0 mm` (`111.5 → 129.5 mm`, `cable_pocket_h = 40.0 mm`, tighter `4.5 mm` cord exit); tightened joystick opening `18.0 → 17.0 mm`; created captive `Ø 19.6 mm` inner-flange `Joystick Cap` (Option 1 compact `Ø 16.0 mm` deep concave cup) + snap-on `Joystick Cap Wide Crown` (Option 2 `Ø 24.0 mm` 12-ribbed crown); deepened Back Shell button cavity `+1.5 mm` (`in_yb = 16.6 mm`, `back_plunger_gap = 4.0 mm`); added `5.75 mm` anti-rotation M3 hex locknut trap.
+
+---
+
+## Print Test 4 — `v11` (`versions/case_v11_captive_joy_hex_nut.f3d`)
+
+**Parts printed:** `v11` set *(note: print ran out of filament toward the top of the shells, but all lower/mid features and small parts completed enough to test)*
+
+### What worked
+- **Back buttons are working great now!** The `+1.5 mm` extra depression space + flat `24.0 × 17.5 mm` flanges + `0.30 mm`/side anti-rocking shafts solved the give/actuation issue.
+
+### Critiques & problems found
+1. **Joystick center-click didn't work — captive flange bottomed out:** The wide `Ø 19.6 mm` captive flange sat right at the socket entry and bottomed out against the M5Stack Joystick HAT's flat front housing face before the button could click. Needed a **narrow neck (`< 8.15 mm` diameter)** behind the captive flange that fits inside the M5Stack Joystick HAT housing opening.
+2. **Snap-on wide joystick crown (Option 2) couldn't snap on:** Slicer generated dense support/infill inside the hollow underside pocket (`Ø 16.25 mm` flat ceiling `3.4 mm` off the bed), blocking it from fitting over Option 1.
+3. **Flared lower handle base still felt awkward:** The bottom getting *wider* (`45 × 50 mm` pinky flare) pushed against the palm — requested making the base get **thinner** (tapered inward) at the current `129.5 mm` length instead of wider (or making it even longer if kept wide; chose **thinner at current length** first).
+4. **Wanted access to one more M5StickS3 button:** Requested adding a captive plunger for the **Front `M5` button (Button A)** with **two swappable hats** — one **flush** with the case (hard to press accidentally) and one **protruding** like the back buttons.
+5. **Print ran out of filament near the top** (spool empty, not a geometry failure).
+
+### Caliper measurements recorded (`MEASURED`)
+- **M5Stack Joystick HAT housing opening around shaft:** neck diameter must be **`< 8.15 mm`**
+
+### Addressed in `v12` (`versions/case_v12_tapered_m5btn_joyneck.f3d`)
+- Added **`Ø 7.6 mm` cylindrical neck** (`< 8.15 mm`) + recessed `Ø 28.0 mm` inner flange pocket in `Front Shell` so the `Ø 19.6 mm` captive flange sits **`3.10 mm` clear** of the HAT face (cannot bottom out).
+- Redesigned Option 2 `Joystick Cap Wide Crown` as an **open-center** `Ø 24.0 × 6.0 mm` 12-ribbed snap-on collar (`min_r = 7.30 mm`, 4 flex-snap slots, `45°` rim stop) — **zero horizontal ceilings** so slicers cannot spawn support/infill inside it.
+- Tapered lower handle thinner at `129.5 mm` length (`45 × 50 mm` → slim `29 × 33.5 mm` at `Z = -38`, `-14%` Front Shell volume).
+- Added Front `M5` Button (Button A, `Z = 10.50 mm`) cutout + **2 swappable zero-support hats** (`front_m5_button_flush.stl` and `front_m5_button_protruding.stl`).
+
+---
+
+## Print Test 5 — `v13` Latch Test Coupon & Full Print (`versions/case_v13_measured_latch.f3d`) — *Pending*
+
+### Caliper measurements recorded (`MEASURED` — PATIKIL 1.5" stainless toggle latch)
+- **Catch plate (`Front Shell`):** width `A = 0.874"` (`22.20 mm`), hole center-to-center `B = 0.55"` (`13.97 mm`, 2 side-by-side holes parallel to seam), height `C = 0.50"` (`12.70 mm`)
+- **Toggle latch body (`Back Shell`):** baseplate width `E = 0.453"` (`11.51 mm`), hole center-to-center `F = 0.56"` (`14.22 mm`, 2 in-line holes perpendicular to seam, skipping middle hollow rivet)
+- **Screw holes:** `D = 0.127"` (`3.23 mm`, M3 screws)
+- **Latched assembly (pulled taut):** total latched length `G = 47.5 mm`, catch curved top edge to toggle hinge edge `H = 17.6 mm` (mounted in `v13` at `H_mount = 18.6 mm` for `+1.0 mm` spring preload)
+
+**Things to verify on the fast 31.5 mm latch test coupon (`stl/test_latch_front.stl` + `stl/test_latch_back.stl`):**
+- [ ] All 4 M3 screws (`M3 × 10–12 mm`) line up cleanly with catch plate (2 side-by-side) and toggle body (2 in-line).
+- [ ] All 4 flush `5.75 mm` M3 hex locknut pockets retain locknuts cleanly without turning.
+- [ ] `45°` underside gusset on `Back Shell`'s extended toggle ear prints cleanly with zero supports.
+- [ ] Spring clamping tension (`+1.0 mm` preload) snaps shut firmly over the seam with an M3 pin through the 3 interlocking hinge knuckles.
+
+**Things to verify on the full `v13` print (includes all `v12` upgrades):**
+- [ ] Joystick center-click & full slide travel with `Ø 7.6 mm` neck + `3.10 mm` flange clearance (bare & with waterproof barrier).
+- [ ] Option 2 open-center `Joystick Cap Wide Crown` prints with zero interior support/infill and snaps cleanly onto Option 1 by hand.
+- [ ] Slim tapered lower handle feel in bare hands & ski gloves at `129.5 mm` length.
+- [ ] Front `M5` button actuation with both `Flush` (no accidental presses) and `Protruding` hats.
+- [ ] `5.75 mm` M3 hex locknut trap holds locknut cleanly while tightening `M3 × 55 mm` hinge screw.
+
+---
+
+## Print Test 6 — Waterproof Coupons 1–3 (`fingercot-versions/versions/coupons_v01_stage1.f3d`)
+
+**Parts printed (Prusa MK4IS, `0.4 mm` nozzle, orange PETG, Textured sheet):**
+- Coupon 1 (`c1_joystick_block`, `c1_keyed_bead_washer`, `c1_threaded_bezel_nut`)
+- Coupon 2 (`c2_button_plate`, `c2_bead_bezel`)
+- Coupon 3 (`c3_flat_lid`, `c3_groove_1.65`, `c3_groove_1.72`, `c3_groove_1.78`)
+- Finger cots used: **CONOVOZON Disposable Nitrile Finger Cots, Medium (Blue, ASIN `B0BNJDT8M5`)**
+
+### Slicer & Printer Findings (MK4IS + PETG on Textured Sheet)
+1. **Run 1 (all 9 parts together, `0.15 mm`, `1.02` extrusion multiplier, `1°` ramping lift):** Failed with severe repeated single-axis layer shifts within the first `~6 mm` (brims stuck cleanly; shifts caused by MK4IS high travel/accel + PETG blobs + bare heater block clipping).
+   - **Working MK4IS PETG settings:** Extrusion multiplier **`1.00`** (not `1.02`), Travel **`200 mm/s`**, Default/Travel acceleration **`2000 mm/s²`**, disable ramping lift → straight **`0.4 mm` Z-hop**, split flat parts (Coupons 1+2) from tall upright parts (Coupon 3).
+2. **Coupon 3 Attempt 1 (no brim, dirty textured sheet, crusted bare heater block):** Detached/dragged within the first ~3 mm (narrow `40 × 10 mm` upright base; charred PETG buildup on bare heater block dropped a burnt blob onto the bed).
+   - **Fix that solved adhesion & stability:** Wash textured sheet with warm water + dish soap, wipe/clean crust off heater block at `240°C`, add **`6 mm` Outer brim only**, space parts `~25 mm` apart.
+3. **Coupon 3 Attempt 2 (`c3_flat_lid` + `c3_groove_1.72`):** Printed dead-straight all the way to `45 mm` with zero layer shift, **but `Perimeters` had accidentally been set to `0`** in PrusaSlicer, producing pure exposed gyroid infill on every vertical wall. Needs re-slice with **`Perimeters = 4`** (`5` Top / `4` Bottom solid layers).
+
+### What worked (Coupons 1 & 2 flat plate — printed cleanly overnight)
+- **Coupon 1 (Joystick seal) worked!** The `M30 × 2.0` threaded bezel nut (`-0.22 mm` flank / `~0.254 mm` radial FDM clearance), keyed anti-twist bead washer, and intact CONOVOZON nitrile finger cot assembled and clamped properly.
+
+### Critiques & problems found (Coupon 2 — Back Buttons seal)
+1. **`M2.5 × 12 mm` screws did not fit cleanly through `Ø 2.80 mm` holes:** Small-hole PETG shrinkage (`~0.25–0.30 mm`) made holes too tight; driving a screw through by hand helped slightly but was super awkward. **`M2 × 8 mm`** screws were too short for the `5.42 mm` grip stack (and too small for M2.5 hex pockets).
+2. **Loose filament / inner-brim strands obstructed bed-facing counterbores & underside hex nut pockets:** Made it hard to test M2.5 nut fit and interfered with screw insertion (caused by global `Outer and inner brim` + unbridged circular roof overhangs where `Ø 2.80 mm` holes start above `5.25 / 5.50 mm` pockets).
+
+### Design & Slicer Actions to Carry Into `v2` (and Any Coupon 2 Revision)
+- Bump printed **M2.5 clearance holes** from `Ø 2.80 mm` → **`Ø 3.20 mm`** (drop-through fit off the bed).
+- Add **Prusa stepped-bridge / `0.2 mm` sacrificial diaphragm** on every bed-facing counterbore and captive hex nut pocket so zero loose circular-bridge strands form.
+- Always slice with **Supports: `None`** and **`Outer brim only`** (never `Outer and inner brim`) on parts with bed-facing pockets.
+
+### Pending Verification on Coupons 1–3
+- [ ] **Coupon 1:** 15-min water/slush puddle test (dry paper towel underneath) + 2-hour `-15°C` freezer test for `±4 mm` slide, center-click, and automatic recentering in ski gloves.
+- [ ] **Coupon 2:** Clear strands / ream holes (or reprint with `Ø 3.20 mm` holes), verify M2.5 nut fit in hex pockets, confirm single slit CONOVOZON cot spans full U-groove with `≥ 5 mm` margin, then run 50-press + 15-min water/slush + 2-hour `-15°C` freezer test.
+- [ ] **Coupon 3:** Reprint `c3_flat_lid` + `c3_groove_1.72` with `Perimeters = 4`, flat-lap `LID` 15 s on `320-grit` sandpaper, test `45°` CA-spliced `2.0 mm` Buna-N loop (`~110 mm`) under 15-min slush/water immersion (dry tissue check).

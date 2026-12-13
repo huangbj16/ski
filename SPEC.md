@@ -1,8 +1,8 @@
 # Design Specification: Ski Controller Case for Claude & Haptic Motor Pockets
 
-**Status:** Draft v1.4 (caliper-verified `v10` built & verified)  
+**Status:** Draft v1.7 (`v13` caliper-verified toggle latch & 31.5 mm test coupon — built & verified)  
 **Target Ski-Ready Deadline:** 2026-12-21  
-**Current CAD Baseline:** `versions/case_v10_caliper_verified.f3d` (9 bodies, 0 overlaps, 0 unhealthy timeline items)  
+**Current CAD Baseline:** `versions/case_v13_measured_latch.f3d` (12 bodies, 0 overlaps, 0 unhealthy timeline items)  
 **Assembly Guide:** `ASSEMBLY.md` · **Visual Measurement Guide:** `docs/measurement_guide.png` · **Joystick HAT Drawing:** `hardware/hatjoystick_drawing.png`
 
 ---
@@ -43,12 +43,15 @@ A handheld, snow- and splash-proof controller case for Claude designed for singl
   - `+Y`: Back (index & middle fingers / Dual Button Plungers side)
   - `-X`: Left (flush-recessed spine hinge side)
   - `+X`: Right (flat draw-latch landing pads side)
-- **Components / Printable Parts:**
-  1. `Front Shell` (`stl/front_shell.stl`) — `Y <= 0` half, joystick opening (`Z = 63.97 mm`), 2 outer hinge knuckles + `Ø 7.4 mm` top screw-head channel + `50°` bottom `-X` relief bevel, front latch pad (45° `-Z` underside), full 3D cradle for M5StickS3 + Joystick HAT, coaxial `5.8 mm` bottom USB-C lay-in U-slot (`Y = -9.9 mm`)
-  2. `Back Shell` (`stl/back_shell.stl`) — `Y >= 0` half, 2 offset back-button paddle openings (`18.8 × 9.8 mm` at `Z = 25.5 & 46.5 mm`), 1 center hinge knuckle + `Ø 7.4 mm` top screw-head channel + `50°` bottom `-X` relief bevel, back latch catch pad (45° `-Z` underside), full 3D cradle for Dual Button Unit (cavity closed above `Z = 54.5 mm`), hinge-arc-cleared `5.8 mm` bottom USB-C clamping tongue, flush lower-back wrist-strap lug (`Z = -27.0..-18.5 mm`, `8.5 mm` tall for `9 mm` clip, vertical `10 × 5 mm` pass-through)
-  3. `Joystick Cap` (`stl/joystick_cap.stl`) — `Ø 24 mm` support-free low-profile sliding thumb puck (`13.7 mm` tall, `Y = -14.3..-28.0 mm`, `±4.0 mm` slide + `2×` measured `0.30 mm` click clearance) with beefy `Ø 7.5→8.5 mm` stem and symmetric double-flat socket (`Ø 4.30 mm` round / `3.35 mm` across opposite parallel flats)
-  4. `Upper Button Plunger` (`stl/upper_button_plunger.stl`) — `18.3 × 9.3 mm` (`0.25 mm`/side anti-rocking) offset captive trigger paddle centered at `Z = 46.5 mm` (index finger), support-free flat `24.0 × 17.5 × 1.2 mm` inner flange (`Z = 36.3..53.8 mm`, `Y = 13.8..15.0 mm`), raised horizontal tactile ridge (`Z = 48.0 mm`)
-  5. `Lower Button Plunger` (`stl/lower_button_plunger.stl`) — `18.3 × 9.3 mm` (`0.25 mm`/side anti-rocking) offset captive smooth trigger paddle centered at `Z = 25.5 mm` (middle finger), support-free flat `24.0 × 17.5 × 1.2 mm` inner flange (`Z = 18.2..35.7 mm`, `Y = 13.8..15.0 mm`)
+- **Components / Printable Parts (`v12`, 8 pre-oriented STLs in `stl/`):**
+  1. `Front Shell` (`stl/front_shell.stl`) — `Y <= 0` half (`129.5 mm` tall, slim tapered lower palm grip narrowing to `29 × 33.5 mm` at `Z = -38`), tighter `Ø 17.0 mm` snow-blocking joystick opening (`Z = 63.97 mm`) + recessed `Ø 28.0 mm` inner captive-flange pocket (`Y = -18.6..-17.0 mm`), Front `M5` Button guide opening (`12.8 × 7.8 mm` at `Z = 10.50 mm`) + `1.0 mm` inner flange pocket, 2 outer hinge knuckles + `Ø 7.4 mm` top screw-head channel + `5.75 mm` anti-rotation M3 hex locknut trap (`Z = 4.5..10.0 mm`) + `Ø 3.5 mm` screw-tail bore (`Z = 0..4.5 mm`), front latch pad (`45°` `-Z` underside), stepped self-supporting `19 × 13 mm` lower cable pocket + full 3D cradle for M5StickS3 + Joystick HAT, coaxial `4.5 mm` bottom USB-C cord lay-in U-slot (`Y = -9.9 mm`)
+  2. `Back Shell` (`stl/back_shell.stl`) — `Y >= 0` half (`129.5 mm` tall, slim tapered lower palm grip), deepened button cavity (`in_yb = 16.6 mm`), 2 offset back-button paddle openings (`18.8 × 9.8 mm` at `Z = 25.5 & 46.5 mm`), 1 center hinge knuckle + `Ø 7.4 mm` top screw-head channel + `5.75 mm` M3 hex locknut trap + `Ø 3.5 mm` tail bore, back latch catch pad (`45°` `-Z` underside), stepped self-supporting `19 × 9.5 mm` lower cable pocket + full 3D cradle for Dual Button Unit (cavity closed above `Z = 54.5 mm`), hinge-arc-cleared `4.5 mm` bottom USB-C clamping tongue, flush lower-back wrist-strap lug (`Z = -45.0..-36.5 mm`, `8.5 mm` tall for `9 mm` clip, tucked cleanly on slim base)
+  3. `Joystick Cap` (`stl/joystick_cap.stl`) — **Option 1 (1-piece compact captive w/ `< 8.15 mm` neck)**: `Ø 16.0 mm` deep (`2.4 mm`) concave thumb cup passing through the `Ø 17.0 mm` opening, retained permanently inside `Front Shell`'s recessed pocket by a `Ø 19.6 × 1.6 mm` inner flange (`Y = -18.4..-16.8 mm`, `3.10 mm` clear of HAT face), plus a **`Ø 7.6 mm` cylindrical neck** (`Y = -16.8..-14.0 mm`, fits inside the `< 8.15 mm` HAT housing opening so it never bottoms out) with symmetric double-flat socket (`Ø 4.30 / 3.35 mm`, `3.5 mm` deep). Prints neck-down.
+  4. `Joystick Cap Wide Crown` (`stl/joystick_cap_wide_crown.stl`) — **Option 2 (open-center snap-on high-grip wide crown)**: `Ø 24.0 × 6.0 mm` open-center collar (`min_r = 7.30 mm`, 12 raised radial thumb-grip ribs, `Ø 16.40 mm` bore + 4 vertical flex-snap slots + `45°` self-supporting inner rim stop) using Option 1's bowl as its center floor (`5.1 mm` deep thumb cup). **Zero horizontal overhangs → impossible for slicers to fill underside with support/infill.**
+  5. `Upper Button Plunger` (`stl/upper_button_plunger.stl`) — `18.2 × 9.2 mm` (`0.30 mm`/side anti-rocking) offset captive trigger paddle centered at `Z = 46.5 mm` (index finger), support-free flat `24.0 × 17.5 × 1.2 mm` inner flange (`Z = 36.3..53.8 mm`, `Y = 15.2..16.4 mm`), raised horizontal tactile ridge (`Z = 48.0 mm`)
+  6. `Lower Button Plunger` (`stl/lower_button_plunger.stl`) — `18.2 × 9.2 mm` (`0.30 mm`/side anti-rocking) offset captive smooth trigger paddle centered at `Z = 25.5 mm` (middle finger), support-free flat `24.0 × 17.5 × 1.2 mm` inner flange (`Z = 18.2..35.7 mm`, `Y = 15.2..16.4 mm`)
+  7. `Front M5 Button Flush` (`stl/front_m5_button_flush.stl`) — swappable captive plunger for StickS3 front Button A (`X = 0, Z = 10.50 mm`), flat `18.6 × 14.0 × 1.2 mm` inner flange (`Y = -16.6..-17.8 mm`, zero preload), `12.2 × 7.2 mm` shaft sitting `~0.4 mm` flush/recessed to prevent accidental presses; **zero supports**
+  8. `Front M5 Button Protruding` (`stl/front_m5_button_protruding.stl`) — swappable protruding plunger for StickS3 front Button A (`+5.5 mm` proud with `1.5 mm` rounded edges like back paddles); **zero supports**
   - *(Reference only, not printed)* `Hardware` component: `M5StickS3`, `Joystick HAT`, `Dual Button Unit`, `Grove Cable Keepout`
 
 ---
@@ -99,18 +102,18 @@ A handheld, snow- and splash-proof controller case for Claude designed for singl
 | `btn_offset_z` | `6.0 mm` | DESIGN (tunable) | Vertical Z offset of Dual Button Unit for hand/glove ergonomics |
 | `stack_gap` | **`0.6 mm`** | **DESIGN (v8)** | Tightened gap between M5StickS3 back and Dual Button Unit front for thin latex (condom) clamping |
 | `cradle_clr` | **`0.5 mm`** | **DESIGN (v8)** | Per-side internal cradle clearance for ultra-thin latex membrane + FDM tolerance |
-| `cable_pocket_h` (M) | **`22.0 mm`** | **MEASURED / VERIFIED** | Bottom internal pocket for USB-C plug/boot (`25.8 mm` total jacket extends `3.8 mm` into `5.0 mm` bottom dome U-slot) + Grove loop + tied latex neck |
-| `usb_exit_d` / `usb_exit_y` | **`5.8 / -9.9 mm`** | **MEASURED (v10)** | Measured silicone USB-C cable: `3.5 mm` cord OD, **`5.6 mm`** strain-relief jacket at `25.8 mm`; `5.8 mm` lay-in U-slot & hinge-arc tongue (`Y = -9.9 mm`; Grove at `Y = -4.6 mm`) |
+| `cable_pocket_h` (M) | **`40.0 mm`** | **DESIGN / MEASURED (v11)** | Extended `+18.0 mm` (`22 → 40 mm`) for palm-filling `129.5 mm` handle; keeps entire `25.8 mm` USB-C plug/boot inside pocket with `14.2 mm` bend room |
+| `usb_exit_d` / `usb_exit_y` | **`4.5 / -9.9 mm`** | **MEASURED (v11)** | Only flexible `3.5 mm` silicone cord exits bottom dome (`25.8 mm` boot stays inside `40 mm` pocket); `4.5 mm` lay-in U-slot & hinge-arc tongue (`Y = -9.9 mm`) |
 | `wall` | `3.0 mm` | DESIGN | Minimum PETG shell wall thickness |
 | `clr_xy` / `clr_front` / `clr_top` | `2.0 / 2.0 / 0.57 mm` | DESIGN (v8) | Outer cavity clearance (`48.0 + 28.63 + 0.57 = 77.20 mm` ceiling); electronics located positively by `0.5 mm`-clearance cradle rails & Z-stops |
-| `back_plunger_gap` | **`2.5 mm`** | **DESIGN (v10)** | `in_yb = 15.1 mm`; flat `1.2 mm` plunger flange sits at `Y = 13.8..15.0 mm` (`0.1 mm` clear of wall, zero nub, zero preload) |
-| `joy_opening_d` | `18.0 mm` | DESIGN | Front opening diameter centered at `Z = 63.97 mm` for full `±4.75 mm` radial sliding travel around `Ø 8.5 mm` stem |
-| `joy_cap_d` / `joy_cap_h` | `24.0 / 6.5 mm` | DESIGN (v10) | Low-profile support-free sliding thumbstick cap (`13.7 mm` total, `Y = -28.0` front, underside `Y = -25.7..-23.7`); `Ø 7.5→8.5 mm` stem reaches `Y = -14.3 mm` (symmetric double-flat socket `Ø 4.30 mm` / `3.35 mm` flats, `3.1 mm` deep) |
-| `paddle_w` / `paddle_h` / `paddle_offset_z` | **`18.3 / 9.3 / 3.5 mm`** | **DESIGN (v10)** | Offset anti-rocking horizontal trigger paddles at `Z = 25.5 & 46.5 mm` (`21.0 mm` pitch, `0.25 mm`/side in `18.8 × 9.8 mm` holes, `6.0 mm` protrusion); support-free flat `24.0 × 17.5 × 1.2 mm` inner flanges (`Z = 18.2..35.7` & `36.3..53.8 mm`, `0.6 mm` center gap) |
-| `hinge_pin_d` / knuckle / entry bore | **`3.3 / 7.6 / 7.4 mm`** | **MEASURED (v10)** | M3×55 mm screw (`5.39 mm` measured head); `Ø 7.4 mm` top entry channel (`Z = 56..86 mm`, `+1.0 mm` radial clearance), recessed at `X = -20.0 mm` |
-| `latch_hole_d` (J) | `2.7 mm` | ESTIMATE (TBD) | PATIKIL 1.5" latch screw hole diameter (update when latch arrives) |
-| `latch_hole_pitch` (K1/K2) | `12.0 mm` | ESTIMATE (TBD) | PATIKIL 1.5" latch hole-to-hole spacing (update when latch arrives) |
-| Latch span across seam (L) | `16.0 mm` | ESTIMATE (TBD) | Hole-to-hole across `Y = 0` when latched flat (update when latch arrives) |
+| `back_plunger_gap` | **`4.0 mm`** | **DESIGN (v11)** | `+1.5 mm` deeper depression space (`in_yb = 16.6 mm`); flat `1.2 mm` plunger flanges at `Y = 15.2..16.4 mm` (`0.2 mm` clear of wall, zero nub, zero preload) |
+| `joy_opening_d` | **`17.0 mm`** | **DESIGN (v11)** | Tighter snow-blocking opening centered at `Z = 63.97 mm`; passes Option 1 `Ø 16.0 mm` cup during assembly and retains `Ø 19.6 mm` inner flange (`1.3 mm` radial capture) |
+| `joy_cap_d` / `joy_cap_h` | **`16.0 / 24.0 mm`** | **DESIGN (v11)** | **Option 1 (`Joystick Cap`):** `Ø 16.0 mm` compact deep (`2.4 mm`) concave cup + `Ø 19.6 × 2.4 mm` captive inner flange (`Y = -14.3..-29.5 mm`, symmetric double-flat `Ø 4.30 / 3.35 mm` socket). **Option 2 (`Joystick Cap Wide Crown`):** `Ø 24.0 mm` snap-on crown (`2.6 mm` concave bowl + 12 radial ribs, `Y = -26.2..-34.4 mm`) |
+| `paddle_w` / `paddle_h` / `paddle_offset_z` | **`18.2 / 9.2 / 3.5 mm`** | **DESIGN (v11)** | Offset anti-rocking horizontal trigger paddles at `Z = 25.5 & 46.5 mm` (`21.0 mm` pitch, `0.30 mm`/side in `18.8 × 9.8 mm` holes, `6.0 mm` protrusion); support-free flat `24.0 × 17.5 × 1.2 mm` inner flanges (`Z = 18.2..35.7` & `36.3..53.8 mm`, `Y = 15.2..16.4 mm`, `0.6 mm` center gap) |
+| `hinge_pin_d` / entry / hex nut trap | **`3.3 / 7.4 / 5.75 mm`** | **MEASURED (v11)** | M3×55 mm screw (`5.39 mm` head) in `Ø 7.4 mm` top entry channel (`Z = 56..86 mm`); **`5.75 mm` across-flats anti-rotation M3 hex locknut trap** (`Z = 4.5..10.0 mm`, parallel Y-walls + `60°` `+X` V-seat for `5.50 mm` DIN 985 nut) + `Ø 3.5 mm` tail bore (`Z = 0..4.5 mm`) |
+| `latch_hole_d` (D) | **`3.30 mm`** | **MEASURED (v13)** | M3 clearance hole for measured `0.127"` (`3.23 mm`) PATIKIL 1.5" latch; all 4 holes backed by flush `5.75 mm` M3 hex locknut pockets (`4.5 mm` wall for `M3×10–12 mm` screws) |
+| `latch_hole_pitch` (B / F) | **`13.97 / 14.22 mm`** | **MEASURED (v13)** | Catch plate (`Front Shell`): 2 side-by-side holes `B = 0.55"` (`13.97 mm`) at `Y = -9.30 mm`; Toggle body (`Back Shell` extended ear `Y = +0.5..+29.5 mm`): 2 in-line holes `F = 0.56"` (`14.22 mm`, skipping middle rivet) at `Y = +7.10 & +21.32 mm` |
+| Latch span & total length (H / G) | **`17.6 / 47.5 mm`** | **MEASURED (v13)** | Catch `22.20 × 12.70 mm` (`A × C`), toggle base `11.51 mm` (`E`); mounted at `H_mount = 18.6 mm` (`+1.0 mm` spring preload); `31.5 mm` 2-piece fit test coupon exported to `stl/test_latch_front.stl` & `stl/test_latch_back.stl` |
 
 ---
 
@@ -134,15 +137,17 @@ A handheld, snow- and splash-proof controller case for Claude designed for singl
 - **v2 Waterproofing:** **2.0 mm Buna-N 70A O-ring cord** (rated `-30°F` to `250°F`) + local latex membrane stock
 
 ### FDM Print Settings (Single Print Head — Bambu / Prusa)
-- **Material:** PETG (single extruder, all 5 parts can print on one plate; PLA acceptable for indoor draft fit check only)
+- **Material:** PETG (single extruder, all 8 parts fit on one plate; PLA acceptable for indoor draft fit check only)
 - **Nozzle / Layers:** `0.4 mm` nozzle, `0.20 mm` base layer height + **Adaptive / Variable Layer Height** on shells for a smooth palm contour
 - **Strength:** 4 perimeters (walls), 25% gyroid infill
-- **Supports (PETG — `v10`):** **ZERO supports** on `Joystick Cap`, `Upper Button Plunger`, and `Lower Button Plunger`! Minimal build-plate-only supports on the two shells only:
-  - `Front Shell` & `Back Shell`: all outer domes, cavities, cradle shelves, `5.8 mm` USB-C slot/tongue, and `8.5 mm` flush bottom-back wrist-strap lug print support-free; only the overhanging hinge knuckle ends need **Organic, On build plate only, `0.25 mm` top Z-gap, `Don't support bridges` ON, `30°` overhang threshold** outside the vertical `3.3 mm` hinge pin bores so the pin bores stay 100% clear. Use a `5 mm` outer brim on the tall shells for Prusa bed adhesion.
-- **Orientation (auto-oriented & grounded `min_z = 0` in exported STLs for `v10`):**
-  - `Front Shell` & `Back Shell`: **Upright, bottom-up on the flat `Z = -27.0 mm` bottom face**.
-  - `Joystick Cap`: **Thumb-face down on the `24 mm` pad** (`13.7 mm` tall, `0.8 mm × 45°` outer rim chamfer, `1.0 mm` dish bridged rectilinearly, beveled underside to `Ø 8.5→7.5 mm` stem, and symmetric double-flat `Ø 4.30 / 3.35 mm` shaft socket pointing straight up — **zero supports**).
-  - `Upper/Lower Button Plungers`: **Flat on the `24.0 × 17.5 mm` inner flange** (offset `18.3 × 9.3 mm` paddle & Upper tactile ridge pointing straight up — **zero supports**).
+- **Supports (PETG — `v12`):** **ZERO supports** on 5 of the 6 small parts (`Joystick Cap Wide Crown`, `Upper/Lower Button Plungers`, `Front M5 Button Flush & Protruding` — even with global auto-supports ON, `Joystick Cap Wide Crown` has zero flat ceilings so nothing spawns inside!). Minimal build-plate-only supports on the shells and `Joystick Cap`'s exterior flange ring:
+  - `Front Shell` & `Back Shell`: all outer contours, stepped cavities, `4.5 mm` USB-C slot/tongue, `5.75 mm` hex nut trap, and `8.5 mm` flush wrist-strap lug print support-free; only the overhanging hinge knuckle ends need **Organic/Tree, On build plate only, `0.25 mm` top Z-gap, `Don't support bridges` ON, `30°` overhang threshold** outside the vertical `3.3 mm` hinge pin bores. Use a `5 mm` outer brim on the tall `129.5 mm` shells.
+- **Orientation (auto-oriented & grounded `min_z = 0` in exported STLs for `v12`):**
+  - `Front Shell` & `Back Shell`: **Upright, bottom-up on the flat `Z = -45.0 mm` bottom face** (`129.5 mm` tall, slim `25 × 29.5 mm` bed base).
+  - `Joystick Cap` (Option 1 compact captive): **`Ø 7.6 mm` neck flat on the bed** (`15.5 mm` tall, `Ø 16.0 mm` deep concave bowl facing up; only the flat exterior underside of the `Ø 19.6 mm` flange at `Z = 2.8 mm` touches build-plate support).
+  - `Joystick Cap Wide Crown` (Option 2 open-center snap-on): **Flat underside on the bed** (`6.0 mm` tall, open center `min_r = 7.30 mm`, 12 radial ribs facing up — **zero supports**).
+  - `Upper/Lower Button Plungers`: **Flat on the `24.0 × 17.5 mm` inner flange** — **zero supports**.
+  - `Front M5 Button Flush & Protruding`: **Flat on the `18.6 × 14.0 mm` inner flange** — **zero supports**.
 
 ### v1 Balloon Waterproofing & Edge-Protection Protocol
 - **Edge protection:** Lightly deburr/sand any sharp internal PETG edges around the `Ø 18 mm` joystick opening, both `18.8 × 9.8 mm` back-button openings, internal cradle corners, and hinge pockets before assembly so thin latex cannot nick or tear in freezing temps.
@@ -182,7 +187,7 @@ A handheld, snow- and splash-proof controller case for Claude designed for singl
 - [x] **Joystick HAT shaft & click stroke:** Measured symmetric double-flat shaft (`Ø 4.00 mm` round, `3.04 mm` across TWO opposite parallel flats, `3.00 mm` unclicked / `2.70 mm` clicked = `0.30 mm` click stroke); `v10` cap uses matching double-flat socket with `0.60 mm` click clearance (`2×` real stroke). *(Max radial slide travel still conservatively assumed `±4.0 mm`.)*
 - [x] **Silicone USB-C cable jacket OD & boot length:** Measured `3.5 mm` cord OD, `5.6 mm` strain-relief jacket extending `25.8 mm` into the bottom dome (`v10` U-slot & tongue widened to `5.8 mm`).
 - [x] **M3 hinge screw head & wrist-strap clip:** Measured `5.39 mm` screw head (`v10` top entry bore widened `6.2 → 7.4 mm`) and `9 mm` wrist-strap clip (`v10` strap lug Z-height reduced `10.0 → 8.5 mm`).
-- [ ] **PATIKIL 1.5" Toggle Latch (`J`, `K1/K2`, `L`):** Track down package and measure exact mounting hole diameter (`J`), hole-to-hole pitch (`K1`/`K2`), and latched span across `Y = 0` (`L`).
+- [x] **PATIKIL 1.5" Toggle Latch (`A–H`):** Measured `A = 22.20 mm` (`0.874"`), `B = 13.97 mm` (`0.55"`), `C = 12.70 mm` (`0.50"`), `D = 3.23 mm` (`0.127"`), `E = 11.51 mm` (`0.453"`), `F = 14.22 mm` (`0.56"`, in-line skipping middle rivet), `G = 47.5 mm`, `H = 17.6 mm`. Integrated in `v13` (`17_v13_measured_latch.py`) with 4 flush M3 hex locknut pockets and fast 31.5 mm 2-piece test coupon (`stl/test_latch_front.stl`, `stl/test_latch_back.stl`).
 - [x] **CAD `v10` build:** Implemented all caliper-verified updates in [14_v10_caliper_verified.py](steps/14_v10_caliper_verified.py), verified `0` static overlaps, `0` unhealthy timeline items, and `0.0000 mm³` across all 17 kinematic checks, inspected renders (`renders/v10_*.png`), saved `versions/case_v10_caliper_verified.f3d`, and exported all 5 pre-oriented STLs to `stl/`.
 
 ### B. Ergonomic & Mechanical Unknowns (Validate on `v9` Print)

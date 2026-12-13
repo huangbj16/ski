@@ -398,7 +398,18 @@ def run(_context: str):
                 '11 mm', (0, 1, 0), participants=[bf], name='front joy opening')
         sk.isLightBulbOn = False
 
-        # X-rails: full depth Y=-17..-0.2 along M5StickS3 (Z=-0.5..48.0), stepped back to Y=-14.1..-0.2
+        # Local 1.0 mm ceiling relief for captive flange top edge at extreme +4.0 mm upward slide
+        # (Z = 77.2..78.2, X = -10.5..+10.5, Y = -17.0..-14.1; HAT Z-stop stays at Z = 77.2)
+        pl_frel = offset_plane(cf, cf.xYConstructionPlane, '%f mm' % (in_z1 - 0.5),
+                               name='pl front flange relief')
+        sk = cf.sketches.add(pl_frel)
+        sk.name = 'sk front flange relief'
+        add_poly(sk, _rect_xy(-10.5, 10.5, in_yf, -14.1, in_z1 - 0.5))
+        extrude(cf, profile_by_area(sk), adsk.fusion.FeatureOperations.CutFeatureOperation,
+                '1.5 mm', (0, 0, 1), participants=[bf], name='front flange ceiling relief')
+        sk.isLightBulbOn = False
+
+        # X-rails: full depth Y=-17..-0.2 along M5StickS3 (Z=-0.5..48.0), stepped back to Y=-13.8..-0.2
         # above Z=48.0 so the Ø 19.6 mm captive joystick flange slides ±4.20 mm cleanly across X=±14.0!
         z_f_shelf = -cclr                    # -0.5
         pl_fr_y = offset_y_plane(cf, '%f mm' % (-0.2), name='pl front xrails')
@@ -418,7 +429,7 @@ def run(_context: str):
                     name='front xrail low %s' % side_name)
             sk.isLightBulbOn = False
 
-            # Upper stepped-back X-rail (Z = 48.0..77.2, Y = -14.1..-0.2) — holds HAT, clears flange
+            # Upper stepped-back X-rail (Z = 48.0..77.2, Y = -13.8..-0.2) — holds HAT, clears flange + click
             sk = cf.sketches.add(pl_fr_y)
             sk.name = 'sk front xrail hi %s' % side_name
             add_poly(sk, [
@@ -428,7 +439,7 @@ def run(_context: str):
                 (x_wall, -0.2, in_z1),
             ])
             extrude(cf, profile_by_area(sk), adsk.fusion.FeatureOperations.JoinFeatureOperation,
-                    '13.9 mm', (0, -1, 0), participants=[bf],
+                    '13.6 mm', (0, -1, 0), participants=[bf],
                     name='front xrail hi %s' % side_name)
             sk.isLightBulbOn = False
 
@@ -833,17 +844,16 @@ def run(_context: str):
         # Wait: keep it super compact by letting Option 1 sit inside Y=-27.2..-29.6, and bowl bottom at Y=-30.8,
         # top rim at Y=-33.4 (2.6 mm deep bowl, 1.2 mm solid floor above -29.6 bore ceiling)!
         wc_pts = [
-            (0.0, -26.2, z_joy + 8.125),             # snap skirt ID Ø 16.25 mm (grips 3.4 mm of Option 1)
+            (0.0, -26.2, z_joy + 8.125),             # snap skirt ID Ø 16.25 mm (0.125 mm/side clear of Option 1)
             (0.0, -26.2, z_joy + 10.0),              # flat bed-contact ring (Ø 20.0 mm OD)
             (0.0, -28.2, z_joy + 12.0),              # exact 45 deg outer flare -> Ø 24.0 mm
-            (0.0, -33.2, z_joy + 12.0),              # outer rim
-            (0.0, -33.2, z_joy + 9.6),               # 2.4 mm wide raised grip rim
-            (0.0, -31.8, z_joy + 7.6),               # steep inner bowl wall
-            (0.0, -30.8, z_joy + 3.5),               # deep 2.4 mm concave thumb bowl
-            (0.0, -30.8, z_joy + 0.0),               # bowl center (1.2 mm solid core above -29.6 bore!)
+            (0.0, -33.6, z_joy + 12.0),              # outer rim
+            (0.0, -33.6, z_joy + 9.6),               # 2.4 mm wide raised grip rim
+            (0.0, -32.0, z_joy + 7.6),               # steep inner bowl wall
+            (0.0, -31.0, z_joy + 3.5),               # deep 2.6 mm concave thumb bowl
+            (0.0, -31.0, z_joy + 0.0),               # bowl center (1.4 mm solid core above -29.6 bore!)
             (0.0, -29.6, z_joy + 0.0),               # bore roof center (0.1 mm clear of Option 1 top -29.5)
-            (0.0, -29.6, z_joy + 6.5),               # stepped 45 deg roof narrows bridge to Ø 13 mm
-            (0.0, -28.0, z_joy + 8.125),             # 45 deg inner ceiling taper into snap skirt!
+            (0.0, -29.6, z_joy + 8.125),             # full-diameter roof clearing Option 1 Ø 16.0 rim cleanly
         ]
         wc_lines = add_poly(sk_wc, wc_pts)
         # Axis of revolution: construction line along r=0
@@ -860,8 +870,8 @@ def run(_context: str):
         bwc.name = 'Joystick Cap Wide Crown'
         sk_wc.isLightBulbOn = False
 
-        # Add 12 raised radial thumb-grip ribs around the rim (every 30 deg, 0.8 mm proud on Y = -33.2 mm)
-        pl_wrib = offset_y_plane(cwc, '-33.2 mm', name='pl wide crown ribs')
+        # Add 12 raised radial thumb-grip ribs around the rim (every 30 deg, 0.8 mm proud on Y = -33.6 mm)
+        pl_wrib = offset_y_plane(cwc, '-33.6 mm', name='pl wide crown ribs')
         sk_r = cwc.sketches.add(pl_wrib)
         sk_r.name = 'sk wide crown ribs'
         r_in_rib, r_out_rib, half_w_rib = 9.7, 11.9, 0.65
@@ -869,10 +879,10 @@ def run(_context: str):
             ang = math.radians(k * 30.0)
             ca, sa = math.cos(ang), math.sin(ang)
             tx, tz = -sa * half_w_rib, ca * half_w_rib
-            p1 = (r_in_rib * ca - tx,  -33.2, z_joy + r_in_rib * sa - tz)
-            p2 = (r_out_rib * ca - tx, -33.2, z_joy + r_out_rib * sa - tz)
-            p3 = (r_out_rib * ca + tx, -33.2, z_joy + r_out_rib * sa + tz)
-            p4 = (r_in_rib * ca + tx,  -33.2, z_joy + r_in_rib * sa + tz)
+            p1 = (r_in_rib * ca - tx,  -33.6, z_joy + r_in_rib * sa - tz)
+            p2 = (r_out_rib * ca - tx, -33.6, z_joy + r_out_rib * sa - tz)
+            p3 = (r_out_rib * ca + tx, -33.6, z_joy + r_out_rib * sa + tz)
+            p4 = (r_in_rib * ca + tx,  -33.6, z_joy + r_in_rib * sa + tz)
             add_poly(sk_r, [p1, p2, p3, p4])
         rib_profs = adsk.core.ObjectCollection.create()
         for p in sk_r.profiles:

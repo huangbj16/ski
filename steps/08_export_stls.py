@@ -1,12 +1,13 @@
-# Step 08 (read-only): Export all 6 printable bodies to stl/ as high-refinement binary STL files
+# Step 08 (read-only): Export all 8 printable bodies to stl/ as high-refinement binary STL files
 # pre-oriented flat on the build plate (min_z = 0, centered in X/Y) for slicing in Bambu Studio / PrusaSlicer.
 # Excludes Hardware stand-ins.
 #
 # Print orientations applied (proper right-handed rotations, preserving outward triangle normals):
 #   - Front Shell & Back Shell: upright bottom-up on Z = -45.0 mm flat base -> identity (x, y, z)
-#   - Joystick Cap (Option 1 compact captive): inner flange DOWN (Y=-14.3 -> Z=0, bowl +Z) -> -90 deg X (x, z, -y)
-#   - Joystick Cap Wide Crown (Option 2 snap-on): flat underside DOWN (Y=-26.2 -> Z=0, ribs +Z) -> -90 deg X (x, z, -y)
+#   - Joystick Cap (Option 1 compact captive w/ Ø 7.6 mm neck): neck DOWN (Y=-14.0 -> Z=0, cup +Z) -> -90 deg X (x, z, -y)
+#   - Joystick Cap Wide Crown (Option 2 open-center snap-on): flat underside DOWN (Y=-26.2 -> Z=0, ribs +Z) -> -90 deg X (x, z, -y)
 #   - Upper/Lower Button Plungers: flat inner flange DOWN (Y=+15.2 -> Z=0, paddle +Z) -> +90 deg X (x, -z, y)
+#   - Front M5 Button Flush & Protruding: flat inner flange DOWN (Y=-16.6 -> Z=0, tip +Z) -> -90 deg X (x, z, -y)
 
 import struct
 
@@ -30,6 +31,8 @@ PRINTABLE = [
     ('Joystick Cap Wide Crown', 'Joystick Cap Wide Crown', 'joystick_cap_wide_crown.stl', _rot_x_minus90),
     ('Upper Button Plunger', 'Upper Button Plunger', 'upper_button_plunger.stl', _rot_x_plus90),
     ('Lower Button Plunger', 'Lower Button Plunger', 'lower_button_plunger.stl', _rot_x_plus90),
+    ('Front M5 Button Flush', 'Front M5 Button Flush', 'front_m5_button_flush.stl', _rot_x_minus90),
+    ('Front M5 Button Protruding', 'Front M5 Button Protruding', 'front_m5_button_protruding.stl', _rot_x_minus90),
 ]
 
 

@@ -98,4 +98,19 @@ def run(_context: str):
         tbm.transform(t2, m)
         v_hat, box_h = _intersect_info(that, t2)
         log('joystick click +%.2f mm Y vs Joystick HAT: %.4f mm3  bbox=%s' % (dy_click, v_hat, box_h))
+
+    # 4. Front M5 Button Flush press (+1.2 mm Y inward toward StickS3) vs Front Shell & M5StickS3
+    try:
+        tm5 = _world_copy('Front M5 Button Flush', 'Front M5 Button Flush')
+        tstick = _world_copy('Hardware', 'M5StickS3')
+        m_m5 = adsk.core.Matrix3D.create()
+        m_m5.translation = adsk.core.Vector3D.create(0.0, 1.2 * MM, 0.0)
+        tm5_p = tbm.copy(tm5)
+        tbm.transform(tm5_p, m_m5)
+        v_mf, box_mf = _intersect_info(tf, tm5_p)
+        v_ms, box_ms = _intersect_info(tstick, tm5_p)
+        log('front M5 button press (+1.2 mm Y) vs Front Shell: %.4f mm3  bbox=%s' % (v_mf, box_mf))
+        log('front M5 button press (+1.2 mm Y) vs M5StickS3:   %.4f mm3  bbox=%s' % (v_ms, box_ms))
+    except Exception as ex:
+        log('front M5 button check skipped:', ex)
     finish()
