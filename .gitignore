@@ -2,3 +2,6 @@ __pycache__/
 *.pyc
 .DS_Store
 _last_output.txt
+
+# Regenerable renders (steps/render_views.py); keep on disk, not in git
+renders/
