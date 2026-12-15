@@ -171,3 +171,26 @@ Chronological record of physical 3D-print tests, ergonomic critiques, hardware f
 - [ ] **Coupon 1:** 15-min water/slush puddle test (dry paper towel underneath) + 2-hour `-15°C` freezer test for `±4 mm` slide, center-click, and automatic recentering in ski gloves.
 - [ ] **Coupon 2:** Clear strands / ream holes (or reprint with `Ø 3.20 mm` holes), verify M2.5 nut fit in hex pockets, confirm single slit CONOVOZON cot spans full U-groove with `≥ 5 mm` margin, then run 50-press + 15-min water/slush + 2-hour `-15°C` freezer test.
 - [ ] **Coupon 3:** Reprint `c3_flat_lid` + `c3_groove_1.72` with `Perimeters = 4`, flat-lap `LID` 15 s on `320-grit` sandpaper, test `45°` CA-spliced `2.0 mm` Buna-N loop (`~110 mm`) under 15-min slush/water immersion (dry tissue check).
+
+---
+
+## Print Test 7 — `v14` Small Parts Button Plate (`versions/case_v14_top_latch_petg.f3d`)
+
+**Parts printed (Prusa MK4IS, `0.4 mm` nozzle, orange PETG, Textured sheet):**
+- All 6 `v14` small parts (`front_m5_button_flush`, `front_m5_button_protruding`, `upper_button_plunger`, `lower_button_plunger`, `joystick_cap`, `joystick_cap_wide_crown`)
+
+### What worked
+- On Run 2 (`10 mm` `Outer brim only`, `0.0 mm` brim separation gap), all 5 flat-based small parts (`upper/lower_button_plunger`, `front_m5_button_flush/protruding`, `joystick_cap_wide_crown`) stayed firmly anchored on the textured sheet.
+
+### Critiques & problems found
+1. **Run 1 (`39m.bgcode` — `brim_width = 0`, `support_material = 0`):** Plate failed because `joystick_cap.stl`'s `Ø 19.6 mm` captive flange overhangs `6.0 mm` into mid-air at `Z = 2.8 mm` above a tiny `Ø 6.9 mm` neck ring.
+2. **Run 2 (`41m.bgcode` — `brim_width = 10`, `support_material_style = organic`, `0.25 mm` top Z-gap, `travel_speed = 300 mm/s`, `infill_acceleration = 4000 mm/s²`):** Only `joystick_cap.stl` failed around `Z ≈ 11–13 mm` (`IMG_3868.HEIC`):
+   - Organic support bases surrounded the cap at `Z = 0` and **stole the `10 mm` outer brim**, leaving the cap's own `Ø 6.9 mm` (`1.3 mm`-wall) center neck with **zero brim** and the `Ø 19.6 mm` flange resting loosely on `0.25 mm`-gapped tree tips that couldn't resist tipping.
+   - When the `Ø 16.0 mm` `45°` upper bowl rim curled slightly at `~13 mm` height (`overhang_fan_speed = 0`), a `300 mm/s` travel move / bare heater block clipped and scorched it, snapping the unbrimmed `Ø 6.9 mm` neck loose and printing a shifted second bowl on top.
+
+### Addressed in `v15` (`guide-case/versions/case_v15_safe_side_buttons.f3d`)
+- Converted `Joystick Cap` to a **100% zero-support 2-piece assembly**:
+  - `joystick_cap.stl` now prints **cup-face down** on its wide `Ø 16.0 mm` flat rim (`80.3 mm²` direct ring contact + fused outer brim), tapering *inward* like a pyramid up to the `Ø 7.60 mm` (`< 8.15 mm`) neck with the `4.30 × 3.35 mm` double-flat shaft socket open skyward at the top (zero support inside the center socket, zero elephant's foot, identical outer contour for `Wide Crown`).
+  - `joystick_retaining_clip.stl` (`Ø 19.60 × 1.40 mm` flat snap-on C-clip, `Ø 6.40 mm` bore, `5.00 mm` flared side throat) prints flat on the bed in ~2 min and clicks sideways onto the cap's solid `Ø 6.20 mm` PETG waist groove inside `Front Shell`'s `Ø 28.0 mm` pocket.
+- Added guarded raised collars (`|X| = 20.60 mm`, `45°` support-free `-Z` ramps) + `1.60 mm` sub-flush captive zero-support plungers (`side_power_button.stl`, `side_program_button.stl`) over both M5StickS3 side buttons.
+- **Slicer rule for `v15` small-parts plate:** **`Supports: None` globally** across all 9 small parts, `5 mm` `Outer brim only` (`0.0 mm` gap), `Travel = 200 mm/s`, `Accel ≤ 2000 mm/s²`.

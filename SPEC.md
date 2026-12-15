@@ -136,18 +136,27 @@ A handheld, snow- and splash-proof controller case for Claude designed for singl
 - **v1 Waterproofing:** Ultra-thin latex membrane (**condom** or **12" latex balloon**)
 - **v2 Waterproofing:** **2.0 mm Buna-N 70A O-ring cord** (rated `-30°F` to `250°F`) + local latex membrane stock
 
-### FDM Print Settings (Single Print Head — Bambu / Prusa)
-- **Material:** PETG (single extruder, all 8 parts fit on one plate; PLA acceptable for indoor draft fit check only)
-- **Nozzle / Layers:** `0.4 mm` nozzle, `0.20 mm` base layer height + **Adaptive / Variable Layer Height** on shells for a smooth palm contour
-- **Strength:** 4 perimeters (walls), 25% gyroid infill
-- **Supports (PETG — `v12`):** **ZERO supports** on 5 of the 6 small parts (`Joystick Cap Wide Crown`, `Upper/Lower Button Plungers`, `Front M5 Button Flush & Protruding` — even with global auto-supports ON, `Joystick Cap Wide Crown` has zero flat ceilings so nothing spawns inside!). Minimal build-plate-only supports on the shells and `Joystick Cap`'s exterior flange ring:
-  - `Front Shell` & `Back Shell`: all outer contours, stepped cavities, `4.5 mm` USB-C slot/tongue, `5.75 mm` hex nut trap, and `8.5 mm` flush wrist-strap lug print support-free; only the overhanging hinge knuckle ends need **Organic/Tree, On build plate only, `0.25 mm` top Z-gap, `Don't support bridges` ON, `30°` overhang threshold** outside the vertical `3.3 mm` hinge pin bores. Use a `5 mm` outer brim on the tall `129.5 mm` shells.
-- **Orientation (auto-oriented & grounded `min_z = 0` in exported STLs for `v12`):**
-  - `Front Shell` & `Back Shell`: **Upright, bottom-up on the flat `Z = -45.0 mm` bottom face** (`129.5 mm` tall, slim `25 × 29.5 mm` bed base).
-  - `Joystick Cap` (Option 1 compact captive): **`Ø 7.6 mm` neck flat on the bed** (`15.5 mm` tall, `Ø 16.0 mm` deep concave bowl facing up; only the flat exterior underside of the `Ø 19.6 mm` flange at `Z = 2.8 mm` touches build-plate support).
-  - `Joystick Cap Wide Crown` (Option 2 open-center snap-on): **Flat underside on the bed** (`6.0 mm` tall, open center `min_r = 7.30 mm`, 12 radial ribs facing up — **zero supports**).
-  - `Upper/Lower Button Plungers`: **Flat on the `24.0 × 17.5 mm` inner flange** — **zero supports**.
-  - `Front M5 Button Flush & Protruding`: **Flat on the `18.6 × 14.0 mm` inner flange** — **zero supports**.
+### FDM Print Settings (Prusa MK4IS / Bambu — Updated for `v15`)
+- **Material & Strength:** PETG, `0.4 mm` nozzle, `0.20 mm` layer height, **4 perimeters**, **25% gyroid infill**, **`Extrusion multiplier = 1.00`**
+- **MK4IS PETG Anti-Shift / Anti-Knock Settings (CRITICAL on tall shells & small parts):**
+  - **Travel speed:** **`200 mm/s`** *(drop from default `300 mm/s`)*
+  - **Accelerations:** **`Default / Travel / Infill / Perimeter / Solid infill ≤ 2000 mm/s²`** *(drop `Infill` from `4000` and `Perimeter` from `2500`)*
+  - **Z-hop:** Straight **`0.4 mm` retract lift** with **Ramping lift OFF** (`travel_ramping_lift = 0`, also check Filament Overrides)
+  - **Bed prep:** Warm water + dish-soap washed textured sheet (plus silicone sock / clean heater block so PETG crust cannot drop burnt blobs)
+- **Plate 1 — All 9 Small Control Parts (`Supports: None` globally!):**
+  - STLs (all pre-oriented `min_z = 0` in `guide-case/stl/`): `joystick_cap.stl` *(cup-face down)*, `joystick_retaining_clip.stl` *(flat C-clip)*, `joystick_cap_wide_crown.stl`, `upper_button_plunger.stl`, `lower_button_plunger.stl`, `front_m5_button_flush.stl`, `front_m5_button_protruding.stl`, `side_power_button.stl`, `side_program_button.stl`.
+  - **Supports:** **`None`**
+  - **Brim:** **`Outer brim only`** *(never `Outer and inner brim`)*, **`5 mm` width**, **`0.0 mm` brim separation gap**; space parts `15–20 mm` apart.
+- **Plate 2 — `Front Shell` & `Back Shell` Hinge-Only Support Recipe (`front_shell.stl`, `back_shell.stl`):**
+  - *(Note: `back_shell.stl` is unchanged between `v14` and `v15`.)*
+  - Both shells stand upright bottom-up on their flat `Z = -45.0 mm` base (`133.0 mm` tall). Every cavity ceiling (`45°` sloped attics), side-button guard collar (`45°` `-Z` ramps), button opening, USB-C slot/tongue, wrist-strap lug, and top-latch hex nut pocket (`0.20 mm` sacrificial bridge diaphragms) prints **100% support-free** — **ONLY the `-X` overhanging hinge knuckle undersides need support**:
+  1. **Brim:** **`Outer brim only`**, **`10 mm` width**, **`0.0 mm` brim separation gap**.
+  2. **Supports:** Set **`Supports = For support enforcers only`**, **`Style = Organic`**, **`Support on build plate only = Checked`**, **`Top contact Z distance = 0.25 mm`**.
+  3. **Paint-on Supports (`L` key — look up from underneath the `-X` spine):**
+     - **`front_shell.stl`:** Left-click paint **green** on the **outer crescent** of the **2** overhanging `-X` knuckle undersides (`Z_print = 55.0 mm` just above the hex nut trap, and `Z_print = 87.0 mm` bottom of the upper knuckle).
+     - **`back_shell.stl`:** Left-click paint **green** on the **outer crescent** of the **2** overhanging `-X` pocket ceilings (`Z_print = 69.5 mm` bottom of the center knuckle, and `Z_print = 101.5 mm` roof of the upper knuckle pocket).
+     - **Keep the `Ø 3.6 mm` pin bore clear:** Right-click paint **red (blocker)** right around the `Ø 3.6 mm` center pin hole on those faces so zero tree tips sneak up inside the vertical hinge bore. Do **not** paint any button holes, side collars, or top latch holes.
+  4. **Verify in Slice Preview:** Confirm green Organic trees grow from the bed outside the shell and touch *only* those two `-X` hinge ledges, with the vertical `Ø 3.6 mm` bore completely empty.
 
 ### v1 Balloon Waterproofing & Edge-Protection Protocol
 - **Edge protection:** Lightly deburr/sand any sharp internal PETG edges around the `Ø 18 mm` joystick opening, both `18.8 × 9.8 mm` back-button openings, internal cradle corners, and hinge pockets before assembly so thin latex cannot nick or tear in freezing temps.

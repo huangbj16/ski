@@ -1,16 +1,13 @@
-# Step 02 (read-only): Export all 11 printable VibraForge v4 zero-screw PETG parts to vibraforge-cases/stl/
+# Step 02 (read-only): Export all 8 printable VibraForge v5 zero-screw PETG parts to vibraforge-cases/stl/
 # pre-oriented flat on the build plate (min_z = 0, centered in X/Y) for ZERO-SUPPORT FDM printing!
 #
 #   Control Unit (print x1 + 4x CU C-Clip):
 #     - cu_bottom_shell.stl, cu_top_lid.stl, cu_boot_plunger.stl (top-down!), cu_port_plug.stl
 #     - cu_c_clip.stl (printed FLAT ON ITS SIDE so continuous XY fibers wrap around the whole C-hook!)
-#   Middle Motor Pod (print x2):
-#     - pod_mid_base.stl, pod_mid_lid.stl
-#   End-of-Chain Motor Pod (print x3):
-#     - pod_end_base.stl, pod_end_lid.stl
-#   Motor Pod Clips & Inside-Shirt Rings (fits BOTH Mid and End pods!):
-#     - pod_c_clip.stl (print x10 + spares, FLAT ON ITS SIDE for continuous XY strength!)
-#     - pod_shirt_ring.stl (print x5 + spares, flat on smooth underside, open center, XY-flex split!)
+#   Bayonet Twist Sew-On Motor Pods (3 STLs total -> 10 printed pieces for all 5 pods!):
+#     - pod_mid_base.stl (print x2 — right-side-up on smooth 0.8 mm floor, open U-slots & S-cleats)
+#     - pod_end_base.stl (print x3 — right-side-up on smooth 0.8 mm floor, solid +X wall)
+#     - pod_bayonet_cap.stl (print x5 + spares — UPSIDE-DOWN flat on Z=0 roof w/ 1.0 mm inset -> arrow!)
 
 import struct
 
@@ -35,11 +32,8 @@ PRINTABLE = [
     ('CU Port Plug',    'CU Port Plug',    'cu_port_plug.stl',    _rot_identity),
     ('CU C-Clip',       'CU C-Clip',       'cu_c_clip.stl',       _rot_y_plus90),
     ('Pod Mid Base',    'Pod Mid Base',    'pod_mid_base.stl',    _rot_identity),
-    ('Pod Mid Lid',     'Pod Mid Lid',     'pod_mid_lid.stl',     _rot_identity),
     ('Pod End Base',    'Pod End Base',    'pod_end_base.stl',    _rot_identity),
-    ('Pod End Lid',     'Pod End Lid',     'pod_end_lid.stl',     _rot_identity),
-    ('Pod C-Clip',      'Pod C-Clip',      'pod_c_clip.stl',      _rot_y_plus90),
-    ('Pod Shirt Ring',  'Pod Shirt Ring',  'pod_shirt_ring.stl',  _rot_identity),
+    ('Pod Bayonet Cap', 'Pod Bayonet Cap', 'pod_bayonet_cap.stl', _rot_x_180),
 ]
 
 

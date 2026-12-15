@@ -1,5 +1,7 @@
 # Ski Guide Controller (M5StickS3 + VibraForge)
 
+> **New ESP-NOW Firmware (`firmware/`):** See [`firmware/README.md`](firmware/README.md) for the merged Arduino C++ **ESP-NOW** firmware (100 m range on Seeed XIAO ESP32S3 + U.FL antenna, `1-MTR PULSE` parking-sensor speed cue, optional `LATCH 5S` latched E-Stop with skier `BOOT` buzz-silence, and `t01`–`t06` bench tests). The instructions below cover the legacy MicroPython BLE firmware in `code/`.
+
 A ski guide holds an M5Stack **StickS3** with a **Joystick Hat** and **Mini Dual Button Unit** (back triggers). Moving the joystick and pressing buttons sends Bluetooth Low Energy (BLE) commands to a **VibraForge** ESP32-S3 Control Unit (QT Py ESP32-S3 or Seeed XIAO ESP32-S3) driving 5 wearable vibration motors (round LRA-X pucks) on the skier.
 
 Because the StickS3 screen is hidden inside the ski case while skiing, **audio (`1 W` built-in speaker)** is the guide's primary status channel and the screen powers off automatically after `10 s` (press side button **`BtnB`** anytime to wake it for `10 s`).
@@ -127,7 +129,8 @@ Notes:
 - If `cp` fails with `could not exec command`, run it once more.
 - To check live logs/errors: `uvx mpremote resume repl`.
 - **Before ski day:**
-  - **Code (`code/config.py`):** set **`WATCHDOG_ENABLED = True`** (10 s hardware watchdog auto-reboots StickS3 if it ever hangs; once enabled, **hold Front `M5` (`BtnA`) while plugging in USB** to enter UIFlow's menu when copying new code). Optionally set **`SETUP_LOCKED = True`** once snow settings are finalized.
+  - **C++ ESP-NOW firmware (`firmware/`):** set **`kWatchdogEnabled = true`** in `firmware/libraries/SkiControl/src/ski_config.h` and reflash the **guide** (reboots the StickS3 if its loop hangs for 10 s; off by default for USB debugging). Reflash the **skier** once too: its watchdog is always on. Full list: `firmware/README.md` → Pre-Snow Checklist.
+  - **Legacy MicroPython code (`code/config.py`):** set **`WATCHDOG_ENABLED = True`** (10 s hardware watchdog auto-reboots StickS3 if it ever hangs; once enabled, **hold Front `M5` (`BtnA`) while plugging in USB** to enter UIFlow's menu when copying new code). Optionally set **`SETUP_LOCKED = True`** once snow settings are finalized.
   - **Power banks (skier Control Unit + guide backup):** charge all banks to 100%, plug the skier's VibraForge into the bank's **female USB-C port** (into the Control Unit's **top-right USB-C**, never the QT Py's left USB-C), and enable **Anker Trickle-Charging Mode**: **double-press** the power button until the first LED/dot turns **green** *(note: Anker trickle mode auto-exits after **2 hours**, so re-enable it every ~2 hrs or at lunch; bench-test 5 min at idle to see if your specific Anker model stays awake without it)*.
 
 ---

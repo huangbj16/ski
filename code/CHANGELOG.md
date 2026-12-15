@@ -1,6 +1,6 @@
 # Ski Guide Controller — Code & Firmware Changelog
 
-Tracks changes to the M5StickS3 MicroPython controller (`code/*.py`, `code/voice/`) and the skier-side VibraForge Arduino sketches (`code/vibraforge_firmware/`). For CAD enclosure history, see the root `CHANGELOG.md` and `vibraforge-cases/CHANGELOG.md`.
+Tracks changes to the merged Arduino C++ ESP-NOW firmware (`firmware/`), the legacy M5StickS3 MicroPython BLE controller (`code/*.py`, `code/voice/`), and the skier-side VibraForge Arduino BLE sketches (`code/vibraforge_firmware/`). For CAD enclosure history, see the root `CHANGELOG.md` and `vibraforge-cases/CHANGELOG.md`.
 
 ---
 
@@ -12,6 +12,45 @@ Tracks changes to the M5StickS3 MicroPython controller (`code/*.py`, `code/voice
   - **5. `DYN-PAN` (*"Dynamic pan"* — Eguchi et al., EuroHaptics 2022, `arXiv:2207.07120`):** On-tactor solid `d15` at hard left/right; between-tactor angles use a `1 Hz` (`DYN_PAN_PERIOD_MS = 1000`) trapezoidal local-motion perturbation with `100 ms` (`DYN_PAN_RAMP_MS = 100`) power-law crossfade ramps, dwelling longer on the target side proportional to inverse distance.
 - Generated matching 16 kHz mono spoken prompts (`code/voice/steer_4.wav`, `code/voice/steer_5.wav`) and added unit tests (`test_steer4_phantom_power_law_pan`, `test_steer5_dynamic_between_tactor_pan`; **50/50 tests passing**).
 - **Removed Emergency Stop latching (`EMERGENCY_HOLD_MS = 0`):** E-Stop now buzzes only while the E-Stop trigger is held (or while a joystick fault persists) and stops immediately on release instead of latching for 1 second.
+
+---
+
+## 2026-12-15
+
+### Ported `PHANTOM`, `DYN-PAN` Steering & Momentary E-Stop to ESP-NOW `firmware/`
+- **Two new chest steering styles in `SkiControl` + `guide.ino` (Setup Step 1 now 1..5):**
+  - **`PHANTOM` (mode 4, `steer_4.wav` *"Phantom pan"*):** Seiler et al. (EuroHaptics 2020) steady simultaneous power-law balance (`sqrt(1-u)`, `sqrt(u)`) mapped into perceptible `d10–15` (pure `d15` at hard L/R).
+  - **`DYN-PAN` (mode 5, `steer_5.wav` *"Dynamic pan"*):** Eguchi et al. (EuroHaptics 2022) `1 Hz` trapezoidal perturbation with `100 ms` power-law crossfade ramps between chest motors, dwelling longer on the target side (solid `d15` at hard L/R).
+- **Momentary default E-Stop (`kEmergencyHoldMs = 0`):** Step 3 modes 1 (`BOTH BK: ON`) and 2 (`BOTH BK: OFF`) now act momentarily (active while E-Stop button / Both Back / sustained stick fault is active, stopping immediately on release with no 1 s hold); Step 3 mode 3 (`LATCH 5S`) remains available as the opt-in Bingjian 5 s latched E-Stop.
+- Regenerated `firmware/guide/voice_clips.h` (28 clips, 848.4 KiB) and expanded `firmware/tests/host/test_ski_control.cpp` to 14 test suites.
+- **Thermal & battery optimizations (`guide.ino`, `skier.ino`, `SkiLink`):** Dropped CPU clock from `240 MHz` to `80 MHz` (`setCpuFrequencyMhz(80)`), replaced busy-spinning `loop()` with FreeRTOS-yielding `delay(2)` (`delay(25)` / `delay(20)` in Sleep), slowed idle all-motors-off TX from `50 Hz` to `20 Hz` (`50 ms`, still `0 ms` immediate on any input/change), enabled `WIFI_PS_MIN_MODEM` during opt-in Sleep Mode (`Link::setLowPower`), and added `temp=%.1fC` (`temperatureRead()`) to `STATS`.
+
+---
+
+## 2026-12-14
+
+### Merged Arduino C++ ESP-NOW Firmware (`firmware/`) + Parking-Sensor Pulse Speed Mode
+- **Moved off BLE to ESP-NOW (`firmware/`):** Merged Bingjian's [`huangbj16/ski_guide`](https://github.com/huangbj16/ski_guide) (`SkiLink` ESP-NOW 100 m / ~3 ms RTT radio, `GuideInputs` with JoyStick Hat `unwrap()` int8 wrap-around fix + boot centring + Dual Button 300 µs open-wire unplug check, and `t01`–`t06` bench tests) with our full multi-mode ski control architecture (`firmware/libraries/SkiControl/`, `firmware/guide/guide.ino`, `firmware/skier/skier.ino`). Legacy MicroPython BLE code remains in `code/` as backup.
+- **New Speed Mode 4 — `1-MTR PULSE` (Parking-Sensor Accelerando / Ritardando):**
+  - Added Step 4 choice #4 (`1-MTR PULSE`, spoken `speed_4.wav`: *"One motor, pulse rate"*) on `left_arm` at crisp `d15` (`170 Hz` resonant carrier):
+    - **Faster (Blue):** 5 × `50 ms` taps with shrinking OFF gaps (`180 → 125 → 80 → 45 ms`, 4 Hz → 10.5 Hz accelerando; 2× on tap, repeats while held).
+    - **Slower (Red):** 5 × `50 ms` taps with widening OFF gaps (`45 → 80 → 125 → 180 ms`, 10.5 Hz → 4 Hz ritardando; 1× on tap, repeats while held).
+  - Unmistakably distinct from the steady `200 ms` ON/OFF Non-Emergency Stop pulse on `left_arm`.
+- **Optional Bingjian Latched E-Stop (`Step 3 = LATCH 5S`):**
+  - Expanded Step 3 (`E-STOP`) to 3 choices: `1S + BOTH BK` (default), `1S NO BK`, and `LATCH 5S` (spoken `back_estop_3.wav`). In `LATCH 5S`, E-Stop or `500 ms` link loss fires a 5 s all-motors alarm and latches both units across reboots until the guide holds the chosen Stop button for `1 s` (refused while link down or E-Stop held), triggering a 450 ms chest double-tap all-clear.
+  - **Skier alarm silence (`BOOT` button):** Pressing `BOOT` (`GPIO 0`) on the skier's control unit immediately silences the 5 s buzz (notifying the guide via `kStatusAlarmSilenced` so the screen switches `E-STOP 5S` → `LATCHED`), while keeping the E-Stop latch active until the guide resets. Documented in `firmware/README.md`.
+- **Hardware Safety Fixes & XIAO Improvements:**
+  - Verified Dual Button mapping (`G9` yellow = Red/Slower, `G10` white = Blue/Faster; `kDualBtnSwap` toggle in `ski_config.h`).
+  - Lowered default StickS3 speaker volume to `180` (~70%, below M5's 75% battery brownout limit).
+  - Embedded all 26 spoken WAV clips directly into StickS3 Flash (`firmware/guide/voice_clips.h` via `firmware/tools/gen_voice_header.py`).
+  - XIAO skier LED now blinks at `2 Hz` when disconnected, holds steady ON when linked, and turns OFF while sleeping; supports both 5-motor default wiring and 4-motor 1-per-port (`SKI_WIRING_4MOTOR_PER_CHAIN`).
+  - Bumped skier→guide `StatusFrame` rate (`kStatusPeriodMs`) from `200 ms` (5 Hz) to `50 ms` (~16.7–20 Hz) and tightened `kLinkTimeoutMs` to `350 ms` (~6–7× status-packet drop margin, faster dropout detection for racers; default E-Stop mode remains non-latched `1S + BOTH BK`).
+  - Guide disconnect audio now plays the full 2 s alternating siren on link loss, followed by repeating `180 ms` warbles (`3400/2600 Hz`) every `500 ms` for as long as the link remains disconnected.
+  - Fixed unsigned `now - rx_ms` wrap-around race (`ski::elapsedMs()` signed subtraction) in `guide.ino`, `skier.ino`, and `t04`/`t06` bench tests so an ESP-NOW callback timestamp 1 ms ahead of `loop()`'s `now` can never underflow and trigger a false link-loss alarm.
+  - Switched ESP-NOW `kChannel` from `1` to `11` (less crowded than default ch 1 around resort Wi-Fi), added `Serial.setTxTimeoutMs(0)` to `skier.ino` (prevents power-bank USB-CDC stalls), git-ignored `firmware/guide/voice_clips.h` (4 MB, auto-generated by `make compile`/`make flash`), and added `5 s` boot-time open-discovery fallback (`Link::clearPeer()`) so spare StickS3/XIAO swaps work on the mountain without a laptop while still locking to the peer once connected.
+  - Kept on-wire motor duties at `0` during non-latched `LINK LOST!` (no spurious 5 ms `d15` spike over ESP-NOW on a return-path hiccup; skier's own `500 ms` watchdog handles skier buzz), paused TX during `BtnB` fake-disconnect to test the real skier watchdog end-to-end, and added 2-packet reconnect hysteresis on the guide (keeping the 2 s link-lost siren unchanged).
+- **Skier loop watchdog (`firmware/skier/skier.ino`):** always-on `5 s` task watchdog (`kSkierWatchdogTimeoutS` in `ski_config.h`, independent of the guide's `kWatchdogEnabled`). A hung skier loop would otherwise leave motors buzzing and could never raise the link-loss alarm; it now reboots itself (motors off, then the power-on sweep) and prints `Reset reason:` on boot, flagging `WATCHDOG REBOOT` / `PANIC REBOOT`. Compiles clean for XIAO ESP32-S3; not yet flashed or bench-tested. The guide's watchdog is still **off by default**: set `kWatchdogEnabled = true` before ski day.
+- **Native Mac C++ Unit Tests (`make -C firmware test`):** 12 comprehensive `clang++ -std=c++17 -Wall -Wextra -Werror` test suites verifying `MotorFrame` protocol, HaptiX `RABBIT`/`SWIPE`/`2-ARM`, all 4 speed modes (including exact accelerando/ritardando gap timings), `LATCH 5S` + `STOP-7` reset refusal, opt-in sleep sync, 5-step setup, fall detectors, battery monitor, and `uint32_t` rollover.
 
 ---
 
@@ -62,7 +101,8 @@ Tracks changes to the M5StickS3 MicroPython controller (`code/*.py`, `code/voice
 ---
 
 ## Pre-Snow Checklist (Before Dec 21)
-- [ ] Flip `WATCHDOG_ENABLED = True` in `code/config.py` and re-copy to StickS3.
+- [ ] Flip `WATCHDOG_ENABLED = True` in `code/config.py` and re-copy to StickS3 *(legacy MicroPython/BLE firmware only)*.
+- [ ] **C++ ESP-NOW firmware:** set `kWatchdogEnabled = true` in `firmware/libraries/SkiControl/src/ski_config.h` and reflash `guide`; reflash `skier` once to pick up its always-on watchdog (see `firmware/README.md` Pre-Snow Checklist).
 - [ ] Once Steering / Buttons / Speed / Fall choices are finalized on snow, optionally set `SETUP_LOCKED = True` in `code/config.py`.
 - [ ] Re-flash `BLE_peripheral_QTPyS3_ski.ino` (or `BLE_peripheral_XIAOESP32S3_ski.ino` when Seeed XIAO arrives) so `SKI_MOTORS[]` includes `left_arm_2` (`{1, 1}`).
 - [ ] Charge all power banks to 100%; on Anker banks, **double-press the power button** (green LED/dot) to enable **Trickle-Charge mode**, and **re-enable every ~2 hours** (Anker auto-exits trickle mode after 2 hrs). Bench-test 5 min idle to confirm your bank doesn't auto-sleep.

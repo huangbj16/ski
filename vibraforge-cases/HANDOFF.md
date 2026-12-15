@@ -4,16 +4,18 @@ Subproject for the skier-worn VibraForge hardware (`huangbj16/VibraForge`), kept
 
 ## Where things stand
 
-- Fusion document tag: `vibraforge_v3` (active tab holds `v4`; run steps with `--project vibraforge-cases --doc none` when multiple version tabs are open)
-- Latest version: **`v4`** (`versions/vibraforge_v04_shirt_clip.f3d`, **100% zero-screw Slide-On Flush PETG C-Clips + Dual-Mode Inside-Shirt Mounting (`Pod Shirt Ring` & `4×` stainless safety-pin/sew eyes)**, 15 bodies, 0 overlaps, 0 unhealthy timeline items, **11** pre-oriented zero-support STLs in `stl/`)
-- Prior archives: `v3` (`versions/vibraforge_v03_clips.f3d`, clips without shirt-ring lugs), `v2` (`versions/vibraforge_v02_usbc_and_end_pod.f3d`, screw version)
-- Target deadline: **2026-12-21** (ski-ready alongside the M5StickS3 `v13` controller)
+- Fusion document tags: `vibraforge_v6` (holds **`v6` Internal Screw-In Sew-On Motor Pods**), `vibraforge_v3` (holds **`v5` Bayonet Twist Sew-On Motor Pods**).
+- Latest caliper-verified zero-support builds (ALL 11 STLs in `stl/` print with **`Supports: None`**, 13 bodies, 0 overlaps, 0 unhealthy timeline items, 100% PETG!):
+  - **`v9` (100% Zero-Support Upside-Down `CU Top Lid` + Recessed `BOOT` Dish & Recessed-Square Raised Chain Dots + `v8` Screw-In Pods):** `versions/vibraforge_v09_zero_support_lid.f3d` → updated `cu_top_lid.stl` (pre-oriented **upside-down**, `62.0 × 66.5 × 20.4 mm`, zero floating cantilevers!) & `cu_boot_plunger.stl` (`11.8 × 11.8 × 7.25 mm`, `0.50 mm` recessed inside `Ø 12.8 × 1.6 mm` `45°` tactile dish), plus unchanged `cu_bottom_shell.stl`, `cu_port_plug.stl`, `cu_c_clip.stl`, and `v8` Screw-In Pods (`pod_screw_mid_base.stl`, `pod_screw_end_base.stl`, `pod_screw_cap.stl`).
+  - **`v7` (Caliper Bayonet Twist Sew-On Pods):** `versions/vibraforge_v07_caliper_bayonet.f3d` → Bayonet pod STLs `pod_mid_base.stl` (`×2`, `46.0 × 39.0 × 16.70 mm`), `pod_end_base.stl` (`×3`, `42.5 × 39.0 × 16.70 mm`), `pod_bayonet_cap.stl` (`×5` universal, `18.95 mm` assembled height, `2.10 mm` above wire ears).
+- Prior archives: `v8` (`versions/vibraforge_v08_caliper_screw.f3d`), `v6` (`versions/vibraforge_v06_screw_pods.f3d`), `v5` (`versions/vibraforge_v05_bayonet_pods.f3d`), `v4` (`versions/vibraforge_v04_shirt_clip.f3d`), `v3`, `v2`
+- Target deadline: **2026-12-21** (ski-ready alongside the M5StickS3 `v14` controller)
 
 ## Goal & Who Uses It
 
 Protect the skier-worn VibraForge haptic array during downhill skiing and falls while preserving crisp 170 Hz tactile cues:
 1. **Control Unit Case (×1):** Fully enclosed, pebble-rounded **PETG** clamshell for the **Small Control Unit PCB v2.0** (fitted with either the current **Adafruit QT Py ESP32-S3** or incoming **Seeed XIAO ESP32-S3 + clip-on u.FL external 2.4 GHz antenna**), powered by an **external USB-C power bank** (no internal LiPos). Carried inside the **shirt pocket of the skier's thin base-layer shirt** (cloth barrier).
-2. **Motor Armor Pods (×5):** Compact, drop-in **100% PETG** armor shells (no TPU/elastomers) housing the existing assembled round VibraForge LRA pucks (`Ø 20.5 × 12.5 mm`) with zero disassembly of the fragile pogo-pin stack. Worn **outside the thin base-layer shirt** (chest ×3, arms ×2) via molded `20 mm` Velcro strap slots, and smooth/compact enough to slip inside a thin cloth barrier pocket/sleeve if desired.
+2. **Motor Armor Pods (×5):** Compact, drop-in **100% PETG** sew-on **Bayonet Twist** armor pods (no TPU/elastomers, no Velcro straps, no loose C-clips) housing the existing assembled round VibraForge LRA pucks (`Ø 20.5 × 12.5 mm`). The smooth circular bases (`Ø 39.0 mm` flange w/ `8×` `Ø 2.6 mm` sewing holes) are basted and then sewn onto the **outside of the thin base-layer shirt** (cloth barrier between PETG and skin; air-dry washable!). On wash day, twist off the 5 identical `Pod Bayonet Cap` lids (`50°` CCW, clearing all wires!) and lift the entire wired motor chain straight out through the open-topped U-slots without unplugging any JST-SH connectors.
 
 ## Hard Rules
 
@@ -52,16 +54,18 @@ Protect the skier-worn VibraForge haptic array during downhill skiing and falls 
 
 - **Printers:** Bambu / Prusa FDM (`0.4 mm` nozzle, `0.20 mm` layers for Control Unit, `0.16–0.20 mm` layers for Motor Pods, zero supports).
 - **Materials:** **100% PETG** (zero TPU/elastomers — all printed parts live behind the skier's cloth base layer / cloth pockets).
-- **Parts to design & export (11 zero-support PETG STLs in `stl/`, all grounded `min_z = 0`, ZERO screws/nuts!):**
+- **Parts to design & export (8 zero-support PETG STLs in `stl/`, all grounded `min_z = 0`, ZERO screws/nuts!):**
   1. `CU Bottom Shell` (`cu_bottom_shell.stl`, `×1`) — PCB cradle, under-PCB pocket, `2×` molded alignment pins, `4×` flush C-clip underside jaw channels, lower JST-SH channels, and lower half of the pull-out-proof `+Y` USB-C clamping collar (`12.4 × 6.8 mm` housing pocket → `5.75 × 5.4 mm` strain-relief lock).
   2. `CU Top Lid` (`cu_top_lid.stl`, `×1`) — pebble dome, `2×` alignment sockets, `4×` flush C-clip top jaw bays + snap-detent notches, upper USB-C collar & JST-SH tongues, `42 × 10 mm` internal XIAO antenna pocket, `0.6 mm` closed LED dimple, `1/2/3/4` tactile dot clusters, and blind-findable `Ø 14.4 × 2.0 mm` circular guard ring over XIAO `BOOT` (`GPIO 0`).
   3. `CU Boot Plunger` (`cu_boot_plunger.stl`, `×1`) — captive zero-support plunger (`Ø 9.0 mm`, `0.4 mm` recessed inside guard ring).
   4. `CU Port Plug` (`cu_port_plug.stl`, `×1`) — clamped blind plug for unused `CN4`.
   5. `CU C-Clip` (`cu_c_clip.stl`, print **`×4` + 2 spares**) — slide-on flush PETG C-clip (`22.6 × 5.8 × 9.5 mm`), pre-oriented **flat on its side** for continuous XY filament loops around the C-hook (`4` perimeters / `100%` infill recommended!).
-  6. `Pod Mid Base` & `Pod Mid Lid` (`pod_mid_base.stl`, `pod_mid_lid.stl`, print **`×2`** for `chest_left` & `left_arm` elbow) — `0.8 mm` rigid floor, opposing `-X/+X` JST-SH ears, `2×` prong-free diagonal C-clip clamping tabs, `+Y/-Y` inside-shirt snap lugs + `4×` flush stainless safety-pin/sew eyes, `20 mm` Velcro slots, `1.0 mm` raised `→` arrow + `-X` input ridge.
-  7. `Pod End Base` & `Pod End Lid` (`pod_end_base.stl`, `pod_end_lid.stl`, print **`×3`** for `chest_right`, `left_arm_2` wrist, `right_arm`) — compact `38.0 mm` length, `-X` input ear only, 100% solid sealed `+X` wall with centered C-clip tab, `+Y/-Y` inside-shirt snap lugs + `4×` flush stainless safety-pin/sew eyes, `20 mm` Velcro slots, `1.0 mm` raised `→` arrow + `-X` input ridge.
-  8. `Pod C-Clip` (`pod_c_clip.stl`, print **`×10` + 4 spares**) — compact slide-on flush PETG C-clip (`14.5 × 5.3 × 7.5 mm`, identical for BOTH `Pod Mid` and `Pod End`!), pre-oriented **flat on its side** (`4` perimeters / `100%` infill recommended!).
-  9. `Pod Shirt Ring` (`pod_shirt_ring.stl`, print **`×5` + 2 spares**) — thin (`1.4 mm`), pebble-filleted, open-center (`Ø 21.0 mm`) split PETG ring (`28.2 × 35.4 × 6.55 mm`) that flexes in XY and snaps from inside the base-layer shirt onto `Pod Mid Base` or `Pod End Base` (zero holes in shirt; wrap ring in thin cotton/jersey cloth rather than plastic wrap for allergy safety!).
+  6. `Pod Mid Base` (`pod_mid_base.stl`, print **`×2`** for `chest_left` & `left_arm` elbow) — `Ø 39.0 × 1.6 mm` smooth filleted sewing flange (`8×` `Ø 2.6 mm` holes), `0.8 mm` rigid floor w/ interior `→` cue, deep `Ø 25.8 mm` cup, opposing `-X/+X` open-topped `6.6 mm` U-slots + low-profile (`Z ≤ 9.6 mm`) press-in S-jog wire strain-relief cleats + `-X` tactile input ridge, `2×` `45°` support-free bayonet lugs (`+Y/-Y`, `Z = 11.35..15.35 mm`, above wires), clockwise hard-stop ribs, and `0.30 mm` anti-vibration detent beads.
+  7. `Pod End Base` (`pod_end_base.stl`, print **`×3`** for `chest_right`, `left_arm_2` wrist, `right_arm`) — identical sew-on bayonet base with `-X` U-slot + S-jog wire cleat only and smooth closed `+X` wall.
+  8. `Pod Bayonet Cap` (`pod_bayonet_cap.stl`, print **`×5` + 2 spares**, identical for BOTH `Pod Mid` and `Pod End`!) — pre-oriented **upside-down dead-flat on `Z = 0`** (`Ø 35.0 × 7.25 mm`, `17.85 mm` assembled height), **`1.0 mm` deep inset tactile `→` arrow** (`3.0 mm` solid PETG behind arrow), `12×` finger-grip flutes, central `Ø 19.6 mm` puck-preload boss, and `2×` `45°` inward bayonet hooks (`50°` CCW twist to unlock, skirt stops at `Z = 10.6 mm` clear above wires).
+  9. **Alternative `v6` Internal Screw-In Motor Pod STLs (for side-by-side print comparison with `v5` Bayonet!):**
+     - `pod_screw_mid_base.stl` (`×2`, `48.2 × 40.0 × 19.25 mm`) & `pod_screw_end_base.stl` (`×3`, `44.1 × 40.0 × 19.25 mm`) — `Ø 40.0 × 2.0 mm` flange w/ `8×` **chafe-free `Ø 2.8 mm` sewing holes** (`0.6 mm` bottom chamfer + `0.6 mm` top fillet), sleek `Ø 30.0 mm` cup w/ coarse `45°` female helical threads (`3.20 mm` pitch) completely above the motor puck, open-topped `6.6 mm` U-slots, and rounded S-jog wire cleats (`0.7 mm` vertical corner fillets + `0.8 mm` exit-floor fillet).
+     - `pod_screw_cap.stl` (`×5` + 2 spares, `Ø 30.0 × 7.85 mm`, `21.70 mm` assembled height, identical for Mid & End) — pre-oriented **upside-down dead-flat on `Z = 0`**, chunky `45°` male helical thread (`0.30 mm` radial PETG clearance), `16×` flush finger-grip flutes, stopping flat on puck `3.85 mm` above the wire ears! *(Legacy `v4` STLs `pod_mid_lid.stl`, `pod_end_lid.stl`, `pod_c_clip.stl`, `pod_shirt_ring.stl` remain archived if needed.)*
 
 ## Orientation & Units
 
@@ -72,8 +76,8 @@ Protect the skier-worn VibraForge haptic array during downhill skiing and falls 
 
 ## Still Unknown / To Verify Before Final Print
 
-1. **Exact physical height** of your assembled round VibraForge puck (measured `12.50 mm` from `Enclosure.stl` + cap overhang — verify with calipers if handy, otherwise parameterized as `puck_h = 13.0 mm`).
+1. ~~**Exact physical height** of your assembled round VibraForge puck~~ — **MEASURED & integrated in `v7`/`v8`** (`Ø 20.33 × 13.9 mm` → `puck_h = 14.1 mm` pocket, `+1.10 mm` shift on both Bayonet and Screw-In pods).
 2. ~~**Exact USB-C power cable boot width/diameter**~~ — **MEASURED & integrated in `v2`** (`U1=11.90`, `U2=6.35`, `U3=18.40`, `U4=30.95`, `U5=5.60`, `U6=3.25 mm`).
-3. **Exact Seeed XIAO ESP32-S3 antenna size** once it arrives (we'll size the internal lid recess generously at `42 × 10 × 2.0 mm` so the stock adhesive FPC antenna fits with room to spare).
-4. **Whether your 5 motors are wired across 3 chains** (recommended: chest = Chain 0, left arm = Chain 1, right arm = Chain 2) — our Control Unit case supports all 4 chain ports with snap-in blind plugs for any unused ports.
-5. **Exact Seeed XIAO ESP32-S3 `BOOT` (`B`) switch `(X, Y, Z)` coordinates:** Pull from official Seeed XIAO ESP32-S3 STEP/drawing (or verify with calipers once XIAO arrives) and parameterize `xiao_boot_x`, `xiao_boot_y`, `xiao_boot_z` so `CU Top Lid` + `CU Boot Plunger` align cleanly.
+3. **Exact Seeed XIAO ESP32-S3 antenna size** — internal `-Y` lid recess sized generously at `38 × 10 × 2.2 mm` (clear of `+Y` `BOOT` guard ring).
+4. **Control Unit PCB & XIAO stack heights** — **MEASURED & integrated in `v7`/`v8`** (`A=36.30`, `B=32.85`, `C1=4.4`, `C2=13.0`, `D=1.3`, `E=5.3`, `F1=17.63` → `16.03 mm` USB-C above PCB, `F2=15.09` → `13.49 mm` XIAO PCB above PCB, `G=8.0` → `6.40 mm` below PCB; cleared `L2`/`VCC->`/`D2`/`C3` with 3 bare-zone support pads).
+5. ~~**Exact Seeed XIAO ESP32-S3 `BOOT` (`B`) switch `(X, Y, Z)` coordinates**~~ — **PHOTO-VERIFIED & integrated in `v7`/`v8`** (`(-10.1, +6.0)` on `+Y` LiPo-header side, `Ø 2.2 mm` tip clearing adjacent XIAO USB-C housing; verify click feel on first print).

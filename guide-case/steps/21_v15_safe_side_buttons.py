@@ -1,0 +1,1358 @@
+# Step 21 (v15): Guarded safe M5StickS3 side buttons (Power & Program/BtnB) + Zero-Support 2-Piece Joystick Cap:
+#   - Built on v14 (top-mounted PATIKIL 1.5" toggle latch, smooth thumb-web sides, MK4IS PETG hardening).
+#   - Adds guarded raised protective collars + sub-flush captive zero-support PETG plungers over BOTH M5StickS3
+#     side buttons (STL-verified from official StickS3.stl):
+#       1. Left (-X, hinge side) Power / Reset button (StickS3 face 5.07 x 3.44 mm flush at X=-12.0, Y=-7.74, Z=8.50):
+#          * Raised guard collar on Front Shell (8.4 x 10.0 mm rounded rim at X=-20.60 mm, ~1.9 mm proud of shell,
+#            45-deg self-supporting -Z underside ramp, centered at Y=-8.60, Z=8.50 -> 0.60 mm clear of lower hinge
+#            knuckle & 1.50 mm clear of hex nut trap).
+#          * Guided bore 5.80 x 7.40 mm (0.30 mm/side clearance) + recessed inner flange pocket (X=-12.2..-14.9 mm)
+#            with 45-deg self-supporting +Z roof.
+#          * New component 'Side Power Button' (stl/side_power_button.stl): 5.20 x 6.80 mm push face sitting 1.60 mm
+#            sub-flush below collar rim (X=-19.00 mm), 45-deg flared captive flange (7.70 x 9.30 mm), and offset
+#            3.00 x 2.80 mm inner actuator nose (X=-12.50 mm, centered at Y=-8.00, Z=8.50 -> 0.50 mm latex gap / zero
+#            preload, fits strictly inside the 5.07 x 3.44 mm flush StickS3 button face with 1.30 mm travel stop).
+#            Prints flat on its outer push face with ZERO supports.
+#       2. Right (+X, thumb-web side) Program / BtnB button (StickS3 face 5.07 x 8.44 mm flush at X=+12.0, Y=-7.74, Z=24.00):
+#          * Taller vertical stadium guard collar on Front Shell (9.2 x 14.2 mm rounded rim at X=+20.60 mm, 45-deg
+#            self-supporting -Z underside ramp, centered at Y=-8.20, Z=24.00 -> 1.20 mm clear of +X seam align pocket).
+#          * Guided bore 6.60 x 11.60 mm (0.30 mm/side clearance) + recessed inner flange pocket (X=+12.2..+14.9 mm)
+#            with 45-deg self-supporting +Z roof.
+#          * New component 'Side Program Button' (stl/side_program_button.stl): 6.00 x 11.00 mm push face sitting
+#            1.60 mm sub-flush below collar rim (X=+19.00 mm), 45-deg flared captive flange (8.50 x 13.50 mm), and
+#            3.40 x 6.80 mm inner actuator nose (X=+12.50 mm, centered at Y=-7.80, Z=24.00 -> fits strictly inside
+#            the 5.07 x 8.44 mm flush StickS3 BtnB face). Prints flat on its outer push face with ZERO supports.
+#   - Converts Joystick Cap (Option A printability fix after v14 neck-down support detachment) to 100% ZERO-SUPPORT
+#     2-piece captive assembly (all 9 small parts now slice with Supports: None!):
+#       * 'Joystick Cap' prints CUP-FACE DOWN on its wide Ø 16.0 mm flat rim (80.3 mm2 direct bed ring + fused brim,
+#         45-deg shallow dish w/ Ø 9.6 mm short center bridge), tapering inward like a pyramid to Ø 8.4 mm stem,
+#         solid Ø 6.20 mm snap-clip groove (Y=-18.80..-17.15 mm, 100% solid PETG below socket), 45-deg outward flare
+#         to Ø 7.60 mm (< 8.15 mm) neck, and skyward-open 4.30 x 3.35 mm double-flat socket (Y=-14.00..-17.10 mm).
+#         Preserves identical outer cup contour for 'Joystick Cap Wide Crown'.
+#       * New component 'Joystick Retaining Clip' (stl/joystick_retaining_clip.stl): flat Ø 19.60 x 1.40 mm snap-on
+#         C-clip (Ø 6.40 mm bore, 5.00 mm side throat w/ flared lead-in) printing flat on the bed in ~2 min and
+#         snapping onto the stem groove inside Front Shell's Ø 28.0 mm pocket (deepened 0.3 mm to Y=-16.0..-18.9 mm).
+#   - Back Shell, Joystick Cap Wide Crown, Upper/Lower Button Plungers, Front M5 Button Flush/Protruding, and all
+#     4 Hardware stand-ins unchanged from v14.
+#
+# Way back to v14: open guide-case/versions/case_v14_top_latch_petg.f3d
+# (or guide-case/backup/case_v14_top_latch_petg_20261215_094315.f3d).
+
+
+def _rect_xy(x0, x1, y0, y1, z=0.0):
+    return [(x0, y0, z), (x1, y0, z), (x1, y1, z), (x0, y1, z)]
+
+
+def _rect_xz(x0, x1, z0, z1, y=0.0):
+    return [(x0, y, z0), (x1, y, z0), (x1, y, z1), (x0, y, z1)]
+
+
+def _rect_yz(y0, y1, z0, z1, x=0.0):
+    return [(x, y0, z0), (x, y1, z0), (x, y1, z1), (x, y0, z1)]
+
+
+def _set_param(name, expr, comment=None):
+    p = design.userParameters.itemByName(name)
+    if p is None:
+        design.userParameters.add(name, vi(expr), 'mm', comment or '')
+        log('param added', name, '=', expr)
+    else:
+        p.expression = expr
+        if comment is not None:
+            p.comment = comment
+        log('param updated', name, '=', expr)
+
+
+def _add_half_pill_profile(sketch, z_mm, rx, ry, sign_y):
+    y_tan = sign_y * ry * 0.25
+    pts_spline = [
+        (-rx, y_tan, z_mm),
+        (-rx * 0.94, sign_y * ry * 0.65, z_mm),
+        (-rx * 0.72, sign_y * ry * 0.91, z_mm),
+        (-rx * 0.38, sign_y * ry * 0.985, z_mm),
+        (0.0, sign_y * ry, z_mm),
+        (rx * 0.38, sign_y * ry * 0.985, z_mm),
+        (rx * 0.72, sign_y * ry * 0.91, z_mm),
+        (rx * 0.94, sign_y * ry * 0.65, z_mm),
+        (rx, y_tan, z_mm),
+    ]
+    col = adsk.core.ObjectCollection.create()
+    for p in pts_spline:
+        col.add(sk_pt(sketch, p))
+    sp = sketch.sketchCurves.sketchFittedSplines.add(col)
+    lines = sketch.sketchCurves.sketchLines
+    p_left_0 = sk_pt(sketch, (-rx, 0.0, z_mm))
+    p_right_0 = sk_pt(sketch, (rx, 0.0, z_mm))
+    l_right = lines.addByTwoPoints(sp.endSketchPoint, p_right_0)
+    l_base = lines.addByTwoPoints(l_right.endSketchPoint, p_left_0)
+    lines.addByTwoPoints(l_base.endSketchPoint, sp.startSketchPoint)
+    return sketch.profiles.item(0)
+
+
+def _loft_stations(component, stations, sign_y, prefix, name):
+    lofts = component.features.loftFeatures
+    lin = lofts.createInput(adsk.fusion.FeatureOperations.NewBodyFeatureOperation)
+    lin.isSolid = True
+    sketches = []
+    for idx, (z_mm, rx, ry) in enumerate(stations):
+        pl = offset_plane(component, component.xYConstructionPlane, '%f mm' % z_mm,
+                          name='pl %s s%d' % (prefix, idx))
+        sk = component.sketches.add(pl)
+        sk.name = 'sk %s s%d' % (prefix, idx)
+        prof = _add_half_pill_profile(sk, z_mm, rx, ry, sign_y)
+        lin.loftSections.add(prof)
+        sketches.append(sk)
+    f = lofts.add(lin)
+    f.name = name
+    for sk in sketches:
+        sk.isLightBulbOn = False
+    return f.bodies.item(0)
+
+
+def _loft_rect_cut(component, body_target, z0, r0, z1, r1, name):
+    """Loft a 45-deg sloped rectangular attic/chamfer cut between (z0, (x0,x1,y0,y1)) and (z1, (x0,x1,y0,y1))."""
+    pl0 = offset_plane(component, component.xYConstructionPlane, '%f mm' % z0, name='pl %s bot' % name)
+    sk0 = component.sketches.add(pl0)
+    sk0.name = 'sk %s bot' % name
+    add_poly(sk0, _rect_xy(r0[0], r0[1], r0[2], r0[3], z0))
+
+    pl1 = offset_plane(component, component.xYConstructionPlane, '%f mm' % z1, name='pl %s top' % name)
+    sk1 = component.sketches.add(pl1)
+    sk1.name = 'sk %s top' % name
+    add_poly(sk1, _rect_xy(r1[0], r1[1], r1[2], r1[3], z1))
+
+    lofts = component.features.loftFeatures
+    lin = lofts.createInput(adsk.fusion.FeatureOperations.CutFeatureOperation)
+    lin.isSolid = True
+    lin.loftSections.add(profile_by_area(sk0))
+    lin.loftSections.add(profile_by_area(sk1))
+    lin.participantBodies = [body_target]
+    f = lofts.add(lin)
+    f.name = name
+    sk0.isLightBulbOn = False
+    sk1.isLightBulbOn = False
+    return f
+
+
+def _add_rounded_rect_yz(sketch, x_mm, yc, zc, wy, hz, r):
+    """Closed rounded rectangle on a YZ offset plane at X = x_mm."""
+    y0, y1 = yc - wy / 2.0, yc + wy / 2.0
+    z0, z1 = zc - hz / 2.0, zc + hz / 2.0
+    pts = sketch.sketchPoints
+    lines = sketch.sketchCurves.sketchLines
+    arcs = sketch.sketchCurves.sketchArcs
+    k = 1.0 - 1.0 / math.sqrt(2.0)
+
+    p_b0 = pts.add(sk_pt(sketch, (x_mm, y0 + r, z0)))
+    p_b1 = pts.add(sk_pt(sketch, (x_mm, y1 - r, z0)))
+    p_r0 = pts.add(sk_pt(sketch, (x_mm, y1, z0 + r)))
+    p_r1 = pts.add(sk_pt(sketch, (x_mm, y1, z1 - r)))
+    p_t1 = pts.add(sk_pt(sketch, (x_mm, y1 - r, z1)))
+    p_t0 = pts.add(sk_pt(sketch, (x_mm, y0 + r, z1)))
+    p_l1 = pts.add(sk_pt(sketch, (x_mm, y0, z1 - r)))
+    p_l0 = pts.add(sk_pt(sketch, (x_mm, y0, z0 + r)))
+
+    lines.addByTwoPoints(p_b0, p_b1)
+    arcs.addByThreePoints(p_b1, sk_pt(sketch, (x_mm, y1 - k * r, z0 + k * r)), p_r0)
+    lines.addByTwoPoints(p_r0, p_r1)
+    arcs.addByThreePoints(p_r1, sk_pt(sketch, (x_mm, y1 - k * r, z1 - k * r)), p_t1)
+    lines.addByTwoPoints(p_t1, p_t0)
+    arcs.addByThreePoints(p_t0, sk_pt(sketch, (x_mm, y0 + k * r, z1 - k * r)), p_l1)
+    lines.addByTwoPoints(p_l1, p_l0)
+    arcs.addByThreePoints(p_l0, sk_pt(sketch, (x_mm, y0 + k * r, z0 + k * r)), p_b0)
+    return profile_by_area(sketch)
+
+
+def _add_double_flat_xz(sketch, y_mm, z_center, dia, flat_width):
+    """Closed symmetric double-flat profile (two opposite parallel flats on -X and +X)."""
+    r = dia / 2.0
+    xf = flat_width / 2.0
+    dz = math.sqrt(max(0.0, r * r - xf * xf))
+    pts = sketch.sketchPoints
+    sp_tr = pts.add(sk_pt(sketch, ( xf, y_mm, z_center + dz)))
+    sp_tl = pts.add(sk_pt(sketch, (-xf, y_mm, z_center + dz)))
+    sp_bl = pts.add(sk_pt(sketch, (-xf, y_mm, z_center - dz)))
+    sp_br = pts.add(sk_pt(sketch, ( xf, y_mm, z_center - dz)))
+    arcs = sketch.sketchCurves.sketchArcs
+    lines = sketch.sketchCurves.sketchLines
+    arcs.addByThreePoints(sp_tr, sk_pt(sketch, (0.0, y_mm, z_center + r)), sp_tl)
+    lines.addByTwoPoints(sp_tl, sp_bl)
+    arcs.addByThreePoints(sp_bl, sk_pt(sketch, (0.0, y_mm, z_center - r)), sp_br)
+    lines.addByTwoPoints(sp_br, sp_tr)
+    return profile_by_area(sketch)
+
+
+def _add_c_clip_xz(sketch, y_mm, z_center, r_out, r_in, throat_w):
+    """Closed C-clip profile in XZ plane at Y = y_mm with bottom (-Z) snap-in throat + flared entry."""
+    hw = throat_w / 2.0
+    dz_in = math.sqrt(max(0.0, r_in * r_in - hw * hw))
+    hw_out = hw + 1.4
+    dz_out = math.sqrt(max(0.0, r_out * r_out - hw_out * hw_out))
+    pts = sketch.sketchPoints
+    arcs = sketch.sketchCurves.sketchArcs
+    lines = sketch.sketchCurves.sketchLines
+
+    p_out_r = pts.add(sk_pt(sketch, ( hw_out, y_mm, z_center - dz_out)))
+    p_out_l = pts.add(sk_pt(sketch, (-hw_out, y_mm, z_center - dz_out)))
+    p_in_l = pts.add(sk_pt(sketch, (-hw, y_mm, z_center - dz_in)))
+    p_in_r = pts.add(sk_pt(sketch, ( hw, y_mm, z_center - dz_in)))
+
+    arcs.addByThreePoints(p_out_r, sk_pt(sketch, (0.0, y_mm, z_center + r_out)), p_out_l)
+    lines.addByTwoPoints(p_out_l, p_in_l)
+    arcs.addByThreePoints(p_in_l, sk_pt(sketch, (0.0, y_mm, z_center + r_in)), p_in_r)
+    lines.addByTwoPoints(p_in_r, p_out_r)
+    return profile_by_area(sketch)
+
+
+def _add_u_slot_xy(sketch, z_mm, half_w, y_back, y_center):
+    """Closed U-slot from y_back down to a semicircle centered at (0, y_center)."""
+    pts = sketch.sketchPoints
+    sp_bl = pts.add(sk_pt(sketch, (-half_w, y_back,   z_mm)))
+    sp_br = pts.add(sk_pt(sketch, ( half_w, y_back,   z_mm)))
+    sp_fr = pts.add(sk_pt(sketch, ( half_w, y_center, z_mm)))
+    sp_fl = pts.add(sk_pt(sketch, (-half_w, y_center, z_mm)))
+    lines = sketch.sketchCurves.sketchLines
+    arcs = sketch.sketchCurves.sketchArcs
+    lines.addByTwoPoints(sp_bl, sp_br)
+    lines.addByTwoPoints(sp_br, sp_fr)
+    arcs.addByThreePoints(sp_fr, sk_pt(sketch, (0.0, y_center - half_w, z_mm)), sp_fl)
+    lines.addByTwoPoints(sp_fl, sp_bl)
+    return profile_by_area(sketch)
+
+
+def _hex_trap_pts_xy(cx, af, x_open, z_mm):
+    """Side-entry anti-rotation M3 hex nut pocket in XY opening along -X (60-deg V-seat on +X)."""
+    h = af / 2.0
+    dx_v = af / math.sqrt(3.0)
+    dx_c = dx_v / 2.0
+    return [
+        (x_open,     -h, z_mm),
+        (cx + dx_c,  -h, z_mm),
+        (cx + dx_v, 0.0, z_mm),
+        (cx + dx_c,   h, z_mm),
+        (x_open,      h, z_mm),
+    ]
+
+
+def _hex_trap_y_pts_xy(xc, yc, af, y_open, v_sign, z_mm):
+    """Side-entry anti-rotation M3 hex nut slot in XY opening along -Y (v_sign=+1) or +Y (v_sign=-1)."""
+    h = af / 2.0
+    dy_v = af / math.sqrt(3.0)
+    dy_c = dy_v / 2.0
+    return [
+        (xc - h, y_open,            z_mm),
+        (xc - h, yc + v_sign * dy_c, z_mm),
+        (xc,     yc + v_sign * dy_v, z_mm),
+        (xc + h, yc + v_sign * dy_c, z_mm),
+        (xc + h, y_open,            z_mm),
+    ]
+
+
+def _hex_pts_xy(xc, yc, af, z_mm):
+    """Regular hexagon in XY with flat walls along X (±af/2) and pointed vertices at ±Y."""
+    h = af / 2.0
+    r = af / math.sqrt(3.0)
+    return [
+        (xc,     yc + r,       z_mm),
+        (xc + h, yc + r / 2.0, z_mm),
+        (xc + h, yc - r / 2.0, z_mm),
+        (xc,     yc - r,       z_mm),
+        (xc - h, yc - r / 2.0, z_mm),
+        (xc - h, yc + r / 2.0, z_mm),
+    ]
+
+
+def _add_fillet(component, edges, radius_expr, name):
+    if not edges:
+        log('fillet skipped (0 edges):', name)
+        return
+    col = adsk.core.ObjectCollection.create()
+    for e in edges:
+        col.add(e)
+    fils = component.features.filletFeatures
+    fin = fils.createInput()
+    fin.addConstantRadiusEdgeSet(col, vi(radius_expr), True)
+    f = fils.add(fin)
+    f.name = name
+    log('fillet %r: %d edges, r=%s' % (name, len(edges), radius_expr))
+
+
+def _add_chamfer(component, edges, dist_expr, name):
+    if not edges:
+        log('chamfer skipped (0 edges):', name)
+        return
+    col = adsk.core.ObjectCollection.create()
+    for e in edges:
+        col.add(e)
+    chams = component.features.chamferFeatures
+    cin = chams.createInput2()
+    cin.chamferEdgeSets.addEqualDistanceChamferEdgeSet(col, vi(dist_expr), True)
+    f = chams.add(cin)
+    f.name = name
+    log('chamfer %r: %d edges, d=%s' % (name, len(edges), dist_expr))
+
+
+def run(_context: str):
+    tl = timeline()
+
+    # Clean wipe of existing geometry (history preserved in versions/case_v14_top_latch_petg.f3d)
+    for idx in range(tl.count - 1, -1, -1):
+        item = tl.item(idx)
+        if item.isGroup:
+            name = item.name
+            item.deleteMe(True)
+            log('deleted timeline group:', name)
+    for idx in range(root.occurrences.count - 1, -1, -1):
+        occ = root.occurrences.item(idx)
+        name = occ.name
+        occ.deleteMe()
+        log('deleted leftover occ:', name)
+
+    # Confirm/update user parameters for v15 (guarded side buttons + zero-support 2-piece joystick cap)
+    _set_param('cable_pocket_h', '40 mm', 'Extended +18 mm palm-grip pocket keeping full 25.8 mm USB-C boot inside')
+    _set_param('usb_exit_d', '4.5 mm', 'Bottom lay-in U-slot & clamping tongue for 3.5 mm flexible USB-C cord')
+    _set_param('joy_opening_d', '17 mm', 'Tighter snow-blocking opening passing Option 1 Ø 16 mm cup, retaining Ø 19.6 mm clip')
+    _set_param('back_plunger_gap', '4 mm', '+1.5 mm deeper back-button depression space (in_yb = 16.6 mm)')
+    _set_param('plunger_clr', '0.3 mm', 'Per-side anti-rocking plunger clearance')
+    _set_param('hinge_pin_d', '3.6 mm', 'PETG-compensated vertical M3 hinge bore (+0.30 mm vs v13 for ~0.25-0.30 mm shrinkage)')
+    _set_param('latch_hole_d', '3.5 mm', 'PETG-compensated M3 clearance hole for top-mounted PATIKIL 1.5 in latch')
+    _set_param('latch_hole_pitch', '13.97 mm', 'Measured catch plate hole center-to-center B=0.55 in (13.97 mm)')
+    _set_param('side_pwr_z', '8.5 mm', 'STL-verified M5StickS3 left (-X) Power/Reset button Z center')
+    _set_param('side_prog_z', '24 mm', 'STL-verified M5StickS3 right (+X) Program/BtnB button Z center')
+    _set_param('side_guard_recess', '1.6 mm', 'Sub-flush recess depth of side button push faces below raised guard collar rim')
+
+    start = tl.count
+    with StepGuard('21 v15 safe side buttons and 2pc joystick cap'):
+        sw = pv('stick_w')                   # 24.0
+        sh = pv('stick_h')                   # 48.0
+        sd = pv('stick_d')                   # 15.0 (14.0 body + 1.0 front M5 button)
+        sd_body = 14.0
+        jw = pv('joy_w')                     # 24.0
+        jh = pv('joy_h')                     # 28.63
+        jd = pv('joy_d')                     # 13.7
+        jcz = pv('joy_center_z')             # 15.97 -> z_joy = 63.97
+        jsd = pv('joy_shaft_d')              # 4.0
+        bw = pv('btn_unit_w')                # 24.0
+        bh = pv('btn_unit_h')                # 48.0
+        bd = pv('btn_unit_d')                # 8.0
+        bch = pv('btn_cap_h')                # 4.0 (stand-in shroud rim Y = 12.6)
+        bcd = pv('btn_cap_d')                # 11.55
+        bp = pv('btn_pitch')                 # 14.0
+        b_low_end = pv('btn_low_from_end')   # 23.0
+        boz = pv('btn_offset_z')             # 6.0
+        sg = pv('stack_gap')                 # 0.6
+        cph = pv('cable_pocket_h')           # 40.0
+        usb_d = pv('usb_exit_d')             # 4.5
+        usb_y = pv('usb_exit_y')             # -9.9
+        clr_xy = pv('clr_xy')                # 2.0
+        clr_f = pv('clr_front')              # 2.0
+        clr_top = pv('clr_top')              # 0.57
+        cclr = pv('cradle_clr')              # 0.5
+        bpg = pv('back_plunger_gap')         # 4.0
+        jod = pv('joy_opening_d')            # 17.0
+        pw = pv('paddle_w')                  # 18.0 (hole width = pw + 0.8 = 18.8)
+        ph = pv('paddle_h')                  # 9.0  (hole height = ph + 0.8 = 9.8)
+        poff = pv('paddle_offset_z')         # 3.5
+        p_prot = pv('plunger_protrusion')    # 6.0
+        h_pin = pv('hinge_pin_d')            # 3.6
+        l_hd = pv('latch_hole_d')            # 3.5
+        l_hp = pv('latch_hole_pitch')        # 13.97
+        z_pwr = pv('side_pwr_z')             # 8.5
+        z_prog = pv('side_prog_z')           # 24.0
+        s_rec = pv('side_guard_recess')      # 1.6
+
+        # Derived coordinates
+        in_x = sw / 2.0 + clr_xy             # 14.0 (upper electronics cavity half-width)
+        in_x_cab = 9.5                       # 19.0 mm slim lower cable pocket width
+        in_z0 = -cph                         # -40.0
+        in_z1 = sh + jh + clr_top            # 77.20
+        back_z1 = boz + bh + cclr            # 54.50
+        in_yf = -(sd + clr_f)                # -17.0
+        in_yf_cab = -13.0                    # slim front cable pocket (-13.0..0)
+        in_yb = sg + bd + bch + bpg          # 16.60
+        in_yb_cab = 9.5                      # slim back cable pocket (0..+9.5)
+
+        z_btn_low = boz + b_low_end          # 29.0
+        z_btn_high = z_btn_low + bp          # 43.0
+        z_pad_low = z_btn_low - poff         # 25.5
+        z_pad_high = z_btn_high + poff       # 46.5
+        z_joy = sh + jcz                     # 63.97
+        z_m5_btn = 10.50                     # StickS3.stl front M5 Button A center
+
+        # Top-mounted PATIKIL 1.5" toggle latch coordinates (+4.5 mm preload fix from v14)
+        z_top = 88.0
+        y_latch_catch = -11.50
+        y_latch_tog1 = 9.40
+        y_latch_tog2 = y_latch_tog1 + 14.22  # +23.62
+        z_latch_diaph_bot = 83.30
+        z_latch_hole_bot = 83.50
+
+        # Guarded side-button specifications:
+        # (comp_name, sign_x, y_col, z_col, col_wy, col_hz, col_r, bore_wy, bore_hz, bore_r,
+        #  pkt_wy, pkt_hz, sh_wy, sh_hz, sh_r, fl_wy, fl_hz, fl_r, nose_y, nose_wy, nose_hz)
+        x_col_rim = 20.60
+        x_tip_abs = x_col_rim - s_rec        # 19.00 (1.60 mm sub-flush below collar rim!)
+        side_btn_specs = [
+            (
+                'Side Power Button', -1.0,
+                -8.60, z_pwr,
+                8.40, 10.00, 2.20,
+                5.80,  7.40, 1.30,
+                8.40, 10.20,
+                5.20,  6.80, 1.00,
+                7.70,  9.30, 1.40,
+                -8.00, 3.00, 2.80,
+            ),
+            (
+                'Side Program Button', 1.0,
+                -8.20, z_prog,
+                9.20, 14.20, 2.50,
+                6.60, 11.60, 1.60,
+                9.20, 14.40,
+                6.00, 11.00, 1.30,
+                8.50, 13.50, 1.70,
+                -7.80, 3.40, 6.80,
+            ),
+        ]
+
+        # ==============================================================
+        # 1. HARDWARE STAND-INS (unchanged volumes)
+        # ==============================================================
+        occ_hw = root.occurrences.addNewComponent(adsk.core.Matrix3D.create())
+        hw = occ_hw.component
+        hw.name = 'Hardware'
+
+        sk = hw.sketches.add(hw.xYConstructionPlane)
+        sk.name = 'sk hw stick'
+        add_poly(sk, _rect_xy(-sw / 2.0, sw / 2.0, -sd_body, 0.0, 0.0))
+        f = extrude(hw, profile_by_area(sk), adsk.fusion.FeatureOperations.NewBodyFeatureOperation,
+                    'stick_h', (0, 0, 1), name='hw M5StickS3')
+        stick_body = f.bodies.item(0)
+        stick_body.name = 'M5StickS3'
+        sk.isLightBulbOn = False
+
+        pl_m5b = offset_y_plane(hw, '%f mm' % (-sd_body), name='pl hw m5btn')
+        sk = hw.sketches.add(pl_m5b)
+        sk.name = 'sk hw m5btn'
+        add_poly(sk, _rect_xz(-5.8, 5.8, 9.5, 11.5, -sd_body))
+        extrude(hw, profile_by_area(sk), adsk.fusion.FeatureOperations.JoinFeatureOperation,
+                '0.92 mm', (0, -1, 0), participants=[stick_body], name='hw M5 button')
+        sk.isLightBulbOn = False
+
+        pl_top = offset_plane(hw, hw.xYConstructionPlane, 'stick_h', name='pl stick top')
+        sk = hw.sketches.add(pl_top)
+        sk.name = 'sk hw joy body'
+        add_poly(sk, _rect_xy(-jw / 2.0, jw / 2.0, -jd, 0.0, sh))
+        f = extrude(hw, profile_by_area(sk), adsk.fusion.FeatureOperations.NewBodyFeatureOperation,
+                    'joy_h', (0, 0, 1), name='hw Joystick HAT')
+        joy_body = f.bodies.item(0)
+        joy_body.name = 'Joystick HAT'
+        sk.isLightBulbOn = False
+
+        pl_jf = offset_y_plane(hw, '-joy_d', name='pl joy front')
+        sk = hw.sketches.add(pl_jf)
+        sk.name = 'sk hw joy shaft'
+        prof_shaft = _add_double_flat_xz(sk, -jd, z_joy, jsd, 3.04)
+        extrude(hw, prof_shaft, adsk.fusion.FeatureOperations.JoinFeatureOperation,
+                'joy_shaft_len', (0, -1, 0), participants=[joy_body], name='hw Joystick Shaft')
+        sk.isLightBulbOn = False
+
+        pl_btn_z = offset_plane(hw, hw.xYConstructionPlane, 'btn_offset_z', name='pl btn bottom')
+        sk = hw.sketches.add(pl_btn_z)
+        sk.name = 'sk hw dual btn'
+        add_poly(sk, _rect_xy(-bw / 2.0, bw / 2.0, sg, sg + bd, boz))
+        f = extrude(hw, profile_by_area(sk), adsk.fusion.FeatureOperations.NewBodyFeatureOperation,
+                    'btn_unit_h', (0, 0, 1), name='hw Dual Button Unit')
+        btn_body = f.bodies.item(0)
+        btn_body.name = 'Dual Button Unit'
+        sk.isLightBulbOn = False
+
+        pl_bb = offset_y_plane(hw, 'stack_gap + btn_unit_d', name='pl btn back')
+        for label, zb in [('lower', z_btn_low), ('upper', z_btn_high)]:
+            sk = hw.sketches.add(pl_bb)
+            sk.name = 'sk hw btn %s' % label
+            add_circle(sk, (0.0, sg + bd, zb), bcd, 'btn_cap_d')
+            extrude(hw, profile_by_area(sk), adsk.fusion.FeatureOperations.JoinFeatureOperation,
+                    'btn_cap_h', (0, 1, 0), participants=[btn_body], name='hw btn %s' % label)
+            sk.isLightBulbOn = False
+
+        sk = hw.sketches.add(hw.xYConstructionPlane)
+        sk.name = 'sk hw cable keepout'
+        add_poly(sk, _rect_xy(-7.0, 7.0, -12.0, 8.0, 0.0))
+        f = extrude(hw, profile_by_area(sk), adsk.fusion.FeatureOperations.NewBodyFeatureOperation,
+                    'cable_pocket_h', (0, 0, -1), name='hw USB-C + Grove Keepout')
+        f.bodies.item(0).name = 'Grove Cable Keepout'
+        sk.isLightBulbOn = False
+
+        # ==============================================================
+        # 2. PALM-TAPERED SHELLS WITH TOP LATCH PLATEAU & GUARDED SIDE COLLARS
+        # ==============================================================
+        z_bot_dome = in_z0 - 5.0             # -45.0
+        z_base_taper = in_z0 + 2.0           # -38.0
+        front_stations = [
+            (z_bot_dome,   12.5, 15.5),
+            (z_base_taper, 14.5, 17.5),
+            (-20.0,        16.8, 19.5),
+            (0.0,          19.2, 22.0),
+            (30.0,         19.0, 22.0),
+            (63.0,         22.0, 22.0),
+            (80.5,         19.5, 21.5),
+            (z_top,        16.5, 20.5),
+        ]
+        back_stations = [
+            (z_bot_dome,   12.5, 14.0),
+            (z_base_taper, 14.5, 16.0),
+            (-20.0,        16.8, 18.8),
+            (0.0,          19.2, 22.5),
+            (30.0,         19.0, 22.5),
+            (63.0,         22.0, 24.5),
+            (80.5,         19.5, 27.5),
+            (z_top,        16.5, 29.5),
+        ]
+
+        hinge_cx = -20.0
+        knuckle_d = 7.6
+        pocket_d = knuckle_d + 1.0           # 8.6
+        entry_d = 7.4
+        hex_af = 5.80
+        tail_d = 3.6
+        back_outer_y_btn = 23.0
+        rail_x = sw / 2.0 + cclr             # 12.5
+
+        # ---- FRONT SHELL ----
+        occ_f = root.occurrences.addNewComponent(adsk.core.Matrix3D.create())
+        cf = occ_f.component
+        cf.name = 'Front Shell'
+
+        bf = _loft_stations(cf, front_stations, -1.0, 'f', 'front palm loft')
+        bf.name = 'Front Shell'
+
+        # Stepped Front Cavity + 45-deg sloped upper attic
+        z_f_shelf = -cclr                    # -0.5
+        pl_fcab = offset_plane(cf, cf.xYConstructionPlane, '%f mm' % in_z0, name='pl front cab cav')
+        sk = cf.sketches.add(pl_fcab)
+        sk.name = 'sk front cable cavity'
+        add_poly(sk, _rect_xy(-in_x_cab, in_x_cab, in_yf_cab, 0.0, in_z0))
+        extrude(cf, profile_by_area(sk), adsk.fusion.FeatureOperations.CutFeatureOperation,
+                '%f mm' % (0.5 - in_z0), (0, 0, 1), participants=[bf], name='front cable cavity')
+        sk.isLightBulbOn = False
+
+        pl_felec = offset_plane(cf, cf.xYConstructionPlane, '%f mm' % z_f_shelf, name='pl front elec cav')
+        sk = cf.sketches.add(pl_felec)
+        sk.name = 'sk front elec cavity'
+        add_poly(sk, _rect_xy(-in_x, in_x, in_yf, 0.0, z_f_shelf))
+        extrude(cf, profile_by_area(sk), adsk.fusion.FeatureOperations.CutFeatureOperation,
+                '%f mm' % (in_z1 - z_f_shelf), (0, 0, 1), participants=[bf], name='front elec cavity')
+        sk.isLightBulbOn = False
+
+        f_attic_h = 4.8
+        _loft_rect_cut(
+            cf, bf,
+            in_z1 - 0.1, (-in_x, in_x, in_yf, 0.0),
+            in_z1 + f_attic_h, (-in_x + f_attic_h, in_x - f_attic_h, in_yf + f_attic_h, 0.0),
+            'front cavity 45deg ceiling',
+        )
+
+        # Coaxial 4.5 mm USB-C cord lay-in U-slot through flat bottom dome
+        pl_fusb = offset_plane(cf, cf.xYConstructionPlane, '%f mm' % (in_z0 + 1.0), name='pl front usb slot')
+        sk = cf.sketches.add(pl_fusb)
+        sk.name = 'sk front usb slot'
+        prof_uslot = _add_u_slot_xy(sk, in_z0 + 1.0, usb_d / 2.0, 1.0, usb_y)
+        extrude(cf, prof_uslot, adsk.fusion.FeatureOperations.CutFeatureOperation,
+                '10 mm', (0, 0, -1), participants=[bf], name='front usb u-slot')
+        sk.isLightBulbOn = False
+
+        # Tighter Ø 17.0 mm snow-blocking joystick opening
+        pl_fw = offset_y_plane(cf, '-26 mm', name='pl front joy cut')
+        sk = cf.sketches.add(pl_fw)
+        sk.name = 'sk front joy opening'
+        add_circle(sk, (0.0, -26.0, z_joy), jod, 'joy_opening_d')
+        extrude(cf, profile_by_area(sk), adsk.fusion.FeatureOperations.CutFeatureOperation,
+                '11 mm', (0, 1, 0), participants=[bf], name='front joy opening')
+        sk.isLightBulbOn = False
+
+        # Recessed Ø 28.0 mm captive-clip pocket inside Front Shell (Y = -18.9..-16.0 mm)
+        # Deepened 0.3 mm forward (-18.6 -> -18.9) to house the 2-piece snap-on C-clip cleanly.
+        pl_fpk_j = offset_y_plane(cf, '-16.0 mm', name='pl front joy flange pocket')
+        sk = cf.sketches.add(pl_fpk_j)
+        sk.name = 'sk front joy flange pocket'
+        add_circle(sk, (0.0, -16.0, z_joy), 28.0)
+        extrude(cf, profile_by_area(sk), adsk.fusion.FeatureOperations.CutFeatureOperation,
+                '2.9 mm', (0, -1, 0), participants=[bf], name='front joy flange pocket')
+        sk.isLightBulbOn = False
+
+        # Front M5 Button (Button A, X=0, Z=10.50 mm)
+        pl_fpk_m5 = offset_y_plane(cf, '%f mm' % (in_yf + 0.2), name='pl front m5btn flange pocket')
+        sk = cf.sketches.add(pl_fpk_m5)
+        sk.name = 'sk front m5btn flange pocket'
+        add_poly(sk, _rect_xz(-10.3, 10.3, 2.0, 19.0, in_yf + 0.2))
+        extrude(cf, profile_by_area(sk), adsk.fusion.FeatureOperations.CutFeatureOperation,
+                '1.2 mm', (0, -1, 0), participants=[bf], name='front m5btn flange pocket')
+        sk.isLightBulbOn = False
+
+        sk = cf.sketches.add(pl_fw)
+        sk.name = 'sk front m5btn hole'
+        add_poly(sk, _rect_xz(-6.4, 6.4, z_m5_btn - 3.9, z_m5_btn + 3.9, -26.0))
+        extrude(cf, profile_by_area(sk), adsk.fusion.FeatureOperations.CutFeatureOperation,
+                '11 mm', (0, 1, 0), participants=[bf], name='front m5btn hole')
+        sk.isLightBulbOn = False
+
+        # Front X-rails
+        pl_fr_y = offset_y_plane(cf, '%f mm' % (-0.2), name='pl front xrails')
+        for side_name, x_wall, x_in in [('left', -in_x, -rail_x), ('right', in_x, rail_x)]:
+            sk = cf.sketches.add(pl_fr_y)
+            sk.name = 'sk front xrail low %s' % side_name
+            add_poly(sk, [
+                (x_wall, -0.2, z_f_shelf),
+                (x_in,   -0.2, z_f_shelf),
+                (x_in,   -0.2, sh),
+                (x_wall, -0.2, sh),
+            ])
+            extrude(cf, profile_by_area(sk), adsk.fusion.FeatureOperations.JoinFeatureOperation,
+                    '%f mm' % (abs(in_yf) - 0.2), (0, -1, 0), participants=[bf],
+                    name='front xrail low %s' % side_name)
+            sk.isLightBulbOn = False
+
+            sk = cf.sketches.add(pl_fr_y)
+            sk.name = 'sk front xrail hi %s' % side_name
+            add_poly(sk, [
+                (x_wall, -0.2, sh),
+                (x_in,   -0.2, sh),
+                (x_in,   -0.2, in_z1),
+                (x_wall, -0.2, in_z1),
+            ])
+            extrude(cf, profile_by_area(sk), adsk.fusion.FeatureOperations.JoinFeatureOperation,
+                    '13.6 mm', (0, -1, 0), participants=[bf],
+                    name='front xrail hi %s' % side_name)
+            sk.isLightBulbOn = False
+
+        # Front edge Y-datum ribs along M5StickS3
+        y_datum = -(sd_body + cclr)          # -14.5
+        for side_name, x_start, direction in [('left', -in_x, (1, 0, 0)), ('right', in_x, (-1, 0, 0))]:
+            pl_rib = offset_plane(cf, cf.yZConstructionPlane, '%f mm' % x_start,
+                                  name='pl front yrib %s' % side_name)
+            sk = cf.sketches.add(pl_rib)
+            sk.name = 'sk front yrib %s' % side_name
+            add_poly(sk, [
+                (x_start, in_yf,   z_f_shelf),
+                (x_start, y_datum, z_f_shelf),
+                (x_start, y_datum, sh),
+                (x_start, in_yf,   sh),
+            ])
+            extrude(cf, profile_by_area(sk), adsk.fusion.FeatureOperations.JoinFeatureOperation,
+                    '3.5 mm', direction, participants=[bf], name='front yrib %s' % side_name)
+            sk.isLightBulbOn = False
+
+        # Guarded raised protective collars + bores + 45-deg inner captive pockets for BOTH side buttons
+        for (
+            cname, sx, y_col, z_col, col_wy, col_hz, col_r,
+            bore_wy, bore_hz, bore_r, pkt_wy, pkt_hz,
+            _sh_wy, _sh_hz, _sh_r, _fl_wy, _fl_hz, _fl_r,
+            _nose_y, _nose_wy, _nose_hz,
+        ) in side_btn_specs:
+            tag = 'pwr' if sx < 0 else 'prog'
+            x_base = sx * 15.60
+            x_rim = sx * x_col_rim           # ±20.60
+            ramp_drop = 3.20
+
+            # 1) Raised rounded-stadium collar boss built as separate tool body, beveled at 45 deg on -Z,
+            #    then Joined into bf so the 45-deg ramp feathers cleanly into the curved shell without gouging it!
+            pl_cb = offset_plane(cf, cf.yZConstructionPlane, '%f mm' % x_base, name='pl f %s collar' % tag)
+            sk_cb = cf.sketches.add(pl_cb)
+            sk_cb.name = 'sk f %s collar' % tag
+            _add_rounded_rect_yz(
+                sk_cb, x_base, y_col, z_col - ramp_drop / 2.0,
+                col_wy, col_hz + ramp_drop, col_r,
+            )
+            f_cb = extrude(cf, profile_by_area(sk_cb), adsk.fusion.FeatureOperations.NewBodyFeatureOperation,
+                           '%f mm' % abs(x_rim - x_base), (sx, 0, 0),
+                           name='f %s guard collar raw' % tag)
+            collar_body = f_cb.bodies.item(0)
+            sk_cb.isLightBulbOn = False
+
+            # 45-deg self-supporting underside bevel on -Z of collar_body ONLY (zero gouge into Front Shell!)
+            y_bev0 = y_col - col_wy / 2.0 - 0.5
+            y_bev1 = y_col + col_wy / 2.0 + 0.5
+            z_rim_bot = z_col - col_hz / 2.0
+            pl_bev = offset_y_plane(cf, '%f mm' % y_bev0, name='pl f %s collar bevel' % tag)
+            sk_bev = cf.sketches.add(pl_bev)
+            sk_bev.name = 'sk f %s collar bevel' % tag
+            add_poly(sk_bev, [
+                (x_rim + sx * 1.0,                y_bev0, z_rim_bot + 1.0),
+                (x_rim + sx * 1.0,                y_bev0, z_rim_bot - ramp_drop - 1.0),
+                (x_rim - sx * (ramp_drop + 1.0),  y_bev0, z_rim_bot - ramp_drop - 1.0),
+            ])
+            extrude(cf, profile_by_area(sk_bev), adsk.fusion.FeatureOperations.CutFeatureOperation,
+                    '%f mm' % (y_bev1 - y_bev0), (0, 1, 0), participants=[collar_body],
+                    name='f %s collar 45deg ramp' % tag)
+            sk_bev.isLightBulbOn = False
+
+            tools_col = adsk.core.ObjectCollection.create()
+            tools_col.add(collar_body)
+            cin_col = cf.features.combineFeatures.createInput(bf, tools_col)
+            cin_col.operation = adsk.fusion.FeatureOperations.JoinFeatureOperation
+            cin_col.isKeepToolBodies = False
+            f_comb = cf.features.combineFeatures.add(cin_col)
+            f_comb.name = 'f %s guard collar join' % tag
+
+            # 2) Guided rounded-rectangle plunger bore through collar & shell wall (|X| = 14.70..21.50)
+            x_bore_start = sx * 14.70
+            pl_br = offset_plane(cf, cf.yZConstructionPlane, '%f mm' % x_bore_start, name='pl f %s bore' % tag)
+            sk_br = cf.sketches.add(pl_br)
+            sk_br.name = 'sk f %s bore' % tag
+            _add_rounded_rect_yz(sk_br, x_bore_start, y_col, z_col, bore_wy, bore_hz, bore_r)
+            extrude(cf, profile_by_area(sk_br), adsk.fusion.FeatureOperations.CutFeatureOperation,
+                    '7.0 mm', (sx, 0, 0), participants=[bf], name='f %s guide bore' % tag)
+            sk_br.isLightBulbOn = False
+
+            # Smooth 0.45 mm x 45-deg fingertip entry chamfer on the outer collar bore lip (|X| = 20.60)
+            bore_lip_edges = [
+                e for e in bf.edges
+                if abs(e.startVertex.geometry.x / MM - x_rim) < 0.08
+                and abs(e.endVertex.geometry.x / MM - x_rim) < 0.08
+                and abs((e.startVertex.geometry.y / MM + e.endVertex.geometry.y / MM) / 2.0 - y_col) < bore_wy / 2.0 + 0.3
+                and abs((e.startVertex.geometry.z / MM + e.endVertex.geometry.z / MM) / 2.0 - z_col) < bore_hz / 2.0 + 0.3
+            ]
+            _add_chamfer(cf, bore_lip_edges, '0.45 mm', 'f %s collar bore chamfer' % tag)
+
+            # 3) Inner captive flange pocket (|X| = 12.10..14.90) with 45-deg self-supporting +Z roof
+            x_pkt_in = sx * 12.10
+            x_pkt_out = sx * 14.90
+            pkt_dx = abs(x_pkt_out - x_pkt_in)   # 2.80 mm
+            y_pk0 = y_col - pkt_wy / 2.0
+            z_pk0 = z_col - pkt_hz / 2.0
+            z_pk1 = z_col + pkt_hz / 2.0
+            pl_pk = offset_y_plane(cf, '%f mm' % y_pk0, name='pl f %s flange pocket' % tag)
+            sk_pk = cf.sketches.add(pl_pk)
+            sk_pk.name = 'sk f %s flange pocket' % tag
+            add_poly(sk_pk, [
+                (x_pkt_in,  y_pk0, z_pk0),
+                (x_pkt_out, y_pk0, z_pk0),
+                (x_pkt_out, y_pk0, z_pk1),
+                (x_pkt_in,  y_pk0, z_pk1 + pkt_dx),
+            ])
+            extrude(cf, profile_by_area(sk_pk), adsk.fusion.FeatureOperations.CutFeatureOperation,
+                    '%f mm' % pkt_wy, (0, 1, 0), participants=[bf], name='f %s flange pocket' % tag)
+            sk_pk.isLightBulbOn = False
+
+        # Internal +X seam alignment pocket on Front Shell (Z=17.6..42.4, 45-deg roof to Z=45.3, Y=-2.4..0)
+        pl_fap = offset_plane(cf, cf.yZConstructionPlane, '14.8 mm', name='pl f align pocket')
+        sk = cf.sketches.add(pl_fap)
+        sk.name = 'sk f align pocket'
+        add_poly(sk, [
+            (14.8,  0.5, 17.6),
+            (14.8, -2.4, 17.6),
+            (14.8, -2.4, 42.4),
+            (14.8,  0.5, 45.3),
+        ])
+        extrude(cf, profile_by_area(sk), adsk.fusion.FeatureOperations.CutFeatureOperation,
+                '2.8 mm', (1, 0, 0), participants=[bf], name='f seam align pocket')
+        sk.isLightBulbOn = False
+
+        # Flush-recessed -X spine hinge (Front Shell)
+        pl_fpk = offset_plane(cf, cf.xYConstructionPlane, '24 mm', name='pl f knuckle pocket')
+        sk = cf.sketches.add(pl_fpk)
+        sk.name = 'sk f knuckle pocket'
+        add_circle(sk, (hinge_cx, 0.0, 24.0), pocket_d)
+        extrude(cf, profile_by_area(sk), adsk.fusion.FeatureOperations.CutFeatureOperation,
+                '18 mm', (0, 0, 1), participants=[bf], name='f knuckle pocket')
+        sk.isLightBulbOn = False
+
+        for idx, (kz0, kz1) in enumerate([(10.0, 24.0), (42.0, 56.0)]):
+            pl_k = offset_plane(cf, cf.xYConstructionPlane, '%f mm' % kz0, name='pl f knuckle %d' % idx)
+            sk_c = cf.sketches.add(pl_k)
+            sk_c.name = 'sk f hinge cyl %d' % idx
+            add_circle(sk_c, (hinge_cx, 0.0, kz0), knuckle_d)
+            extrude(cf, profile_by_area(sk_c), adsk.fusion.FeatureOperations.JoinFeatureOperation,
+                    '%f mm' % (kz1 - kz0), (0, 0, 1), participants=[bf], name='f hinge cyl %d' % idx)
+            sk_c.isLightBulbOn = False
+
+        pl_pin = offset_plane(cf, cf.xYConstructionPlane, '8 mm', name='pl f hinge pin')
+        sk = cf.sketches.add(pl_pin)
+        sk.name = 'sk f hinge hole'
+        add_circle(sk, (hinge_cx, 0.0, 8.0), h_pin, 'hinge_pin_d')
+        extrude(cf, profile_by_area(sk), adsk.fusion.FeatureOperations.CutFeatureOperation,
+                '52 mm', (0, 0, 1), participants=[bf], name='f hinge hole')
+        sk.isLightBulbOn = False
+
+        pl_htop = offset_plane(cf, cf.xYConstructionPlane, '56 mm', name='pl f hinge entry')
+        sk = cf.sketches.add(pl_htop)
+        sk.name = 'sk f hinge entry'
+        add_circle(sk, (hinge_cx, 0.0, 56.0), entry_d)
+        extrude(cf, profile_by_area(sk), adsk.fusion.FeatureOperations.CutFeatureOperation,
+                '34 mm', (0, 0, 1), participants=[bf], name='f hinge entry bore')
+        sk.isLightBulbOn = False
+
+        pl_ftail = offset_plane(cf, cf.xYConstructionPlane, '0 mm', name='pl f nut tail')
+        sk = cf.sketches.add(pl_ftail)
+        sk.name = 'sk f nut tail bore'
+        add_circle(sk, (hinge_cx, 0.0, 0.0), tail_d)
+        extrude(cf, profile_by_area(sk), adsk.fusion.FeatureOperations.CutFeatureOperation,
+                '5 mm', (0, 0, 1), participants=[bf], name='f nut tail bore')
+        sk.isLightBulbOn = False
+
+        pl_fhex = offset_plane(cf, cf.xYConstructionPlane, '4.5 mm', name='pl f hex trap')
+        sk = cf.sketches.add(pl_fhex)
+        sk.name = 'sk f hex nut trap'
+        add_poly(sk, _hex_trap_pts_xy(hinge_cx, hex_af, -26.0, 4.5))
+        extrude(cf, profile_by_area(sk), adsk.fusion.FeatureOperations.CutFeatureOperation,
+                '5.5 mm', (0, 0, 1), participants=[bf], name='f hex nut trap')
+        sk.isLightBulbOn = False
+
+        # Top-mounted PATIKIL 1.5" catch plate holes on Front Shell (+Z top at Z = 88.0 mm)
+        pl_ftoph = offset_plane(cf, cf.xYConstructionPlane, '%f mm' % z_top, name='pl f top latch')
+        pl_ftopx = offset_plane(cf, cf.xYConstructionPlane, '%f mm' % (in_z1 - 0.2), name='pl f top latch hex')
+        for idx, xh in enumerate([-l_hp / 2.0, l_hp / 2.0]):
+            sk = cf.sketches.add(pl_ftoph)
+            sk.name = 'sk f top latch hole %d' % idx
+            add_circle(sk, (xh, y_latch_catch, z_top), l_hd, 'latch_hole_d')
+            extrude(cf, profile_by_area(sk), adsk.fusion.FeatureOperations.CutFeatureOperation,
+                    '%f mm' % (z_top - z_latch_hole_bot), (0, 0, -1), participants=[bf],
+                    name='f top latch hole %d' % idx)
+            sk.isLightBulbOn = False
+
+            sk = cf.sketches.add(pl_ftopx)
+            sk.name = 'sk f top latch hex %d' % idx
+            add_poly(sk, _hex_pts_xy(xh, y_latch_catch, hex_af, in_z1 - 0.2))
+            extrude(cf, profile_by_area(sk), adsk.fusion.FeatureOperations.CutFeatureOperation,
+                    '%f mm' % (z_latch_diaph_bot - (in_z1 - 0.2)), (0, 0, 1), participants=[bf],
+                    name='f top latch hex %d' % idx)
+            sk.isLightBulbOn = False
+
+        # ---- BACK SHELL (unchanged from v14) ----
+        occ_b = root.occurrences.addNewComponent(adsk.core.Matrix3D.create())
+        cb = occ_b.component
+        cb.name = 'Back Shell'
+
+        bb = _loft_stations(cb, back_stations, 1.0, 'b', 'back palm loft')
+        bb.name = 'Back Shell'
+
+        z_b_shelf = boz - cclr               # 5.5
+        pl_bcab = offset_plane(cb, cb.xYConstructionPlane, '%f mm' % in_z0, name='pl back cab cav')
+        sk = cb.sketches.add(pl_bcab)
+        sk.name = 'sk back cable cavity'
+        add_poly(sk, _rect_xy(-in_x_cab, in_x_cab, 0.0, in_yb_cab, in_z0))
+        extrude(cb, profile_by_area(sk), adsk.fusion.FeatureOperations.CutFeatureOperation,
+                '%f mm' % (z_b_shelf + 0.5 - in_z0), (0, 0, 1), participants=[bb], name='back cable cavity')
+        sk.isLightBulbOn = False
+
+        pl_belec = offset_plane(cb, cb.xYConstructionPlane, '%f mm' % z_b_shelf, name='pl back elec cav')
+        sk = cb.sketches.add(pl_belec)
+        sk.name = 'sk back elec cavity'
+        add_poly(sk, _rect_xy(-in_x, in_x, 0.0, in_yb, z_b_shelf))
+        extrude(cb, profile_by_area(sk), adsk.fusion.FeatureOperations.CutFeatureOperation,
+                '%f mm' % (back_z1 - z_b_shelf), (0, 0, 1), participants=[bb], name='back elec cavity')
+        sk.isLightBulbOn = False
+
+        b_attic_h = 12.5
+        _loft_rect_cut(
+            cb, bb,
+            back_z1 - 0.1, (-in_x, in_x, 0.0, in_yb),
+            back_z1 + b_attic_h, (-in_x + b_attic_h, in_x - b_attic_h, 0.0, in_yb - b_attic_h),
+            'back cavity 45deg ceiling',
+        )
+
+        pl_bt = offset_plane(cb, cb.xYConstructionPlane, '%f mm' % z_bot_dome, name='pl back usb tongue')
+        sk = cb.sketches.add(pl_bt)
+        sk.name = 'sk back usb tongue'
+        add_poly(sk, [
+            (-2.00,  2.5,   z_bot_dome),
+            ( 2.00,  2.5,   z_bot_dome),
+            ( 2.00,  0.0,   z_bot_dome),
+            ( 0.55, -7.65,  z_bot_dome),
+            (-2.00, -7.65,  z_bot_dome),
+        ])
+        extrude(cb, profile_by_area(sk), adsk.fusion.FeatureOperations.JoinFeatureOperation,
+                '5 mm', (0, 0, 1), participants=[bb], name='back usb clamping tongue')
+        sk.isLightBulbOn = False
+
+        sk = cb.sketches.add(pl_bt)
+        sk.name = 'sk wrist strap lug'
+        add_poly(sk, _rect_xy(-9.0, 9.0, 10.5, 25.5, z_bot_dome))
+        extrude(cb, profile_by_area(sk), adsk.fusion.FeatureOperations.JoinFeatureOperation,
+                '8.5 mm', (0, 0, 1), participants=[bb], name='wrist strap lug')
+        sk.isLightBulbOn = False
+
+        pl_ss = offset_plane(cb, cb.xYConstructionPlane, '%f mm' % (z_bot_dome - 1.0), name='pl strap slot')
+        sk = cb.sketches.add(pl_ss)
+        sk.name = 'sk strap slot'
+        add_poly(sk, _rect_xy(-5.0, 5.0, 17.0, 22.0, z_bot_dome - 1.0))
+        extrude(cb, profile_by_area(sk), adsk.fusion.FeatureOperations.CutFeatureOperation,
+                '9.5 mm', (0, 0, 1), participants=[bb], name='wrist strap slot')
+        sk.isLightBulbOn = False
+
+        lug_outer_edges = [
+            e for e in bb.edges
+            if e.geometry.curveType == adsk.core.Curve3DTypes.Line3DCurveType
+            and abs(e.startVertex.geometry.x / MM - e.endVertex.geometry.x / MM) < 0.05
+            and abs(e.startVertex.geometry.y / MM - e.endVertex.geometry.y / MM) < 0.05
+            and abs(abs(e.startVertex.geometry.x / MM) - 9.0) < 0.1
+            and abs(e.startVertex.geometry.y / MM - 25.5) < 0.1
+        ]
+        _add_fillet(cb, lug_outer_edges, '2.5 mm', 'wrist strap lug outer fillet')
+
+        pl_bw = offset_y_plane(cb, '28 mm', name='pl back btn cut')
+        hw_cut = pw + 0.8
+        hh_cut = ph + 0.8
+        for label, zp in [('lower', z_pad_low), ('upper', z_pad_high)]:
+            sk = cb.sketches.add(pl_bw)
+            sk.name = 'sk back paddle hole %s' % label
+            add_poly(sk, _rect_xz(-hw_cut / 2.0, hw_cut / 2.0, zp - hh_cut / 2.0, zp + hh_cut / 2.0, 28.0))
+            extrude(cb, profile_by_area(sk), adsk.fusion.FeatureOperations.CutFeatureOperation,
+                    '14 mm', (0, -1, 0), participants=[bb], name='back paddle hole %s' % label)
+            sk.isLightBulbOn = False
+
+        pl_br_y = offset_y_plane(cb, '0.2 mm', name='pl back xrails')
+        for side_name, x_wall, x_in in [('left', -in_x, -rail_x), ('right', in_x, rail_x)]:
+            sk = cb.sketches.add(pl_br_y)
+            sk.name = 'sk back xrail %s' % side_name
+            add_poly(sk, [
+                (x_wall, 0.2, z_b_shelf),
+                (x_in,   0.2, z_b_shelf),
+                (x_in,   0.2, back_z1),
+                (x_wall, 0.2, back_z1),
+            ])
+            extrude(cb, profile_by_area(sk), adsk.fusion.FeatureOperations.JoinFeatureOperation,
+                    '%f mm' % (in_yb - 0.2), (0, 1, 0), participants=[bb],
+                    name='back xrail %s' % side_name)
+            sk.isLightBulbOn = False
+
+        pl_bat = offset_plane(cb, cb.yZConstructionPlane, '15.2 mm', name='pl b align tongue')
+        sk = cb.sketches.add(pl_bat)
+        sk.name = 'sk b align tongue'
+        add_poly(sk, [
+            (15.2,  1.0, 17.0),
+            (15.2, -2.0, 20.0),
+            (15.2, -2.0, 42.0),
+            (15.2,  1.0, 42.0),
+        ])
+        extrude(cb, profile_by_area(sk), adsk.fusion.FeatureOperations.JoinFeatureOperation,
+                '2.0 mm', (1, 0, 0), participants=[bb], name='b seam align tongue')
+        sk.isLightBulbOn = False
+
+        for idx, (pz0, pz1) in enumerate([(9.5, 24.5), (41.5, 56.5)]):
+            pl_bpk = offset_plane(cb, cb.xYConstructionPlane, '%f mm' % pz0, name='pl b knuckle pocket %d' % idx)
+            sk = cb.sketches.add(pl_bpk)
+            sk.name = 'sk b knuckle pocket %d' % idx
+            add_circle(sk, (hinge_cx, 0.0, pz0), pocket_d)
+            extrude(cb, profile_by_area(sk), adsk.fusion.FeatureOperations.CutFeatureOperation,
+                    '%f mm' % (pz1 - pz0), (0, 0, 1), participants=[bb], name='b knuckle pocket %d' % idx)
+            sk.isLightBulbOn = False
+
+        kz0, kz1 = 24.5, 41.5
+        pl_bk = offset_plane(cb, cb.xYConstructionPlane, '%f mm' % kz0, name='pl b knuckle')
+        sk_bc = cb.sketches.add(pl_bk)
+        sk_bc.name = 'sk b hinge cyl'
+        add_circle(sk_bc, (hinge_cx, 0.0, kz0), knuckle_d)
+        extrude(cb, profile_by_area(sk_bc), adsk.fusion.FeatureOperations.JoinFeatureOperation,
+                '%f mm' % (kz1 - kz0), (0, 0, 1), participants=[bb], name='b hinge cyl')
+        sk_bc.isLightBulbOn = False
+
+        sk_bh = cb.sketches.add(pl_bk)
+        sk_bh.name = 'sk b hinge hole'
+        add_circle(sk_bh, (hinge_cx, 0.0, kz0), h_pin, 'hinge_pin_d')
+        extrude(cb, profile_by_area(sk_bh), adsk.fusion.FeatureOperations.CutFeatureOperation,
+                '%f mm' % (kz1 - kz0 + 2.0), (0, 0, 1), participants=[bb], name='b hinge hole')
+        sk_bh.isLightBulbOn = False
+
+        pl_btop = offset_plane(cb, cb.xYConstructionPlane, '56 mm', name='pl b hinge entry')
+        sk = cb.sketches.add(pl_btop)
+        sk.name = 'sk b hinge entry'
+        add_circle(sk, (hinge_cx, 0.0, 56.0), entry_d)
+        extrude(cb, profile_by_area(sk), adsk.fusion.FeatureOperations.CutFeatureOperation,
+                '34 mm', (0, 0, 1), participants=[bb], name='b hinge entry bore')
+        sk.isLightBulbOn = False
+
+        pl_btail = offset_plane(cb, cb.xYConstructionPlane, '0 mm', name='pl b nut tail')
+        sk = cb.sketches.add(pl_btail)
+        sk.name = 'sk b nut tail bore'
+        add_circle(sk, (hinge_cx, 0.0, 0.0), tail_d)
+        extrude(cb, profile_by_area(sk), adsk.fusion.FeatureOperations.CutFeatureOperation,
+                '5 mm', (0, 0, 1), participants=[bb], name='b nut tail bore')
+        sk.isLightBulbOn = False
+
+        pl_bhex = offset_plane(cb, cb.xYConstructionPlane, '4.5 mm', name='pl b hex trap')
+        sk = cb.sketches.add(pl_bhex)
+        sk.name = 'sk b hex nut trap'
+        add_poly(sk, _hex_trap_pts_xy(hinge_cx, hex_af, -26.0, 4.5))
+        extrude(cb, profile_by_area(sk), adsk.fusion.FeatureOperations.CutFeatureOperation,
+                '5.5 mm', (0, 0, 1), participants=[bb], name='b hex nut trap')
+        sk.isLightBulbOn = False
+
+        z_btog_slot_bot = 79.0
+        z_btog_tail_bot = 75.0
+        pl_btoph = offset_plane(cb, cb.xYConstructionPlane, '%f mm' % z_top, name='pl b top latch')
+        pl_btopx = offset_plane(cb, cb.xYConstructionPlane, '%f mm' % z_btog_slot_bot, name='pl b top latch hex')
+        pl_btopt = offset_plane(cb, cb.xYConstructionPlane, '%f mm' % z_btog_tail_bot, name='pl b top latch tail')
+        for idx, (yh, y_open, v_sign) in enumerate([
+            (y_latch_tog1, -1.0,  1.0),
+            (y_latch_tog2, 33.0, -1.0),
+        ]):
+            sk = cb.sketches.add(pl_btoph)
+            sk.name = 'sk b top latch hole %d' % idx
+            add_circle(sk, (0.0, yh, z_top), l_hd, 'latch_hole_d')
+            extrude(cb, profile_by_area(sk), adsk.fusion.FeatureOperations.CutFeatureOperation,
+                    '%f mm' % (z_top - z_latch_hole_bot), (0, 0, -1), participants=[bb],
+                    name='b top latch hole %d' % idx)
+            sk.isLightBulbOn = False
+
+            sk = cb.sketches.add(pl_btopx)
+            sk.name = 'sk b top latch hex %d' % idx
+            add_poly(sk, _hex_trap_y_pts_xy(0.0, yh, hex_af, y_open, v_sign, z_btog_slot_bot))
+            extrude(cb, profile_by_area(sk), adsk.fusion.FeatureOperations.CutFeatureOperation,
+                    '%f mm' % (z_latch_diaph_bot - z_btog_slot_bot), (0, 0, 1), participants=[bb],
+                    name='b top latch hex %d' % idx)
+            sk.isLightBulbOn = False
+
+            sk = cb.sketches.add(pl_btopt)
+            sk.name = 'sk b top latch tail %d' % idx
+            add_circle(sk, (0.0, yh, z_btog_tail_bot), tail_d)
+            extrude(cb, profile_by_area(sk), adsk.fusion.FeatureOperations.CutFeatureOperation,
+                    '%f mm' % (z_btog_slot_bot - z_btog_tail_bot + 0.5), (0, 0, 1), participants=[bb],
+                    name='b top latch tail %d' % idx)
+            sk.isLightBulbOn = False
+
+        # ==============================================================
+        # 3A. ZERO-SUPPORT CUP-DOWN JOYSTICK CAP + SNAP-ON RETAINING C-CLIP
+        #     - Prints CUP-FACE DOWN on wide Ø 16.0 mm flat rim (80.3 mm2 direct contact + fused outer brim)
+        #     - Pyramid-tapering inward up to Ø 7.60 mm neck with skyward-open double-flat socket (ZERO supports!)
+        #     - Solid Ø 6.20 mm waist groove (Y = -18.80..-17.15) receives flat Ø 19.60 x 1.40 mm Retaining Clip
+        # ==============================================================
+        occ_jc = root.occurrences.addNewComponent(adsk.core.Matrix3D.create())
+        cjc = occ_jc.component
+        cjc.name = 'Joystick Cap'
+
+        y_neck_base = -14.0
+        sk_rev = cjc.sketches.add(cjc.yZConstructionPlane)
+        sk_rev.name = 'sk joy cap v15 cup-down revolve'
+        rev_pts = [
+            (0.0, y_neck_base, z_joy + 0.00),
+            (0.0, y_neck_base, z_joy + 3.45),
+            (0.0, -14.35,      z_joy + 3.80),
+            (0.0, -16.45,      z_joy + 3.80),   # Ø 7.60 mm (< 8.15 mm HAT opening)
+            (0.0, -17.15,      z_joy + 3.10),   # 45-deg self-supporting flare above groove!
+            (0.0, -18.80,      z_joy + 3.10),   # Ø 6.20 mm 100% solid PETG snap-clip groove
+            (0.0, -18.80,      z_joy + 4.20),   # inward step (0-deg overhang cup-down!)
+            (0.0, -23.90,      z_joy + 4.20),   # Ø 8.40 mm stem (clears Ø 17 mm hole at ±4 mm slide)
+            (0.0, -27.70,      z_joy + 8.00),   # 45-deg inward cone from Ø 16 mm cup (matches Wide Crown!)
+            (0.0, -29.50,      z_joy + 8.00),   # dead-flat Ø 16.0 mm bed contact rim (r = 6.20..8.00)
+            (0.0, -29.50,      z_joy + 6.20),
+            (0.0, -28.10,      z_joy + 4.80),   # 45-deg concave dish wall
+            (0.0, -28.10,      z_joy + 0.00),   # Ø 9.60 mm short straight bridge at Z_print = 1.40 mm
+        ]
+        rev_lines = add_poly(sk_rev, rev_pts)
+        axis_line = rev_lines[-1]
+        revs = cjc.features.revolveFeatures
+        rin = revs.createInput(profile_by_area(sk_rev), axis_line,
+                               adsk.fusion.FeatureOperations.NewBodyFeatureOperation)
+        rin.setAngleExtent(False, vi('360 deg'))
+        f_rev = revs.add(rin)
+        f_rev.name = 'joy cap v15 revolve'
+        bjc = f_rev.bodies.item(0)
+        bjc.name = 'Joystick Cap'
+        sk_rev.isLightBulbOn = False
+
+        pl_js = offset_y_plane(cjc, '%f mm' % y_neck_base, name='pl joy v15 stem tip')
+        sk = cjc.sketches.add(pl_js)
+        sk.name = 'sk joy v15 double-flat socket'
+        prof_df = _add_double_flat_xz(sk, y_neck_base, z_joy, 4.30, 3.35)
+        extrude(cjc, prof_df, adsk.fusion.FeatureOperations.CutFeatureOperation,
+                '3.10 mm', (0, -1, 0), participants=[bjc], name='joy v15 double-flat socket')
+        sk.isLightBulbOn = False
+
+        sock_rim_edges = [
+            e for e in bjc.edges
+            if abs(e.startVertex.geometry.y / MM - y_neck_base) < 0.05
+            and abs(e.endVertex.geometry.y / MM - y_neck_base) < 0.05
+            and math.hypot(e.startVertex.geometry.x / MM,
+                           e.startVertex.geometry.z / MM - z_joy) < 2.6
+        ]
+        _add_chamfer(cjc, sock_rim_edges, '0.35 mm', 'joy v15 socket entry chamfer')
+
+        # Flat snap-on Ø 19.60 x 1.40 mm Retaining C-Clip (Y = -18.70..-17.30 mm, ZERO supports!)
+        occ_rc = root.occurrences.addNewComponent(adsk.core.Matrix3D.create())
+        crc = occ_rc.component
+        crc.name = 'Joystick Retaining Clip'
+
+        y_clip0 = -18.70
+        clip_t = 1.40
+        pl_rc = offset_y_plane(crc, '%f mm' % y_clip0, name='pl joy retaining clip')
+        sk_rc = crc.sketches.add(pl_rc)
+        sk_rc.name = 'sk joy retaining clip'
+        prof_rc = _add_c_clip_xz(sk_rc, y_clip0, z_joy, 9.80, 3.20, 5.00)
+        f_rc = extrude(crc, prof_rc, adsk.fusion.FeatureOperations.NewBodyFeatureOperation,
+                       '%f mm' % clip_t, (0, 1, 0), name='joy retaining clip extrude')
+        brc = f_rc.bodies.item(0)
+        brc.name = 'Joystick Retaining Clip'
+        sk_rc.isLightBulbOn = False
+
+        # ==============================================================
+        # 3B. OPTION 2: OPEN-CENTER SNAP-ON Ø 24.0 mm 12-RIBBED HIGH-GRIP CROWN (unchanged)
+        # ==============================================================
+        occ_wc = root.occurrences.addNewComponent(adsk.core.Matrix3D.create())
+        cwc = occ_wc.component
+        cwc.name = 'Joystick Cap Wide Crown'
+
+        sk_wc = cwc.sketches.add(cwc.yZConstructionPlane)
+        sk_wc.name = 'sk wide crown open collar'
+        wc_pts = [
+            (0.0, -26.20, z_joy + 8.60),
+            (0.0, -26.20, z_joy + 10.00),
+            (0.0, -28.20, z_joy + 12.00),
+            (0.0, -31.40, z_joy + 12.00),
+            (0.0, -31.40, z_joy + 9.60),
+            (0.0, -30.50, z_joy + 7.30),
+            (0.0, -29.60, z_joy + 8.20),
+            (0.0, -26.60, z_joy + 8.20),
+        ]
+        add_poly(sk_wc, wc_pts)
+        ax_wc = sk_wc.sketchCurves.sketchLines.addByTwoPoints(
+            sk_pt(sk_wc, (0.0, -25.0, z_joy)), sk_pt(sk_wc, (0.0, -33.0, z_joy)))
+        ax_wc.isConstruction = True
+        revs_wc = cwc.features.revolveFeatures
+        rin_wc = revs_wc.createInput(profile_by_area(sk_wc), ax_wc,
+                                     adsk.fusion.FeatureOperations.NewBodyFeatureOperation)
+        rin_wc.setAngleExtent(False, vi('360 deg'))
+        f_wc = revs_wc.add(rin_wc)
+        f_wc.name = 'wide crown open collar revolve'
+        bwc = f_wc.bodies.item(0)
+        bwc.name = 'Joystick Cap Wide Crown'
+        sk_wc.isLightBulbOn = False
+
+        pl_wslot = offset_y_plane(cwc, '-26.0 mm', name='pl wide crown flex slots')
+        sk_s = cwc.sketches.add(pl_wslot)
+        sk_s.name = 'sk wide crown flex slots'
+        r_s0, r_s1, hw_s = 7.5, 12.6, 0.70
+        for ang_deg in [45.0, 135.0, 225.0, 315.0]:
+            ang = math.radians(ang_deg)
+            ca, sa = math.cos(ang), math.sin(ang)
+            tx, tz = -sa * hw_s, ca * hw_s
+            add_poly(sk_s, [
+                (r_s0 * ca - tx, -26.0, z_joy + r_s0 * sa - tz),
+                (r_s1 * ca - tx, -26.0, z_joy + r_s1 * sa - tz),
+                (r_s1 * ca + tx, -26.0, z_joy + r_s1 * sa + tz),
+                (r_s0 * ca + tx, -26.0, z_joy + r_s0 * sa + tz),
+            ])
+        slot_profs = adsk.core.ObjectCollection.create()
+        for p in sk_s.profiles:
+            slot_profs.add(p)
+        extrude(cwc, slot_profs, adsk.fusion.FeatureOperations.CutFeatureOperation,
+                '2.6 mm', (0, -1, 0), participants=[bwc], name='wide crown flex slots')
+        sk_s.isLightBulbOn = False
+
+        pl_wrib = offset_y_plane(cwc, '-31.4 mm', name='pl wide crown ribs')
+        sk_r = cwc.sketches.add(pl_wrib)
+        sk_r.name = 'sk wide crown ribs'
+        r_in_rib, r_out_rib, half_w_rib = 9.7, 11.9, 0.65
+        for k in range(12):
+            ang = math.radians(k * 30.0)
+            ca, sa = math.cos(ang), math.sin(ang)
+            tx, tz = -sa * half_w_rib, ca * half_w_rib
+            add_poly(sk_r, [
+                (r_in_rib * ca - tx,  -31.4, z_joy + r_in_rib * sa - tz),
+                (r_out_rib * ca - tx, -31.4, z_joy + r_out_rib * sa - tz),
+                (r_out_rib * ca + tx, -31.4, z_joy + r_out_rib * sa + tz),
+                (r_in_rib * ca + tx,  -31.4, z_joy + r_in_rib * sa + tz),
+            ])
+        rib_profs = adsk.core.ObjectCollection.create()
+        for p in sk_r.profiles:
+            rib_profs.add(p)
+        extrude(cwc, rib_profs, adsk.fusion.FeatureOperations.JoinFeatureOperation,
+                '0.8 mm', (0, -1, 0), participants=[bwc], name='wide crown grip ribs')
+        sk_r.isLightBulbOn = False
+
+        # ==============================================================
+        # 4. SUPPORT-FREE FLAT, WIDER ANTI-ROCKING BACK BUTTON PLUNGERS (unchanged)
+        # ==============================================================
+        y_flange0 = 15.2
+        flange_t = 1.2
+        flange_w = 24.0
+        y_pad0 = y_flange0 + flange_t
+        y_tip = back_outer_y_btn + p_prot
+        pad_len = y_tip - y_pad0
+        pw_v12 = 18.2
+        ph_v12 = 9.2
+
+        plunger_specs = [
+            ('Upper Button Plunger', z_pad_high, 36.3, 53.8, True),
+            ('Lower Button Plunger', z_pad_low,  18.2, 35.7, False),
+        ]
+        for cname, z_pad, zf0, zf1, add_ridge in plunger_specs:
+            occ_p = root.occurrences.addNewComponent(adsk.core.Matrix3D.create())
+            cp = occ_p.component
+            cp.name = cname
+
+            pl_f = offset_y_plane(cp, '%f mm' % y_flange0, name='pl flange')
+            sk = cp.sketches.add(pl_f)
+            sk.name = 'sk flange'
+            add_poly(sk, _rect_xz(-flange_w / 2.0, flange_w / 2.0, zf0, zf1, y_flange0))
+            f = extrude(cp, profile_by_area(sk), adsk.fusion.FeatureOperations.NewBodyFeatureOperation,
+                        '%f mm' % flange_t, (0, 1, 0), name='paddle flange')
+            bp_body = f.bodies.item(0)
+            bp_body.name = cname
+            sk.isLightBulbOn = False
+
+            pl_c = offset_y_plane(cp, '%f mm' % y_pad0, name='pl paddle')
+            sk = cp.sketches.add(pl_c)
+            sk.name = 'sk paddle'
+            add_poly(sk, _rect_xz(-pw_v12 / 2.0, pw_v12 / 2.0, z_pad - ph_v12 / 2.0, z_pad + ph_v12 / 2.0, y_pad0))
+            extrude(cp, profile_by_area(sk), adsk.fusion.FeatureOperations.JoinFeatureOperation,
+                    '%f mm' % pad_len, (0, 1, 0), participants=[bp_body], name='paddle body')
+            sk.isLightBulbOn = False
+
+            if add_ridge:
+                z_ridge = z_pad + 1.5
+                pl_t = offset_y_plane(cp, '%f mm' % y_tip, name='pl ridge')
+                sk = cp.sketches.add(pl_t)
+                sk.name = 'sk tactile ridge'
+                add_poly(sk, _rect_xz(-6.0, 6.0, z_ridge - 1.25, z_ridge + 1.25, y_tip))
+                extrude(cp, profile_by_area(sk), adsk.fusion.FeatureOperations.JoinFeatureOperation,
+                        '1.8 mm', (0, 1, 0), participants=[bp_body], name='tactile ridge')
+                sk.isLightBulbOn = False
+
+            tip_edges = [
+                e for e in bp_body.edges
+                if e.geometry.curveType == adsk.core.Curve3DTypes.Line3DCurveType
+                and abs(e.startVertex.geometry.y / MM - y_tip) < 0.2
+                and abs(e.endVertex.geometry.y / MM - y_tip) < 0.2
+                and (abs(abs(e.startVertex.geometry.x / MM) - pw_v12 / 2.0) < 0.2
+                     or abs(abs(e.startVertex.geometry.z / MM - z_pad) - ph_v12 / 2.0) < 0.2)
+            ]
+            _add_fillet(cp, tip_edges, '1.5 mm', '%s tip rim fillet' % cname)
+
+        # ==============================================================
+        # 5. FRONT M5 BUTTON (BUTTON A) — TWO SWAPPABLE ZERO-SUPPORT HATS (unchanged)
+        # ==============================================================
+        m5_y_in = -16.6
+        m5_ft = 1.2
+        m5_y_sh0 = m5_y_in - m5_ft
+        m5_fw, m5_fh = 18.6, 14.0
+        m5_sw, m5_sh = 12.2, 7.2
+
+        m5_hat_specs = [
+            ('Front M5 Button Flush',      0.0,  -21.6, 0.6),
+            ('Front M5 Button Protruding', 36.0, -27.5, 1.5),
+        ]
+        for cname, xc, y_m5_tip, r_fil in m5_hat_specs:
+            occ_m = root.occurrences.addNewComponent(adsk.core.Matrix3D.create())
+            cm = occ_m.component
+            cm.name = cname
+
+            pl_mf = offset_y_plane(cm, '%f mm' % m5_y_in, name='pl m5 flange')
+            sk = cm.sketches.add(pl_mf)
+            sk.name = 'sk m5 flange'
+            add_poly(sk, _rect_xz(xc - m5_fw / 2.0, xc + m5_fw / 2.0,
+                                  z_m5_btn - m5_fh / 2.0, z_m5_btn + m5_fh / 2.0, m5_y_in))
+            f = extrude(cm, profile_by_area(sk), adsk.fusion.FeatureOperations.NewBodyFeatureOperation,
+                        '%f mm' % m5_ft, (0, -1, 0), name='m5 flange')
+            bm = f.bodies.item(0)
+            bm.name = cname
+            sk.isLightBulbOn = False
+
+            pl_ms = offset_y_plane(cm, '%f mm' % m5_y_sh0, name='pl m5 shaft')
+            sk = cm.sketches.add(pl_ms)
+            sk.name = 'sk m5 shaft'
+            add_poly(sk, _rect_xz(xc - m5_sw / 2.0, xc + m5_sw / 2.0,
+                                  z_m5_btn - m5_sh / 2.0, z_m5_btn + m5_sh / 2.0, m5_y_sh0))
+            extrude(cm, profile_by_area(sk), adsk.fusion.FeatureOperations.JoinFeatureOperation,
+                    '%f mm' % abs(y_m5_tip - m5_y_sh0), (0, -1, 0), participants=[bm], name='m5 shaft')
+            sk.isLightBulbOn = False
+
+            m5_tip_edges = [
+                e for e in bm.edges
+                if e.geometry.curveType == adsk.core.Curve3DTypes.Line3DCurveType
+                and abs(e.startVertex.geometry.y / MM - y_m5_tip) < 0.2
+                and abs(e.endVertex.geometry.y / MM - y_m5_tip) < 0.2
+            ]
+            _add_fillet(cm, m5_tip_edges, '%f mm' % r_fil, '%s tip rim fillet' % cname)
+
+        # ==============================================================
+        # 6. TWO CAPTIVE ZERO-SUPPORT SIDE BUTTON PLUNGERS (POWER & PROGRAM/BTNB)
+        #    - Print flat on their outer push tip (|X| = 19.00 mm -> Z_print = 0, ZERO overhangs!)
+        #    - 45-deg outward flare (|X| = 14.75 -> 13.50) + captive flange rim (|X| = 13.50 -> 13.30)
+        #    - Smaller inner actuator nose (|X| = 13.30 -> 12.50, 0.50 mm latex gap, fits strictly inside
+        #      StickS3's flush side button face so it depresses past |X| = 12.00 with 1.30 mm travel stop)
+        # ==============================================================
+        for (
+            cname, sx, y_col, z_col, _col_wy, _col_hz, _col_r,
+            _bore_wy, _bore_hz, _bore_r, _pkt_wy, _pkt_hz,
+            sh_wy, sh_hz, sh_r, fl_wy, fl_hz, fl_r,
+            nose_y, nose_wy, nose_hz,
+        ) in side_btn_specs:
+            occ_s = root.occurrences.addNewComponent(adsk.core.Matrix3D.create())
+            cs = occ_s.component
+            cs.name = cname
+
+            x_tip_s = sx * x_tip_abs         # ±19.00 (flat build-plate face!)
+            x_sh_in = sx * 14.75             # ±14.75 (0.15 mm clear inside ±14.90 pocket stop)
+            x_fl_mid = sx * 13.50            # ±13.50 (1.25 mm 45-deg self-supporting flare)
+            x_fl_in = sx * 13.30             # ±13.30 (1.30 mm over-travel stop vs StickS3 ±12.00)
+            x_nose_in = sx * 12.50           # ±12.50 (0.50 mm latex clearance / zero preload)
+
+            # 1) Guided outer shaft (|X| = 19.00 -> 14.75)
+            pl_st = offset_plane(cs, cs.yZConstructionPlane, '%f mm' % x_tip_s, name='pl side tip')
+            sk_st = cs.sketches.add(pl_st)
+            sk_st.name = 'sk side shaft'
+            _add_rounded_rect_yz(sk_st, x_tip_s, y_col, z_col, sh_wy, sh_hz, sh_r)
+            f_sh = extrude(cs, profile_by_area(sk_st), adsk.fusion.FeatureOperations.NewBodyFeatureOperation,
+                           '%f mm' % abs(x_tip_s - x_sh_in), (-sx, 0, 0), name='side shaft')
+            bs = f_sh.bodies.item(0)
+            bs.name = cname
+            sk_st.isLightBulbOn = False
+
+            # 2) 45-deg self-supporting flare (|X| = 14.75 -> 13.50) via 2-section loft
+            pl_f0 = offset_plane(cs, cs.yZConstructionPlane, '%f mm' % x_sh_in, name='pl side flare0')
+            sk_f0 = cs.sketches.add(pl_f0)
+            sk_f0.name = 'sk side flare0'
+            p_f0 = _add_rounded_rect_yz(sk_f0, x_sh_in, y_col, z_col, sh_wy, sh_hz, sh_r)
+
+            pl_f1 = offset_plane(cs, cs.yZConstructionPlane, '%f mm' % x_fl_mid, name='pl side flare1')
+            sk_f1 = cs.sketches.add(pl_f1)
+            sk_f1.name = 'sk side flare1'
+            p_f1 = _add_rounded_rect_yz(sk_f1, x_fl_mid, y_col, z_col, fl_wy, fl_hz, fl_r)
+
+            lofts_s = cs.features.loftFeatures
+            lin_s = lofts_s.createInput(adsk.fusion.FeatureOperations.JoinFeatureOperation)
+            lin_s.isSolid = True
+            lin_s.loftSections.add(p_f0)
+            lin_s.loftSections.add(p_f1)
+            lin_s.participantBodies = [bs]
+            f_lf = lofts_s.add(lin_s)
+            f_lf.name = 'side 45deg flange flare'
+            sk_f0.isLightBulbOn = False
+            sk_f1.isLightBulbOn = False
+
+            # 3) Captive flange rim (|X| = 13.50 -> 13.30)
+            sk_fr = cs.sketches.add(pl_f1)
+            sk_fr.name = 'sk side flange rim'
+            _add_rounded_rect_yz(sk_fr, x_fl_mid, y_col, z_col, fl_wy, fl_hz, fl_r)
+            extrude(cs, profile_by_area(sk_fr), adsk.fusion.FeatureOperations.JoinFeatureOperation,
+                    '%f mm' % abs(x_fl_mid - x_fl_in), (-sx, 0, 0), participants=[bs],
+                    name='side flange rim')
+            sk_fr.isLightBulbOn = False
+
+            # 4) Smaller inner actuator nose (|X| = 13.30 -> 12.50) fitting inside flush StickS3 button face
+            pl_ns = offset_plane(cs, cs.yZConstructionPlane, '%f mm' % x_fl_in, name='pl side nose')
+            sk_ns = cs.sketches.add(pl_ns)
+            sk_ns.name = 'sk side nose'
+            _add_rounded_rect_yz(sk_ns, x_fl_in, nose_y, z_col, nose_wy, nose_hz, 0.60)
+            extrude(cs, profile_by_area(sk_ns), adsk.fusion.FeatureOperations.JoinFeatureOperation,
+                    '%f mm' % abs(x_fl_in - x_nose_in), (-sx, 0, 0), participants=[bs],
+                    name='side actuator nose')
+            sk_ns.isLightBulbOn = False
+
+            # Smooth 0.25 mm latex-friendly chamfer on the inner nose contact perimeter
+            nose_tip_edges = [
+                e for e in bs.edges
+                if abs(e.startVertex.geometry.x / MM - x_nose_in) < 0.05
+                and abs(e.endVertex.geometry.x / MM - x_nose_in) < 0.05
+            ]
+            _add_chamfer(cs, nose_tip_edges, '0.25 mm', '%s nose chamfer' % cname)
+
+        design.activateRootComponent()
+
+    group_since(start, '21 v15 safe side buttons and 2pc joystick cap')
+    for occ in root.occurrences:
+        for b in occ.component.bRepBodies:
+            log(occ.name, '/', b.name, 'vol=', round(b.volume * 1000.0, 2), 'bbox=', bbox_mm(b))
+    finish()
