@@ -1,6 +1,6 @@
 # Ski Guide Controller (M5StickS3 + VibraForge)
 
-> **New ESP-NOW Firmware (`firmware/`):** See [`firmware/README.md`](firmware/README.md) for the merged Arduino C++ **ESP-NOW** firmware (100 m range on Seeed XIAO ESP32S3 + U.FL antenna, `1-MTR PULSE` parking-sensor speed cue, optional `LATCH 5S` latched E-Stop with skier `BOOT` buzz-silence, and `t01`–`t06` bench tests). The instructions below cover the legacy MicroPython BLE firmware in `code/`.
+> **New ESP-NOW Firmware (`firmware/`):** See [`firmware/README.md`](firmware/README.md) for the merged Arduino C++ **ESP-NOW** firmware (100 m range on Seeed XIAO ESP32S3 + U.FL antenna, `1-MTR PULSE` parking-sensor speed cue, a learning walkthrough that plays every skier cue in order (hold the front button at power-on), and `t01`–`t06` bench tests). The instructions below cover the legacy MicroPython BLE firmware in `code/`.
 
 A ski guide holds an M5Stack **StickS3** with a **Joystick Hat** and **Mini Dual Button Unit** (back triggers). Moving the joystick and pressing buttons sends Bluetooth Low Energy (BLE) commands to a **VibraForge** ESP32-S3 Control Unit (QT Py ESP32-S3 or Seeed XIAO ESP32-S3) driving 5 wearable vibration motors (round LRA-X pucks) on the skier.
 

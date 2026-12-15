@@ -602,8 +602,8 @@ def run(_context: str):
             (0.0,          19.2, 22.5),
             (30.0,         19.0, 22.5),
             (63.0,         22.0, 24.5),
-            (80.5,         19.5, 27.5),
-            (z_top,        16.5, 29.5),
+            (80.5,         19.5, 29.2),
+            (z_top,        16.5, 29.8),
         ]
 
         back_outer_y_btn = 23.0
@@ -1083,19 +1083,23 @@ def run(_context: str):
         f_ctg.name = 'b seam tongues join'
 
         # Top-mounted PATIKIL 1.5" toggle lever holes on Back Shell (+Z top at Z = 88.0 mm):
-        #   - Internal nut-insertion gallery opening onto Back Shell's upper Y=0 split face (Z = 72.0..78.2 mm,
-        #     X = -4.50..+4.50 mm = 9.0 mm clean bridge, Y = -0.20..+27.00 mm; completely sealed when closed!)
-        #   - 2 in-line Ø 3.5 mm M3 holes at X = 0.0 mm, Y = +9.40 & +23.62 mm (Z = 84.0..88.0 mm, 4.0 mm wall)
-        #   - 2 full 5.60 mm-deep (Z = 78.2..83.8 mm) 360-deg 6-sided closed 5.66 mm vertical hex sockets
-        #     + 0.20 mm sacrificial bridge diaphragms (Z = 83.8..84.0 mm) — ZERO open side U-slots!
+        #   - Blind internal nut-insertion gallery opening ONLY onto Back Shell's upper Y=0 split face
+        #     (Z = 72.0..78.2 mm, X = -4.50..+4.50 mm = 9.0 mm clean bridge, 45-deg sloped rear chute from
+        #     Y = +21.0 at Z = 72.0 to Y = +27.1 at Z = 78.2 -> leaves >= 1.8 mm sealed solid outer back wall
+        #     with ZERO exterior opening on the back of Back Shell, and guides Nut 2 straight under Y = +23.62!)
         z_bgal_bot = 72.00
         z_bgal_top = 78.20
-        pl_bgal = offset_plane(cb, cb.xYConstructionPlane, '%f mm' % z_bgal_bot, name='pl b top nut gallery')
+        pl_bgal = offset_plane(cb, cb.yZConstructionPlane, '-4.50 mm', name='pl b top nut gallery')
         sk_bgal = cb.sketches.add(pl_bgal)
         sk_bgal.name = 'sk b top nut gallery'
-        add_poly(sk_bgal, _rect_xy(-4.50, 4.50, -0.50, 27.00, z_bgal_bot))
+        add_poly(sk_bgal, [
+            (-4.50, -0.50, z_bgal_bot),
+            (-4.50, 20.90, z_bgal_bot),
+            (-4.50, 27.10, z_bgal_top),
+            (-4.50, -0.50, z_bgal_top),
+        ])
         extrude(cb, profile_by_area(sk_bgal), adsk.fusion.FeatureOperations.CutFeatureOperation,
-                '%f mm' % (z_bgal_top - z_bgal_bot), (0, 0, 1), participants=[bb],
+                '9.00 mm', (1, 0, 0), participants=[bb],
                 name='b top nut access gallery')
         sk_bgal.isLightBulbOn = False
 

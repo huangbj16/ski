@@ -60,6 +60,7 @@ constexpr uint8_t kMotorFlagSleeping = 0x01;      // guide is in opt-in sleep (s
 constexpr uint8_t kMotorFlagLatched = 0x02;       // latched E-Stop is active on guide
 constexpr uint8_t kMotorFlagInputFault = 0x04;    // stick or Dual Button hardware fault on guide
 constexpr uint8_t kMotorFlagLatchEnabled = 0x08;  // Step 3 = LATCH 5S mode (skier latches on link loss too)
+constexpr uint8_t kMotorFlagDemo = 0x10;          // guide is running the learning walkthrough (skier BOOT = next / exit)
 
 // StatusFrame flags (skier -> guide)
 constexpr uint8_t kStatusLinkLost = 0x01;       // skier watchdog fired since its previous status
@@ -68,6 +69,8 @@ constexpr uint8_t kStatusSleeping = 0x04;       // skier is currently in opt-in 
 constexpr uint8_t kStatusSkierSleepReq = 0x08;  // skier BOOT long-press requested Sleep
 constexpr uint8_t kStatusSkierWakeReq = 0x10;   // skier BOOT long-press requested Wake
 constexpr uint8_t kStatusAlarmSilenced = 0x20;  // skier pressed BOOT to silence 5 s alarm (latch stays set)
+constexpr uint8_t kStatusDemoToggle = 0x40;     // skier: extra-long BOOT hold starts the demo; long hold during it exits
+constexpr uint8_t kStatusDemoNext = 0x80;       // skier: BOOT short press during the demo = next cue
 
 struct __attribute__((packed)) Header {
   uint8_t magic;

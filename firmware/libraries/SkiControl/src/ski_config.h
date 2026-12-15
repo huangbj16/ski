@@ -81,9 +81,7 @@ constexpr uint8_t kDefaultSteerMode = 1;
 constexpr uint8_t kDefaultStopButton = 1;
 // Step 3 — E-Stop Behavior:  1=BOTH BK ON  (momentary E-Stop while held; Blue+Red also fire E-Stop)
 //                            2=BOTH BK OFF (momentary E-Stop on dedicated btn only; Blue+Red -> Slower)
-//                            3=LATCH 5S    (Bingjian latched E-Stop: 5 s all-motors alarm on E-Stop
-//                                           or link loss; hold Stop btn 1 s to reset + chest all-clear;
-//                                           skier quick-press BOOT silences buzz while keeping latch)
+//                            (LATCH 5S is disabled: kNumEstopModes = 2 in ski_plan_engine.h)
 constexpr uint8_t kDefaultEstopMode = 1;
 // Step 4 — Left-Arm Speed:   1=1-MTR HI/LO
 //                            2=2-MTR SWIPE (elbow <-> wrist)
@@ -126,6 +124,15 @@ constexpr uint32_t kWatchdogTimeoutS = 10;
 // their last state and the link-loss alarm could never fire, so it reboots itself (motors off,
 // then the power-on sweep plays). Not tied to kWatchdogEnabled, which is the guide's USB-debug switch.
 constexpr uint32_t kSkierWatchdogTimeoutS = 5;
+
+// Learning walkthrough (every skier cue in order). Guide: hold the front button at power-on.
+// Skier: hold BOOT for kSkierDemoHoldMs; then BOOT tap = next cue, BOOT hold 1.5 s = exit.
+// The guide ignores a skier request unless its own controls have been untouched for kDemoMinIdleMs,
+// so a pocketed/bumped BOOT button can't hijack the guide mid-run. Any guide control ends the demo.
+constexpr bool kSkierDemoEnabled = true;
+constexpr uint32_t kSkierDemoHoldMs = 5000;
+constexpr uint32_t kDemoMinIdleMs = 10000;
+constexpr uint32_t kDemoReqHoldMs = 300;  // skier repeats a demo request this long so the guide sees it
 
 // Optional gentle idle pulse on left_arm when hands are off (default false = silent).
 constexpr bool kIdlePulseEnabled = false;

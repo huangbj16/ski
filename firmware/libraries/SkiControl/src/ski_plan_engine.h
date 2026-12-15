@@ -5,11 +5,9 @@
 //                                     4=PHANTOM (Seiler 2020), 5=DYN-PAN (Eguchi 2022)
 //   Step 2 - Stop / E-Stop    (1..2): 1=STICK CLK (2x=Check/Sleep, Front M5=E-Stop)
 //                                     2=FRONT M5  (2x=Check/Sleep, Stick Click=E-Stop)
-//   Step 3 - E-Stop Behavior  (1..3): 1=BOTH BK ON  (momentary E-Stop while held + Blue+Red squeeze)
+//   Step 3 - E-Stop Behavior  (1..2): 1=BOTH BK ON  (momentary E-Stop while held + Blue+Red squeeze)
 //                                     2=BOTH BK OFF (momentary E-Stop on dedicated btn only; Blue+Red=Slow)
-//                                     3=LATCH 5S    (Bingjian latched E-Stop: 5 s all-motors alarm on
-//                                                    E-Stop or link loss; hold Stop btn 1 s to reset
-//                                                    + 450 ms chest double-tap all-clear)
+//                                     (3=LATCH 5S exists in code but is disabled, see kNumEstopModes)
 //   Step 4 - Left-Arm Speed   (1..4): 1=1-MTR HI/LO (weak d10 Faster / strong d15 Slower)
 //                                     2=2-MTR SWIPE (elbow<->wrist overlapping swipe)
 //                                     3=1-MTR RAMP  (d0<->d15 fast intensity sweep)
@@ -28,7 +26,10 @@ namespace ski_ctl {
 constexpr uint8_t kNumSetupSteps = 5;
 constexpr uint8_t kNumSteerModes = 5;
 constexpr uint8_t kNumStopButtons = 2;
-constexpr uint8_t kNumEstopModes = 3;
+// LATCH 5S (mode 3) is DISABLED: we are not using it. Setup only offers modes 1-2, a saved or
+// configured 3 falls back to 1, and the guide never sends the latched flags. The latch code below
+// is kept but unreachable; raise this to 3 to bring it back (also re-check the skier unit).
+constexpr uint8_t kNumEstopModes = 2;
 constexpr uint8_t kNumSpeedModes = 4;
 constexpr uint8_t kNumFallModes = 6;
 
@@ -321,6 +322,31 @@ class PlanEngine {
     return SetupAction::kNone;
   }
 
+  // Guide-side sleep/wake exactly as a confirmed double-click / stick activity would do it
+  // (bumps the counters the skier keys its sleep and wake cues on). Used by the demo walkthrough.
+  void forceSleep(uint32_t now_ms) {
+    if (sleeping_) return;
+    clearActiveCues();
+    sleep_prompt_active_ = false;
+    sleeping_ = true;
+    sleep_seq_++;
+    last_activity_ms_ = now_ms;
+    have_activity_ms_ = true;
+  }
+  // Treat "now" as fresh activity (cancels any pending idle-sleep prompt).
+  void resetIdle(uint32_t now_ms) {
+    sleep_prompt_active_ = false;
+    last_activity_ms_ = now_ms;
+    have_activity_ms_ = true;
+  }
+  void forceWake(uint32_t now_ms) {
+    if (!sleeping_) return;
+    sleeping_ = false;
+    wake_seq_++;
+    last_activity_ms_ = now_ms;
+    have_activity_ms_ = true;
+  }
+
   void triggerLowBatteryHaptic(uint32_t now_ms) {
     low_batt_active_ = true;
     low_batt_start_ms_ = now_ms;
@@ -553,7 +579,7 @@ class PlanEngine {
     }
 
     // 1. Highest priority in non-latched mode: link lost (keep on-wire duty 0 so a one-way
-    //    return hiccup never blasts a spurious d15 spike to the skier; the skier's own 500 ms
+    //    return hiccup never blasts a spurious d15 spike to the skier; the skier's own 350 ms
     //    watchdog handles skier-side link-loss buzzing on a real dropout).
     if (disc_buzz_active_) {
       out.addLabel("LINK LOST!");

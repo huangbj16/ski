@@ -2,7 +2,7 @@
 //
 // Combines:
 //   - huangbj16/ski_guide: ESP-NOW radio (100 m range on XIAO U.FL antenna, ~16.7-20 Hz StatusFrame,
-//     500 ms link-loss watchdog, 2 Hz disconnect blink / steady-ON link LED, MAC pairing with
+//     350 ms link-loss watchdog, 2 Hz disconnect blink / steady-ON link LED, MAC pairing with
 //     bench auto-learn, optional latched E-Stop + 450 ms chest all-clear double-tap).
 //   - make4all/ski: 5-motor wiring default (CN1: chest L+R, CN2: left arm elbow+wrist, CN3: right
 //     arm; flip SKI_WIRING_4MOTOR_PER_CHAIN in ski_config.h for 4-motor 1-per-port layout),
@@ -38,6 +38,7 @@ constexpr uint32_t kBtnAlarmSilenceMs = 15;  // fast quick-tap silence while sti
 constexpr uint32_t kBtnDebounceMs = 35;
 constexpr uint32_t kBtnReleaseMs = 40;
 constexpr uint32_t kBtnLongMs = 1500;
+constexpr uint32_t kBtnDemoMs = kSkierDemoHoldMs;  // extra-long hold starts the learning demo
 
 constexpr uint32_t kRefreshMs = 250;       // periodic sub-chain refresh
 constexpr uint32_t kPairingHintMs = 5000;  // PAIRING line repeat while unpaired
@@ -79,6 +80,12 @@ uint32_t reqStartMs = 0;
 bool reqSilence = false;
 uint32_t reqSilenceStartMs = 0;
 
+// Learning walkthrough (guide-driven). The guide flags its frames while it runs the demo.
+bool demoActive = false;
+bool reqDemoToggle = false;
+bool reqDemoNext = false;
+uint32_t reqDemoToggleMs = 0, reqDemoNextMs = 0;
+
 // Non-blocking skier haptic animation
 SkierAnim anim = SkierAnim::kNone;
 uint32_t animStartMs = 0;
@@ -86,6 +93,7 @@ uint32_t animStartMs = 0;
 // BOOT button debounce state
 bool btnPressed = false;
 bool btnLongFired = false;
+bool btnDemoFired = false;
 bool btnConsumed = false;
 uint32_t btnDownMs = 0;
 uint32_t btnUpSinceMs = 0;
@@ -171,6 +179,8 @@ void sendStatus(uint32_t now) {
   if (reqSleep) flags |= ski::kStatusSkierSleepReq;
   if (reqWake) flags |= ski::kStatusSkierWakeReq;
   if (reqSilence) flags |= ski::kStatusAlarmSilenced;
+  if (reqDemoToggle) flags |= ski::kStatusDemoToggle;
+  if (reqDemoNext) flags |= ski::kStatusDemoNext;
 
   ski::StatusFrame s = {};
   s.hdr = ski::makeHeader(ski::kMsgStatus, flags);
@@ -291,6 +301,23 @@ void silenceActiveAlarm(uint32_t now) {
   }
 }
 
+void requestDemoToggle(uint32_t now) {
+  reqDemoToggle = true;
+  reqDemoToggleMs = now;
+  sendStatus(now);
+}
+
+void requestDemoNext(uint32_t now) {
+  reqDemoNext = true;
+  reqDemoNextMs = now;
+  sendStatus(now);
+}
+
+// BOOT button:
+//   normal:  tap = self-check sweep | hold 1.5 s, released = sleep/wake | hold 5 s = start demo
+//   demo:    tap = next cue | hold 1.5 s = exit demo
+//   alarm:   any press silences it
+// Sleep/wake now fires on RELEASE (so a hold that grows into the 5 s demo hold never sleeps first).
 void pollSkierButton(uint32_t now) {
   const bool rawDown = (digitalRead(kSkierBtnPin) == LOW);
   if (rawDown) {
@@ -298,6 +325,7 @@ void pollSkierButton(uint32_t now) {
     if (!btnPressed) {
       btnPressed = true;
       btnLongFired = false;
+      btnDemoFired = false;
       btnConsumed = false;
       btnDownMs = now;
       Serial.println("BOOT down");
@@ -305,28 +333,51 @@ void pollSkierButton(uint32_t now) {
       // Quick press immediately silences an active alarm buzz; latch stays set until guide resets.
       btnConsumed = true;
       silenceActiveAlarm(now);
-    } else if (!btnLongFired && !btnConsumed && (now - btnDownMs >= kBtnLongMs)) {
-      btnLongFired = true;
-      if (sleeping) {
-        Serial.println("BOOT long -> WAKE");
-        exitSleep(true, true, now);
-      } else {
-        Serial.println("BOOT long -> SLEEP");
-        enterSleep(true, now);
+    } else if (!btnConsumed && !btnLongFired) {
+      const uint32_t held = now - btnDownMs;
+      if (demoActive) {
+        if (held >= kBtnLongMs) {
+          btnLongFired = true;  // release then does nothing
+          Serial.println("BOOT long (demo) -> EXIT DEMO");
+          requestDemoToggle(now);
+        }
+      } else if (kSkierDemoEnabled && held >= kBtnDemoMs) {
+        btnLongFired = true;
+        btnDemoFired = true;
+        Serial.println("BOOT extra-long -> START DEMO");
+        startAnim(SkierAnim::kAllClear, now);  // chest double-tap = "demo request sent"
+        requestDemoToggle(now);
       }
     }
   } else if (btnPressed) {
     if (btnUpSinceMs == 0) btnUpSinceMs = (now == 0) ? 1 : now;
     if (now - btnUpSinceMs >= kBtnReleaseMs) {
       const uint32_t held = btnUpSinceMs - btnDownMs;
-      if (!btnLongFired && !btnConsumed && alarmOn && held >= kBtnAlarmSilenceMs) {
-        silenceActiveAlarm(now);
-      } else if (!btnLongFired && !btnConsumed && held >= kBtnDebounceMs && !sleeping && !alarmOn && !latched) {
-        Serial.println("BOOT short -> SWEEP");
-        startAnim(SkierAnim::kSweep, now);
+      Serial.printf("BOOT up, held %lu ms\n", (unsigned long)held);
+      if (!btnConsumed && !btnLongFired) {
+        if (alarmOn && held >= kBtnAlarmSilenceMs) {
+          silenceActiveAlarm(now);
+        } else if (demoActive) {
+          if (held >= kBtnDebounceMs) {
+            Serial.println("BOOT short (demo) -> NEXT");
+            requestDemoNext(now);
+          }
+        } else if (held >= kBtnLongMs) {
+          if (sleeping) {
+            Serial.println("BOOT long -> WAKE");
+            exitSleep(true, true, now);
+          } else {
+            Serial.println("BOOT long -> SLEEP");
+            enterSleep(true, now);
+          }
+        } else if (held >= kBtnDebounceMs && !sleeping && !alarmOn && !latched) {
+          Serial.println("BOOT short -> SWEEP");
+          startAnim(SkierAnim::kSweep, now);
+        }
       }
       btnPressed = false;
       btnLongFired = false;
+      btnDemoFired = false;
       btnConsumed = false;
       btnUpSinceMs = 0;
     }
@@ -383,6 +434,7 @@ void handleFrame(const ski::RxPacket& p, uint32_t now) {
   const bool guideSleeping = (f.hdr.flags & ski::kMotorFlagSleeping) != 0;
   const bool guideLatched = (f.hdr.flags & ski::kMotorFlagLatched) != 0;
   latchEnabled = (f.hdr.flags & ski::kMotorFlagLatchEnabled) != 0;
+  demoActive = (f.hdr.flags & ski::kMotorFlagDemo) != 0;
   activeFreq = (f.freq <= 7) ? f.freq : kVibraFreqIndex;
 
   if (!linkUp) {
@@ -397,6 +449,13 @@ void handleFrame(const ski::RxPacket& p, uint32_t now) {
     haveGuideCounters = true;
     if (guideSleeping && !sleeping) {
       sleeping = true;  // stay silently asleep on chairlift reconnect
+    } else if (!guideSleeping && sleeping && !reqSleep) {
+      // Guide is awake but we are still asleep. While asleep the guide only sends every 1.5 s, so
+      // the link is "down" on the frame that carries the wake: the counters adopted above swallow
+      // wake_seq. Wake here (with the cue) rather than staying asleep, with link-loss alarms
+      // suppressed, until the first motor command.
+      Serial.println("LINK UP: guide is awake -> WAKE");
+      exitSleep(false, true, now);
     }
     if (!latchEnabled && alarmOn) {
       alarmOn = false;  // clear 2 s link-lost buzz once guide is back
@@ -553,6 +612,8 @@ void loop() {
   if (reqSilence && (now - reqSilenceStartMs >= kReqHoldMs)) {
     reqSilence = false;
   }
+  if (reqDemoToggle && (now - reqDemoToggleMs >= kDemoReqHoldMs)) reqDemoToggle = false;
+  if (reqDemoNext && (now - reqDemoNextMs >= kDemoReqHoldMs)) reqDemoNext = false;
 
   if (ski::Link::isZeroMac(ski::kGuideMac) && now - lastPairingHint >= kPairingHintMs) {
     lastPairingHint = now;
@@ -562,6 +623,7 @@ void loop() {
   // Link-loss watchdog (suppressed while sleeping on chairlift / lodge!)
   if (linkUp && (ski::elapsedMs(now, lastValidMs) > static_cast<int32_t>(ski::kLinkTimeoutMs))) {
     linkUp = false;
+    demoActive = false;
     lostSinceStatus = true;
     memset(guideDuty, 0, sizeof(guideDuty));
     Serial.println("LINK LOST");

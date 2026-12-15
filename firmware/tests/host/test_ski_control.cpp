@@ -7,6 +7,7 @@
 
 #include "ski_battery.h"
 #include "ski_config.h"
+#include "ski_demo.h"
 #include "ski_falls.h"
 #include "ski_plan_engine.h"
 #include "ski_protocol.h"
@@ -399,7 +400,7 @@ static void test_speed_modes_1_2_3_and_4motor_fallback() {
   CHECK(e3.step(in).duty[kLeftArm] == 7);
 }
 
-static void test_estop_modes_default_and_bingjian_latched() {
+static void test_estop_modes_default_and_latch_disabled() {
   // Mode 1: BOTH BK ON -> momentary E-Stop while held (stops immediately on release, no 1 s hold!)
   EngineConfig c1;
   c1.estop_mode = 1;
@@ -432,101 +433,20 @@ static void test_estop_modes_default_and_bingjian_latched() {
   auto o2 = e2.step(in);
   CHECK(o2.hasLabel("SLOWER") && !o2.hasLabel("E-STOP") && o2.duty[kLeftArm] == kDutyStrong);
 
-  // Mode 3: LATCH 5S (Bingjian Plan 1 latched E-Stop!)
+  // LATCH 5S is disabled (kNumEstopModes == 2): a stale saved/configured 3 falls back to mode 1,
+  // so a unit can never latch, lock out steering, or fire the 5 s alarm.
+  CHECK(ski_ctl::kNumEstopModes == 2);
   EngineConfig c3;
   c3.estop_mode = 3;
-  c3.stop_button = 1;  // Stick click = Stop/Reset, Front M5 = E-Stop
   PlanEngine e3(c3);
-  CHECK(e3.step(baseInput(0)).hasLabel("READY"));
-
-  // Press Front M5 -> latches E-Stop, runs 5 s all-motors alarm, increments alarm_seq
+  CHECK(e3.estopMode() == 1 && !e3.isLatchedEstopMode());
   in = baseInput(100);
   in.btn_a = true;
   auto l0 = e3.step(in);
-  CHECK(e3.isLatched());
-  CHECK(l0.estop_just_latched);
-  CHECK(e3.alarmSeq() == 1);
-  CHECK(l0.duty[kChestLeft] == kDutyStrong && l0.duty[kRightArm] == kDutyStrong);
-  CHECK(l0.hasLabel("E-STOP 5S"));
-
-  // At t=5200 ms: alarm silent, still latched, steering is ignored!
-  in = baseInput(5200);
-  in.x = 1.0f;
-  auto l1 = e3.step(in);
-  CHECK(e3.isLatched());
-  CHECK(allOff(l1));
-  CHECK(l1.hasLabel("LATCHED"));
-
-  // Re-pressing E-Stop while latched restarts 5 s alarm and bumps alarm_seq
-  in = baseInput(5300);
-  in.btn_a = true;
-  auto l2 = e3.step(in);
-  CHECK(e3.alarmSeq() == 2);
-  CHECK(e3.isLatchedAlarmActive());
-  CHECK(l2.duty[kChestLeft] == kDutyStrong);
-
-  // Skier pressing BOOT silences the 5 s buzz immediately while keeping the latch active!
-  CHECK(e3.silenceLatchedAlarm());
-  CHECK(!e3.silenceLatchedAlarm());  // idempotent
-  CHECK(e3.isLatched() && !e3.isLatchedAlarmActive());
-  in = baseInput(5350);
-  in.x = 1.0f;  // steering still locked out while latched!
-  auto l_silenced = e3.step(in);
-  CHECK(allOff(l_silenced) && l_silenced.hasLabel("LATCHED"));
-
-  // Reset refused (STOP-7) while E-Stop button (btn_a) is held!
-  in = baseInput(5400);
-  in.btn_a = true;
-  in.click = true;
-  e3.step(in);
-  in.now_ms = 6450;
-  auto ref1 = e3.step(in);
-  CHECK(ref1.reset_refused);
-  CHECK(e3.isLatched());
-
-  // Release both, then reset refused while link down
-  e3.step(baseInput(6500, true));
-  in = baseInput(6600, false);
-  in.click = true;
-  e3.step(in);
-  in.now_ms = 7650;
-  auto ref2 = e3.step(in);
-  CHECK(ref2.reset_refused);
-  CHECK(e3.isLatched());
-
-  // Link back, hold stick click for 1 s -> clears latch + plays 450 ms chest double-tap all-clear!
-  e3.step(baseInput(7700, true));
-  in = baseInput(7800, true);
-  in.click = true;
-  e3.step(in);
-  in.now_ms = 8850;
-  auto clr = e3.step(in);
-  CHECK(clr.reset_cleared);
-  CHECK(!e3.isLatched());
-  CHECK(e3.resetSeq() == 1);
-  CHECK(clr.hasLabel("ALL CLEAR"));
-  CHECK(clr.duty[kChestLeft] == kDutyRabbitLow && clr.duty[kChestRight] == kDutyRabbitLow);
-
-  // Middle gap of double-tap (150..300 ms -> t=9050)
-  auto mid = e3.step(baseInput(9050, true));
-  CHECK(mid.duty[kChestLeft] == 0 && mid.duty[kChestRight] == 0);
-  // Second tap (300..450 ms -> t=9200)
-  auto tap2 = e3.step(baseInput(9200, true));
-  CHECK(tap2.duty[kChestLeft] == kDutyRabbitLow && tap2.duty[kChestRight] == kDutyRabbitLow);
-  // Done at t=9400
-  auto done = e3.step(baseInput(9400, true));
-  CHECK(allOff(done) && done.hasLabel("READY"));
-
-  // Remote skier latch inside 1 s reset grace is ignored; after 1 s grace it latches guide!
-  auto grace_in = baseInput(9500, true);  // 650 ms after reset at 8850
-  grace_in.remote_latched = true;
-  e3.step(grace_in);
-  CHECK(!e3.isLatched());
-
-  auto after_grace = baseInput(10000, true);  // 1150 ms after reset
-  after_grace.remote_latched = true;
-  auto synced = e3.step(after_grace);
-  CHECK(e3.isLatched() && synced.estop_just_latched);
+  CHECK(!e3.isLatched() && !l0.estop_just_latched && e3.alarmSeq() == 0);
+  CHECK(l0.hasLabel("E-STOP") || l0.duty[kRightArm] == kDutyStrong);
+  auto l1 = e3.step(baseInput(200));
+  CHECK(allOff(l1) && l1.hasLabel("READY"));  // released -> normal immediately, no lockout
 }
 
 static void test_sleep_check_sweep_and_remote_sync() {
@@ -591,19 +511,20 @@ static void test_setup_mode_5_steps_and_faults() {
   }
   CHECK(eng.draftSpeed() == 4);
 
-  // Left -> Step 3 (E-Stop mode); cycle twice to Mode 3 (LATCH 5S)
+  // Left -> Step 3 (E-Stop mode); only 2 modes now (LATCH 5S disabled), so cycling twice wraps to 1
   CHECK(eng.stepSetup(1600, -0.8f, 0.0f, false, false) == SetupAction::kStep);
   CHECK(eng.setupStep() == 3);
   eng.stepSetup(1650, 0.0f, 0.0f, false, false);
   CHECK(eng.stepSetup(1700, 0.0f, -0.8f, false, false) == SetupAction::kChanged);
+  CHECK(eng.draftEstop() == 2);
   eng.stepSetup(1750, 0.0f, 0.0f, false, false);
   CHECK(eng.stepSetup(1800, 0.0f, -0.8f, false, false) == SetupAction::kChanged);
-  CHECK(eng.draftEstop() == 3);
+  CHECK(eng.draftEstop() == 1);  // wrapped; 3 (LATCH) is never offered
 
   // Save with BtnB
   CHECK(eng.stepSetup(1900, 0.0f, 0.0f, false, true) == SetupAction::kSaved);
   CHECK(!eng.isInSetup());
-  CHECK(eng.speedMode() == 4 && eng.estopMode() == 3);
+  CHECK(eng.speedMode() == 4 && eng.estopMode() == 1);
 
   // Dual Button unplugged fault suppresses false Slower/E-Stop
   auto in = baseInput(2000);
@@ -680,6 +601,82 @@ static void test_uint32_wraparound() {
   CHECK(allOff(done) && done.hasLabel("READY"));
 }
 
+// The learning walkthrough: every segment must produce its cue under every Setup combination, and
+// leave motors quiet before the next one starts so cues never blur together.
+static void test_demo_walkthrough_all_settings() {
+  for (uint8_t steer = 1; steer <= 5; ++steer) {
+    for (uint8_t speed = 1; speed <= 4; ++speed) {
+      for (uint8_t stopBtn = 1; stopBtn <= 2; ++stopBtn) {
+        EngineConfig cfg;
+        cfg.steer_mode = steer;
+        cfg.speed_mode = speed;
+        cfg.stop_button = stopBtn;
+        cfg.estop_mode = 1;
+        cfg.sleep_timeout_ms = 0;
+        PlanEngine eng(cfg);
+        DemoPlayer demo;
+        uint32_t now = 1000;
+        demo.begin(now);
+        bool saw[kDemoSegmentCount] = {};
+        bool checkOk = false;
+        uint8_t eventsSeen = 0;
+        uint8_t lastIdx = 0;
+        uint8_t quietMs[kDemoSegmentCount] = {};
+        (void)quietMs;
+        uint32_t quietRun = 0;
+        uint32_t segQuietAtEnd[kDemoSegmentCount] = {};
+        for (uint32_t guard = 0; !demo.done() && guard < 200000; ++guard, now += 5) {
+          const uint8_t idx = demo.index();
+          if (idx != lastIdx) { quietRun = 0; lastIdx = idx; }
+          DemoEvent ev;
+          if (demo.takeEvent(ev)) {
+            eventsSeen++;
+            if (ev == DemoEvent::kLowBattery) eng.triggerLowBatteryHaptic(now);
+            if (ev == DemoEvent::kSleep) eng.forceSleep(now);
+            if (ev == DemoEvent::kWake) eng.forceWake(now);
+          }
+          StepOutput out = eng.step(demo.input(now, eng.stopButton()));
+          bool any = false;
+          for (uint8_t i = 0; i < kMotorCount; ++i) any = any || out.duty[i] != 0;
+          if (demo.fallActive(now)) any = true;  // guide forces all strong
+          if (any) saw[idx] = true;
+          if (out.check_result == CheckResult::kOk) checkOk = true;
+          quietRun = any ? 0 : quietRun + 5;
+          segQuietAtEnd[idx] = quietRun;
+          if (idx == 9) CHECK(demo.txPaused(now) == (demo.elapsed(now) < 2600));
+          demo.tick(now);
+        }
+        CHECK(demo.done());
+        CHECK(eventsSeen == 5);
+        CHECK(checkOk);
+        for (uint8_t i = 0; i < kDemoSegmentCount; ++i) {
+          // Cue segments must produce motor output; link loss, sleep and wake are skier-side cues; the guide sends zeros.
+          if (i < 9) {
+            if (!saw[i]) fprintf(stderr, "seg %d steer %d speed %d stop %d\n", i, steer, speed, stopBtn);
+            CHECK(saw[i]);
+          }
+          // Everything except sleep/wake (which are silent anyway) ends quiet for >= 800 ms.
+          CHECK(segQuietAtEnd[i] >= 800);
+        }
+      }
+    }
+  }
+}
+
+static void test_demo_sleep_wake_counters() {
+  EngineConfig cfg;
+  PlanEngine eng(cfg);
+  CHECK(eng.sleepSeq() == 0 && eng.wakeSeq() == 0);
+  eng.forceSleep(100);
+  CHECK(eng.isSleeping() && eng.sleepSeq() == 1);
+  eng.forceSleep(110);
+  CHECK(eng.sleepSeq() == 1);
+  eng.forceWake(200);
+  CHECK(!eng.isSleeping() && eng.wakeSeq() == 1);
+  eng.forceWake(210);
+  CHECK(eng.wakeSeq() == 1);
+}
+
 int main() {
   printf("Running SkiControl + SkiLink host unit tests...\n");
   RUN_TEST(test_protocol_frames);
@@ -691,11 +688,13 @@ int main() {
   RUN_TEST(test_steer5_dynamic_between_tactor_pan);
   RUN_TEST(test_speed4_parking_sensor_accelerando_ritardando);
   RUN_TEST(test_speed_modes_1_2_3_and_4motor_fallback);
-  RUN_TEST(test_estop_modes_default_and_bingjian_latched);
+  RUN_TEST(test_estop_modes_default_and_latch_disabled);
   RUN_TEST(test_sleep_check_sweep_and_remote_sync);
   RUN_TEST(test_setup_mode_5_steps_and_faults);
   RUN_TEST(test_falls_and_battery_and_low_batt_haptic);
   RUN_TEST(test_uint32_wraparound);
+  RUN_TEST(test_demo_walkthrough_all_settings);
+  RUN_TEST(test_demo_sleep_wake_counters);
   printf("\n%d passed, %d failed\n", g_passed, g_failed);
   return g_failed ? 1 : 0;
 }

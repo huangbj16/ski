@@ -194,3 +194,28 @@ Chronological record of physical 3D-print tests, ergonomic critiques, hardware f
   - `joystick_retaining_clip.stl` (`Ø 19.60 × 1.40 mm` flat snap-on C-clip, `Ø 6.40 mm` bore, `5.00 mm` flared side throat) prints flat on the bed in ~2 min and clicks sideways onto the cap's solid `Ø 6.20 mm` PETG waist groove inside `Front Shell`'s `Ø 28.0 mm` pocket.
 - Added guarded raised collars (`|X| = 20.60 mm`, `45°` support-free `-Z` ramps) + `1.60 mm` sub-flush captive zero-support plungers (`side_power_button.stl`, `side_program_button.stl`) over both M5StickS3 side buttons.
 - **Slicer rule for `v15` small-parts plate:** **`Supports: None` globally** across all 9 small parts, `5 mm` `Outer brim only` (`0.0 mm` gap), `Travel = 200 mm/s`, `Accel ≤ 2000 mm/s²`.
+
+---
+
+## Print Test 8 — `v14` Top-Latch Assembly + `v15` Solo Cup-Down `Joystick Cap`
+
+**Parts tested:**
+1. Assembled `v14` shells with top-mounted PATIKIL 1.5" toggle latch
+2. Solo `v15` cup-down `joystick_cap.stl` + `joystick_retaining_clip.stl` (`joystick_cap_0.4n_0.2mm_PETG_MK4IS_13m.bgcode`, `IMG_3869.HEIC`) + condom shaft test
+
+### What worked
+- Top-latch hole spacing (`+4.50 mm` wider span: `Y = -11.50` catch → `Y = +9.40 & +23.62` toggle) closed the top seam cleanly when clasped.
+- Cup-down `joystick_cap.stl` (`Ø 16.0 mm` flat rim on bed) held rock-solid with zero detachment and printed smoothly up to `Z = 10.7 mm`.
+
+### Critiques & problems found
+1. **Top-latch M3 nuts spun when inserting screws:**
+   - **Front Shell (2-hole catch side):** The `45°` upper cavity attic chamfer overlapped the two hex pockets (`X = ±6.985, Y = -11.50`), leaving only `~0.6–1.3 mm` of shallow hex wall for a `4.0 mm` locknut.
+   - **Back Shell (2-hole toggle side):** Open-sided `5.80 mm` drop-in U-slots allowed M3 locknuts to cam/spin under nylon-insert torque.
+2. **Side seam gapped open down `+X` (`90°` to `-X` spine hinge):** Pulling tight at `(X = 0, Z = 88)` pivoted `Back Shell` over the top `-X` hinge knuckle (`0.65 mm` pin clearance), prying the unsupported `+X` right seam open.
+3. **Solo `13m` `joystick_cap` top neck heat-soak (`IMG_3869.HEIC`):** Once the `1.4 mm`-tall C-clip finished, `joystick_cap` printed alone; above `Z = 10.7 mm` (`Ø 6.2–7.6 mm` hollow neck, `~2.5 s/layer` at `245°C` / `60%` max fan), layers stayed molten — **always print `joystick_cap.stl` alongside the shells (or as 2 spaced copies w/ `85%` fan)** so the hotend leaves the narrow tip between layers.
+4. **`Joystick Cap` double-flat shaft socket (`4.30 × 3.35 mm`) too tight over latex condom:** MK4IS PETG small-hole inward shrinkage (`~0.30 mm`) + `2×` latex condom thickness (`~0.15 mm`) made `4.30 × 3.35 mm` too small for the `4.00 × 3.04 mm` post.
+
+### Addressed in `v16` (`guide-case/versions/case_v16_bottom_hinge_hex_sockets.f3d`)
+- **Option A `180°` Bottom Horizontal M3 Hinge (`M3 × 30 mm` stainless bolt):** Deleted the `-X` vertical hinge completely and placed a flat-bottomed `33.0 mm` horizontal captive hinge on the `Z = -45.0 mm` build plate (`Y = +12.10, Z = -41.00 mm`, `180°` opposite the Top Latch, `0.0000 mm³` collision `0–120°`) + 4 symmetric `±X` tongue-and-groove seam rails along both sides — **eliminates the `90°` seesaw gap AND makes BOTH shells print with `Supports: None`!**
+- **Spin-proof 360° 6-sided `5.66 mm` vertical hex sockets (`5.6–6.6 mm` deep)** on all 4 top-latch holes (`Front Shell` attic pulled back to `Y = -7.2..0`; `Back Shell` open U-slots replaced by a sealed blind `45°` internal nut chute on the upper `Y = 0` face).
+- **Widened `Joystick Cap` socket** from `4.30 × 3.35` → **`4.70 × 3.74 mm`** (`+0.45 mm` smooth latex-safe entry chamfer) for effortless slip-on over a latex condom.

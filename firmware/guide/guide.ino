@@ -20,6 +20,7 @@
 #include <joystick_hat.h>
 #include <ski_battery.h>
 #include <ski_config.h>
+#include <ski_demo.h>
 #include <ski_falls.h>
 #include <ski_link.h>
 #include <ski_plan_engine.h>
@@ -252,6 +253,20 @@ bool streamStick = false;
 
 StepOutput latestOut;
 
+// Learning walkthrough: started by holding the front M5 button at power-on, or by an extra-long
+// hold of the skier's BOOT button. Ended by any guide control, the skier's BOOT long hold, or by
+// finishing. See runDemo().
+bool demoMode = false;
+ski_ctl::DemoPlayer demo;
+uint8_t demoPhase = 0;  // 0 = waiting (skier link + start delay), 1 = playing, 2 = finished
+uint32_t demoStartAtMs = 0, demoFinishedMs = 0;
+uint8_t demoLastIdx = 255;
+bool demoWasPaused = false;
+bool demoArmed = false;  // guide controls seen released, so a press now means "exit"
+bool ignoreBReleaseUntilUp = false;
+uint8_t prevStatusFlags = 0;
+uint32_t lastGuideActivityMs = 0;
+
 // ---------------------------------------------------------------------
 // Helpers
 // ---------------------------------------------------------------------
@@ -403,6 +418,7 @@ void sendMotorFrame(uint32_t now, const uint8_t duty[kMotorCount], bool force) {
   if (engine.isLatched()) flags |= ski::kMotorFlagLatched;
   if (!joyOk || buttonsFault()) flags |= ski::kMotorFlagInputFault;
   if (engine.isLatchedEstopMode()) flags |= ski::kMotorFlagLatchEnabled;
+  if (demoMode) flags |= ski::kMotorFlagDemo;
 
   const uint8_t sl_seq = engine.sleepSeq();
   const uint8_t wk_seq = engine.wakeSeq();
@@ -447,6 +463,40 @@ void sendMotorFrame(uint32_t now, const uint8_t duty[kMotorCount], bool force) {
   lastTxMs = now;
 }
 
+// True while the guide is touching any control (stick off-centre, click, Blue/Red, front, side B).
+bool guideControlActive() {
+  return fabsf(shaper.x()) > 0.3f || fabsf(shaper.y()) > 0.3f || stickClick ||
+         lineLow[DualButton::kRed] || lineLow[DualButton::kBlue] || M5.BtnA.isPressed() ||
+         M5.BtnB.isPressed();
+}
+
+void startDemo(uint32_t now) {
+  if (engine.isSleeping()) engine.forceWake(now);
+  engine.resetIdle(now);
+  demo = ski_ctl::DemoPlayer();
+  demoMode = true;
+  demoPhase = 0;
+  demoStartAtMs = now + 1200;  // let any skier-side acknowledgement cue finish first
+  demoLastIdx = 255;
+  demoWasPaused = false;
+  demoArmed = false;
+  setScreenAwake(true);
+  screenOffAtMs = now + kScreenTimeoutMs;
+  Serial.println("DEMO: started");
+}
+
+void exitDemo(uint32_t now) {
+  demoMode = false;
+  if (engine.isSleeping()) engine.forceWake(now);
+  engine.resetIdle(now);
+  const uint8_t off[kMotorCount] = {};
+  sendMotorFrame(now, off, true);  // flags drop the demo bit, so the skier gets its own buttons back
+  screenOffAtMs = now + kScreenTimeoutMs;
+  if (M5.BtnB.isPressed()) ignoreBReleaseUntilUp = true;  // don't let the B release open Setup
+  speaker.playWakeTick(now);
+  Serial.println("DEMO: ended");
+}
+
 void handleRx(uint32_t now) {
   ski::RxPacket p;
   while (radio.receive(p)) {
@@ -474,6 +524,22 @@ void handleRx(uint32_t now) {
     lastStatusMs = p.rx_ms;
     if (rxStreak >= 2) linkEstablished = true;
     remoteLatched = (s.hdr.flags & ski::kStatusLatched) != 0;
+
+    // Skier BOOT demo requests (edges, so a request held for a few frames acts once)
+    const uint8_t newFlags = s.hdr.flags & static_cast<uint8_t>(~prevStatusFlags);
+    prevStatusFlags = s.hdr.flags;
+    if ((newFlags & ski::kStatusDemoToggle) && kSkierDemoEnabled) {
+      if (demoMode) {
+        exitDemo(now);
+      } else if (!engine.isInSetup() &&
+                 ski::elapsedMs(now, lastGuideActivityMs) >= static_cast<int32_t>(kDemoMinIdleMs)) {
+        startDemo(now);
+      } else {
+        Serial.println("DEMO request from skier ignored (guide busy)");
+        speaker.playResetRefused(now);
+      }
+    }
+    if ((newFlags & ski::kStatusDemoNext) && demoMode && demoPhase == 1) demo.next(now);
 
     // Skier pressed BOOT to silence the 5 s latched E-Stop buzz (latch stays set until guide resets)
     if ((s.hdr.flags & ski::kStatusAlarmSilenced) && engine.silenceLatchedAlarm()) {
@@ -695,6 +761,147 @@ void renderNormal(uint32_t now, bool connected) {
 }
 
 // ---------------------------------------------------------------------
+// Learning Walkthrough: plays every signal the skier can receive, in order
+// ---------------------------------------------------------------------
+// Start: hold the FRONT M5 button while powering the guide on, or hold the skier's BOOT ~5 s.
+// Needs the skier unit powered and linked. Skier BOOT tap = next cue, BOOT hold = exit. ANY guide
+// control (stick, click, Blue, Red, front, side B) ends the demo at once, so E-Stop and steering
+// are never locked out by a demo started by mistake. Patterns come from the normal engine with
+// your saved Setup choices.
+void drawDemoMotors(const uint8_t duty[kMotorCount]) {
+  const uint16_t outline = canvas.color565(90, 90, 90);
+  canvas.drawCircle(67, 120, 13, outline);
+  canvas.drawRoundRect(28, 137, 79, 80, 10, outline);
+  canvas.drawLine(28, 143, 12, 190, outline);
+  canvas.drawLine(106, 143, 122, 190, outline);
+  static constexpr int kXY[kMotorCount][2] = {{42, 165}, {92, 165}, {14, 185}, {14, 205}, {120, 205}};
+  for (uint8_t i = 0; i < kMotorCount; ++i) {
+    if (i == kLeftArm2 && !kHasLeftArm2) continue;
+    canvas.fillCircle(kXY[i][0], kXY[i][1], 9, motorColor565(duty[i]));
+    canvas.drawCircle(kXY[i][0], kXY[i][1], 9, outline);
+  }
+}
+
+void renderDemo(const char* head, const char* title, const char* note, const uint8_t duty[kMotorCount]) {
+  canvas.fillSprite(TFT_BLACK);
+  canvas.fillRect(0, 0, 135, 20, canvas.color565(90, 60, 0));
+  canvas.setFont(&fonts::Font2);
+  canvas.setTextColor(TFT_WHITE);
+  canvas.setCursor(4, 2);
+  canvas.print(head);
+  canvas.setTextColor(TFT_YELLOW);
+  canvas.setCursor(4, 28);
+  canvas.setTextWrap(true);
+  canvas.print(title);
+  canvas.setTextColor(canvas.color565(180, 220, 255));
+  canvas.setCursor(4, 64);
+  canvas.print(note);
+  drawDemoMotors(duty);
+  canvas.setTextColor(canvas.color565(140, 140, 140));
+  canvas.drawString("Skier BOOT: tap=next", 4, 212);
+  canvas.drawString("hold=exit  any key=exit", 4, 226);
+}
+
+void runDemo(uint32_t now) {
+  static int strip = -1;
+  static uint32_t lastDraw = 0;
+  const uint8_t off[kMotorCount] = {};
+  uint8_t duty[kMotorCount] = {};
+  const char* head = "DEMO";
+  const char* title = "";
+  const char* note = "";
+
+  // Any real guide control ends the demo (after they have all been seen released once).
+  const bool touched = guideControlActive();
+  if (!demoArmed) {
+    if (!touched) demoArmed = true;
+  } else if (touched) {
+    Serial.println("DEMO: guide control pressed -> exit");
+    exitDemo(now);
+    return;
+  }
+
+  if (demoPhase == 0) {
+    title = "Starting...";
+    note = "Waiting for skier link";
+    sendMotorFrame(now, off, false);
+    if (linkUp(now) && ski::elapsedMs(now, demoStartAtMs) >= 0) {
+      demo.begin(now);
+      demoPhase = 1;
+      Serial.println("DEMO: playing");
+    }
+  } else if (demoPhase == 1) {
+    demo.tick(now);
+    if (demo.done()) {
+      demoPhase = 2;
+      demoFinishedMs = now;
+      Serial.println("DEMO: complete");
+    } else {
+      const ski_ctl::DemoSegment& seg = demo.segment();
+      title = seg.title;
+      note = seg.note;
+      static char headBuf[24];
+      snprintf(headBuf, sizeof(headBuf), "DEMO %u/%u", static_cast<unsigned>(demo.index() + 1),
+               static_cast<unsigned>(ski_ctl::kDemoSegmentCount));
+      head = headBuf;
+      if (demo.index() != demoLastIdx) {
+        demoLastIdx = demo.index();
+        Serial.printf("DEMO %u/%u: %s - %s\n", static_cast<unsigned>(demoLastIdx + 1),
+                      static_cast<unsigned>(ski_ctl::kDemoSegmentCount), seg.title, seg.note);
+        speaker.playWakeTick(now);  // tick marks the start of each cue
+      }
+
+      ski_ctl::DemoEvent ev;
+      bool force = false;
+      if (demo.takeEvent(ev)) {
+        force = true;
+        if (ev == ski_ctl::DemoEvent::kLowBattery) engine.triggerLowBatteryHaptic(now);
+        if (ev == ski_ctl::DemoEvent::kSleep) engine.forceSleep(now);
+        if (ev == ski_ctl::DemoEvent::kWake) engine.forceWake(now);
+      }
+
+      const StepOutput out = engine.step(demo.input(now, engine.stopButton()));
+      memcpy(duty, out.duty, kMotorCount);
+      if (demo.fallActive(now)) {
+        for (uint8_t i = 0; i < kMotorCount; ++i) {
+          if (i == kLeftArm2 && !kHasLeftArm2) continue;
+          duty[i] = kDutyStrong;
+        }
+      }
+      latestOut = out;
+
+      const bool paused = demo.txPaused(now);
+      if (!paused) sendMotorFrame(now, duty, force || demoWasPaused);  // paused = silence, so the skier's own watchdog fires
+      demoWasPaused = paused;
+      if (paused) memset(duty, 0, sizeof(duty));
+    }
+  } else {
+    title = "Demo complete";
+    note = "Back to normal";
+    sendMotorFrame(now, off, false);
+    if (now - demoFinishedMs >= 2000) {
+      exitDemo(now);
+      return;
+    }
+  }
+
+  if (strip < 0 && now - lastDraw >= kDrawMs * 2) {
+    lastDraw = now;
+    renderDemo(head, title, note, duty);
+    strip = 0;
+  }
+  if (strip >= 0) {
+    const int h = (canvas.height() + kDrawStrips - 1) / kDrawStrips;
+    M5.Display.setClipRect(0, strip * h, canvas.width(), h);
+    canvas.pushSprite(0, 0);
+    M5.Display.clearClipRect();
+    if (++strip == kDrawStrips) strip = -1;
+  } else {
+    delay(2);
+  }
+}
+
+// ---------------------------------------------------------------------
 // Setup & Main Loop
 // ---------------------------------------------------------------------
 void setup() {
@@ -711,6 +918,8 @@ void setup() {
   canvas.createSprite(M5.Display.width(), M5.Display.height());
   speaker.begin();
   delay(800);  // speaker & USB settle; keep hands off stick during boot centring
+  M5.update();
+  const bool demoAtBoot = M5.BtnA.isPressed();  // hold the front button at power-on for the learning walkthrough
 
   // Load persisted 5-step settings from NVS
   EngineConfig ecfg;
@@ -760,6 +969,11 @@ void setup() {
 
   setScreenAwake(true);
   screenOffAtMs = millis() + kScreenTimeoutMs;
+
+  if (demoAtBoot) {
+    Serial.println("DEMO MODE: learning walkthrough (front button was held at power-on)");
+    startDemo(millis());
+  }
 
   if (kWatchdogEnabled) {
     esp_task_wdt_config_t wdt_cfg = {};
@@ -820,6 +1034,12 @@ void loop() {
     readStick(now);
   }
   readButtons(now);
+  if (guideControlActive()) lastGuideActivityMs = now;
+
+  if (demoMode) {
+    runDemo(now);
+    return;
+  }
 
   const bool btnA = M5.BtnA.isPressed();
   const bool btnB = M5.BtnB.isPressed();
@@ -841,6 +1061,12 @@ void loop() {
     if (btnBDown && !btnBLongFired) btnBShortRelease = true;
     btnBDown = false;
     btnBLongFired = false;
+    ignoreBReleaseUntilUp = false;
+  }
+  if (ignoreBReleaseUntilUp) {  // B was the key that ended the demo: don't treat it as Setup / fake-disconnect
+    btnBShortRelease = false;
+    btnBLongFired = true;
+    fakeDisconnect = false;
   }
 
   // Enter 5-Step Spoken Setup Mode on short Side BtnB press
@@ -1002,7 +1228,7 @@ void loop() {
     }
 
     // Send immediately on any duty/state change, or at 50 Hz (1.5 s while sleeping).
-    // During BtnB fake-disconnect hold, pause TX so the real 500 ms skier watchdog is tested end-to-end.
+    // During BtnB fake-disconnect hold, pause TX so the real 350 ms skier watchdog is tested end-to-end.
     if (!fakeDisconnect) {
       sendMotorFrame(now, latestOut.duty, latestOut.just_slept || latestOut.just_woke ||
                                               latestOut.estop_just_latched || latestOut.reset_cleared);
