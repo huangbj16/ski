@@ -219,14 +219,14 @@ class TestSteeringButtonsAndSetup(unittest.TestCase):
         st4_held = eng.step(4250, 0, 0, True, False, False, True)[0]
         self.assertEqual((st4_held["left_arm"], st4_held["left_arm_2"]), (100, 0))
         eng.step(4300, 0, 0, False, False, False, True)
-        # Front M5 = instant 1 s E-Stop on right_arm (also cancels any active 3 s Stop latch)
+        # Front M5 = momentary E-Stop on right_arm (no latch: stops immediately on release, cancels Stop latch)
         eng.step(4500, 0, 0, True, False, False, True)
         eng.step(4600, 0, 0, False, False, False, True)
         em, nem, _, _ = eng.step(5000, 0, 0, False, False, False, True, btn_a=True)
         self.assertEqual(nem, ["E-STOP"])
         self.assertEqual(em["right_arm"], 100)
-        self.assertEqual(eng.step(5850, 0, 0, False, False, False, True, btn_a=False)[0]["right_arm"], 100)
-        after_em = eng.step(6050, 0, 0, False, False, False, True)[0]
+        # Releasing Front M5 stops E-Stop immediately (no 1 s latch)
+        after_em = eng.step(5050, 0, 0, False, False, False, True, btn_a=False)[0]
         self.assertEqual((after_em["right_arm"], after_em["left_arm"]), (0, 0))
         # Double-click Stick Click cancels 3 s Stop latch & runs Check OK + 5-motor sweep
         eng.step(7000, 0, 0, True, False, False, True)

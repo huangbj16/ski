@@ -29,9 +29,9 @@ Hold the VibraForge Small Control Unit face-up with the **top-right USB-C power 
   - **Joystick Up / Down** *(or Front `M5`)*: cycle choices inside the current step:
     1. **Step 1 — Steering Style:** `Rabbit hop` → `Motion swipe` → `Two arm` → `Phantom pan` → `Dynamic pan`.
     2. **Step 2 — Stop / E-Stop Button:**
-       - **`STICK CLK`** (*"Stick click stop, front E stop"*): **Stick Click** = Stop (`left_arm` fast pulse), **2× Stick Click** = Check/Sleep, **Front `M5`** = instant 1 s E-Stop.
-       - **`FRONT M5`** (*"Front button stop, stick E stop"*): **Front `M5`** = Stop (`left_arm` fast pulse), **2× Front `M5`** = Check/Sleep, **Stick Click** = instant 1 s E-Stop.
-    3. **Step 3 — Both Back Buttons E-Stop:** **`ON`** *(Blue+Red squeezed together ALSO fire 1 s E-Stop; default)* or **`OFF`** *(squeezing both simply slows down — Red wins over Blue)*.
+       - **`STICK CLK`** (*"Stick click stop, front E stop"*): **Stick Click** = Stop (`left_arm` fast pulse), **2× Stick Click** = Check/Sleep, **Front `M5`** = momentary E-Stop (while held).
+       - **`FRONT M5`** (*"Front button stop, stick E stop"*): **Front `M5`** = Stop (`left_arm` fast pulse), **2× Front `M5`** = Check/Sleep, **Stick Click** = momentary E-Stop (while held).
+    3. **Step 3 — Both Back Buttons E-Stop:** **`ON`** *(Blue+Red squeezed together ALSO fire momentary E-Stop; default)* or **`OFF`** *(squeezing both simply slows down — Red wins over Blue)*.
     4. **Step 4 — Left-Arm Speed Cue (works in ALL steering modes):**
        - **`1-MTR HI/LO`** (*"One motor, weak or strong"*): solid `d10` = Faster, solid `d15` = Slower on `left_arm`.
        - **`2-MTR SWIPE`** (*"Two motors, elbow to wrist"*): overlapping swipe **elbow (`addr 0`, `d11`) → wrist (`addr 1`, `d15`)** = Faster, **wrist (`d15`) → elbow (`d11`)** = Slower.
@@ -50,7 +50,7 @@ Hold the VibraForge Small Control Unit face-up with the **top-right USB-C power 
 - **Left arm FASTER *(Back Top / Blue)*:** `1-MTR HI/LO` solid `d10` · OR · `2-MTR SWIPE` elbow (`d11`) → wrist (`d15`) · OR · `1-MTR RAMP` fast `d0 → d15` sweep
 - **Left arm SLOWER *(Back Bottom / Red)*:** `1-MTR HI/LO` solid `d15` · OR · `2-MTR SWIPE` wrist (`d15`) → elbow (`d11`) · OR · `1-MTR RAMP` fast `d15 → d0` sweep
 - **Left arm single motor (`left_arm`, `addr 0`) rapid pulse (`d15`, `200 ms` on/off, 3 pulses on tap or continuous while held):** **Non-Emergency Stop** *(chosen Stop button; only pulsing cue on left arm — cancelled early by Faster, E-Stop, or double-click)*
-- **Right arm (`right_arm`, solid `d15`, latched ≥ 1 s; BOTH arms in `2-ARM`):** **Emergency Stop** *(the other button + optional Both Back)*
+- **Right arm (`right_arm`, solid `d15` while held, no latch; BOTH arms in `2-ARM`):** **Emergency Stop** *(the other button + optional Both Back)*
 - **Left arm strong → medium → weak × 1 (`d15 → d13 → d10`, `540 ms`):** **System Entering Sleep** *(whether triggered by guide or skier)*
 - **Left arm strong → medium → weak × 3 (`d15 → d13 → d10` × 3, idle only):** **Guide StickS3 Low Battery (`< 20%` / `< 10%`)** *(guide speaker also plays 3 descending tones + speaks `"Battery low."`)*
 - **All motors strong (`d15`, 2 s):** **BLE Disconnect / Stale Hang / Fall Alarm** *(+ 2 s loud guide speaker siren)*
@@ -67,7 +67,7 @@ Hold the VibraForge Small Control Unit face-up with the **top-right USB-C power 
 
 ### Step 2 & 3 — Button Choices (Blue = Faster, Red = Slower ALWAYS)
 
-| Stop Button Choice | Faster (`L d10`) | Slower (`L d15`) | Stop (`L pulse`) | Check / Confirm Sleep | E-Stop (`R`, 1 s) |
+| Stop Button Choice | Faster (`L d10`) | Slower (`L d15`) | Stop (`L pulse`) | Check / Confirm Sleep | E-Stop (`R`, held) |
 |---|---|---|---|---|---|
 | **1. `STICK CLK`** | Back Top (Blue) | Back Bot (Red) | **Stick Click** | **2× Stick Click** | **Front `M5`** *(+ Both Back if Step 3 = ON)* |
 | **2. `FRONT M5`** | Back Top (Blue) | Back Bot (Red) | **Front `M5`** | **2× Front `M5`** | **Stick Click** *(+ Both Back if Step 3 = ON)* |

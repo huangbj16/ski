@@ -38,7 +38,7 @@ IDLE_PULSE_PERIOD_MS = 1500    # time between idle pulses
 STOP_PULSE_ON_MS = 200         # non-emergency stop rapid pulse ON time (left_arm, strong)
 STOP_PULSE_PERIOD_MS = 400     # non-emergency stop pulse period
 STOP_HOLD_MS = 1050            # 3 pulses on tap (0-200, 400-600, 800-1000 ms); continues while held
-EMERGENCY_HOLD_MS = 1000       # minimum emergency stop buzz duration (1 s)
+EMERGENCY_HOLD_MS = 0          # 0 = no latching (E-Stop active only while held); >0 latches for N ms
 DISCONNECT_BUZZ_MS = 2000      # all-motors buzz duration on disconnect (2 s)
 JOYSTICK_FAULT_MS = 300        # debounce I2C joystick read errors before faulting
 LONG_PRESS_MS = 1500           # hold side button B to test fake disconnect

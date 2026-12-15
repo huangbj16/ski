@@ -10,7 +10,7 @@
 #   - Back Top (Blue):  Faster (per Step 4 Speed Cue)
 #   - Back Bot (Red):   Slower (per Step 4 Speed Cue)
 #   - Chosen Stop btn:  Tap = 3 pulses (hold = continuous) on left_arm ONLY (d15); Double-click = Check / Sleep
-#   - Other btn:        Instant 1 s Emergency Stop (right_arm in chest modes; BOTH arms in 2-ARM)
+#   - Other btn:        Instant Emergency Stop while held (no latch; right_arm in chest modes, BOTH arms in 2-ARM)
 #   - All motors (2 s): BLE disconnect / stale hang / fall alarm
 #
 # Pure Python (no hardware imports) so every mode, button choice, setup menu, and timer is unit-tested.
@@ -149,8 +149,8 @@ def _phantom_duty_strength(weight, duty_min, duty_max=15.0, cutoff=_PAN_CUTOFF):
 
 class PlanEngine:
     """
-    Stateful controller logic with independent Steering Style (1..4) and Button Layout (1..3),
-    plus a conflict-free 2-step Setup Mode, latched E-Stop, debounced joystick fault,
+    Stateful controller logic with independent Steering Style (1..5) and Button Layout (1..2),
+    plus a conflict-free 5-step Setup Mode, momentary E-Stop, debounced joystick fault,
     connection check sweep, and opt-in sleep.
     """
 
@@ -170,7 +170,7 @@ class PlanEngine:
         stop_pulse_on_ms=200,
         stop_pulse_period_ms=400,
         stop_hold_ms=1050,
-        emergency_hold_ms=1000,
+        emergency_hold_ms=0,
         disconnect_buzz_ms=2000,
         joystick_fault_ms=300,
         double_tap_ms=600,
@@ -986,7 +986,7 @@ class PlanEngine:
                 self._disc_alert_until_ms = _ticks_add(now_ms, self.disconnect_buzz_ms)
             return out, ["NO LINK"], just_slept, just_woke
 
-        # 2. Emergency Stop triggers (dedicated button + optional Both Back triggers together)
+        # 2. Emergency Stop triggers (dedicated button + optional Both Back triggers together; momentary by default)
         back_estop_enabled = (self.both_back_estop == 1)
         if self.steer_mode == 3:
             emerg_trigger = dedicated_estop_btn or (back_estop_enabled and both_back_now)
@@ -995,11 +995,15 @@ class PlanEngine:
             emerg_trigger = dedicated_estop_btn or (back_estop_enabled and both_back_now)
             emerg_targets = ("right_arm",)
 
-        if emerg_trigger or self.joystick_fault_just_started:
+        if (emerg_trigger or self.joystick_fault_just_started) and self.emergency_hold_ms > 0:
             self._emerg_until_ms = _ticks_add(now_ms, self.emergency_hold_ms)
             self._emerg_motors = emerg_targets
 
-        if self._emerg_until_ms is not None and _ticks_diff(now_ms, self._emerg_until_ms) < 0:
+        emerg_latched = self._emerg_until_ms is not None and _ticks_diff(now_ms, self._emerg_until_ms) < 0
+        if not emerg_latched:
+            self._emerg_until_ms = None
+
+        if emerg_trigger or self.joystick_fault or emerg_latched:
             self._sweep_start_ms = None
             self._low_batt_start_ms = None
             self._stop_until_ms = None
@@ -1007,7 +1011,8 @@ class PlanEngine:
             self._reset_pattern()
             self._reset_arm_pattern()
             self._clear_speed_latch()
-            for m in self._emerg_motors:
+            active_emerg_motors = emerg_targets if (emerg_trigger or self.joystick_fault) else self._emerg_motors
+            for m in active_emerg_motors:
                 self._set_if_present(out, m, self.strengths["strong"])
             lbl = ["STICK FAULT", "E-STOP"] if self.joystick_fault else ["E-STOP"]
             return out, lbl, just_slept, just_woke
