@@ -10,7 +10,7 @@
 # ---------------------------------------------------------------------
 #  1. STEERING STYLE, STOP/E-STOP BUTTONS, SPEED CUE & SETUP MODE
 # ---------------------------------------------------------------------
-# Steering styles:   1=RABBIT (HaptiX), 2=SWIPE (HaptiX), 3=2-ARM
+# Steering styles:   1=RABBIT (HaptiX), 2=SWIPE (HaptiX), 3=2-ARM, 4=PHANTOM (Seiler), 5=DYN-PAN (Eguchi)
 DEFAULT_STEER_MODE = 1
 # Stop button:       1=STICK CLICK (2x=Check/Sleep, Front M5=E-Stop)
 #                    2=FRONT M5    (2x=Check/Sleep, Stick Click=E-Stop)
@@ -60,6 +60,10 @@ SWIPE_SOA_MS = 73              # Israr & Poupyrev optimal SOA = 0.32 * D + 47.3 
 SWIPE_LAND_MS = 90             # target motor landing burst duration
 SWIPE_REST_MIN_MS = 90         # rest between swipes at max urgency
 SWIPE_REST_MAX_MS = 220        # rest between swipes at calm urgency
+
+# Dynamic Between-Tactor Perturbation (Mode 5, Eguchi et al. EuroHaptics 2022)
+DYN_PAN_PERIOD_MS = 1000       # 1 Hz trapezoidal perturbation cycle (ms)
+DYN_PAN_RAMP_MS = 100          # crossfade transition duration between chest motors (ms)
 
 SPEED_RAMP_STEP_MS = 30        # ms per duty level (0..15) in 1-MTR RAMP (16*30 = 480 ms sweep)
 SPEED_RAMP_REST_MS = 120       # off gap between repeated 1-MTR RAMP sweeps (600 ms cycle)

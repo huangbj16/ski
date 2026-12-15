@@ -27,7 +27,7 @@ Hold the VibraForge Small Control Unit face-up with the **top-right USB-C power 
 - **Short-press side button `BtnB` (protected inside case):** enters **5-Step Spoken Setup Mode** *(speaks aloud via `/flash/voice/*.wav` + shown on screen; all skier motors stay OFF; auto-cancels after `20 s` idle; set `SETUP_LOCKED = True` in `code/config.py` to lock out on ski day)* — press side `BtnB` again from any step to **Save & Exit** immediately:
   - **Joystick Left / Right:** switch between **Step 1 (Steering)** ↔ **Step 2 (Stop/E-Stop Button)** ↔ **Step 3 (Both Back E-Stop)** ↔ **Step 4 (Left-Arm Speed Cue)** ↔ **Step 5 (Fall Detection)** *(wraps around, so Left once from Step 1 jumps straight to Fall Detection!)*.
   - **Joystick Up / Down** *(or Front `M5`)*: cycle choices inside the current step:
-    1. **Step 1 — Steering Style:** `Rabbit hop` → `Motion swipe` → `Two arm`.
+    1. **Step 1 — Steering Style:** `Rabbit hop` → `Motion swipe` → `Two arm` → `Phantom pan` → `Dynamic pan`.
     2. **Step 2 — Stop / E-Stop Button:**
        - **`STICK CLK`** (*"Stick click stop, front E stop"*): **Stick Click** = Stop (`left_arm` fast pulse), **2× Stick Click** = Check/Sleep, **Front `M5`** = instant 1 s E-Stop.
        - **`FRONT M5`** (*"Front button stop, stick E stop"*): **Front `M5`** = Stop (`left_arm` fast pulse), **2× Front `M5`** = Check/Sleep, **Stick Click** = instant 1 s E-Stop.
@@ -46,7 +46,7 @@ Hold the VibraForge Small Control Unit face-up with the **top-right USB-C power 
   - **Skier:** automatic **5-motor sweep on power-on**, or **short-press `BOOT`** (`< 1.5 s`) anytime for a 5-motor self-check sweep (+ crisp left+right double-tap at the end if linked to the guide).
 
 ### Skier Haptic Outputs
-- **Chest (`chest_left` + `chest_right`):** Steering direction (HaptiX Rabbit Hop or Motion Swipe at crisp `d14–15`)
+- **Chest (`chest_left` + `chest_right`):** Steering direction (HaptiX Rabbit Hop, Motion Swipe, Phantom Pan, or Dynamic Pan in perceptible `d10–15`)
 - **Left arm FASTER *(Back Top / Blue)*:** `1-MTR HI/LO` solid `d10` · OR · `2-MTR SWIPE` elbow (`d11`) → wrist (`d15`) · OR · `1-MTR RAMP` fast `d0 → d15` sweep
 - **Left arm SLOWER *(Back Bottom / Red)*:** `1-MTR HI/LO` solid `d15` · OR · `2-MTR SWIPE` wrist (`d15`) → elbow (`d11`) · OR · `1-MTR RAMP` fast `d15 → d0` sweep
 - **Left arm single motor (`left_arm`, `addr 0`) rapid pulse (`d15`, `200 ms` on/off, 3 pulses on tap or continuous while held):** **Non-Emergency Stop** *(chosen Stop button; only pulsing cue on left arm — cancelled early by Faster, E-Stop, or double-click)*
@@ -62,6 +62,8 @@ Hold the VibraForge Small Control Unit face-up with the **top-right USB-C power 
 | **1** | `RABBIT` | *"Rabbit hop"* | HaptiX Cutaneous Rabbit: 3 crisp `40 ms` taps (`40 ms` gap, `d14–15`) hop across chest (`L-L-R` → `L-R-R` → `R-R-R`); outer/forward speeds up cadence |
 | **2** | `SWIPE` | *"Motion swipe"* | HaptiX Apparent Motion: overlapping `L→R` / `R→L` sweep (`80 ms` lead, `73 ms` SOA, `90 ms` land, `d14–15`); outer/forward speeds up tempo |
 | **3** | `2-ARM` | *"Two arm"* | Arm-only mode: Joystick Left = solid `d15` on left wrist (`left_arm_2` in `2-MTR SWIPE`, else `left_arm`), Right = solid `d15` on `right_arm` (Up/Down ignored); E-Stop = BOTH arms; Faster/Slower & Stop work identically to chest modes |
+| **4** | `PHANTOM` | *"Phantom pan"* | Seiler et al. (EuroHaptics 2020) Phantom Tactile Sensation: simultaneous `chest_left` + `chest_right` power-law (constant-energy) balance mapped into perceptible `d10–15` (pure `d15` at hard L/R) |
+| **5** | `DYN-PAN` | *"Dynamic pan"* | Eguchi et al. (EuroHaptics 2022) Dynamic Between-Tactor Display: `1 Hz` trapezoidal perturbation with `100 ms` crossfade ramps between chest motors, dwelling longer on the target side (solid `d15` at hard L/R) |
 
 ### Step 2 & 3 — Button Choices (Blue = Faster, Red = Slower ALWAYS)
 
@@ -88,11 +90,11 @@ Hold the VibraForge Small Control Unit face-up with the **top-right USB-C power 
 |------|--------------|
 | `config.py`     | All settings (steering/button/speed defaults, `WATCHDOG_ENABLED`, `SETUP_LOCKED`, timings, motor map). Edit this one. |
 | `main.py`       | Main loop: joystick + Dual Button, 5-Step spoken Setup Mode, audio/screen power saving, sleep, BLE. |
-| `plans.py`      | 3 Steering Styles (`RABBIT`, `SWIPE`, `2-ARM`), Stop/E-Stop/Speed choices, 5-Step Setup Mode, sleep. Plain Python. |
+| `plans.py`      | 5 Steering Styles (`RABBIT`, `SWIPE`, `2-ARM`, `PHANTOM`, `DYN-PAN`), Stop/E-Stop/Speed choices, 5-Step Setup Mode, sleep. Plain Python. |
 | `vibraforge.py` | Encodes VibraForge BLE commands (`170 Hz` LRA-X, `0xFF 0xFE 0x00` sleep) & matches QT Py / XIAO ads. |
 | `device.py`     | Reads Joystick HAT, Dual Button (`GPIO 9/10`), NVS settings, `SpeakerCue` (tones + spoken WAVs), and BLE link. |
 | `screen.py`     | Draws the body, motors, active Steering + Stop/E-Stop status, and the 5-Step Setup Mode menu. |
-| `voice/`        | 24 spoken 16 kHz mono WAV prompts (Setup Mode + `"Battery low."`; `copy to :/flash/voice/`). |
+| `voice/`        | 26 spoken 16 kHz mono WAV prompts (Setup Mode + `"Battery low."`; `copy to :/flash/voice/`). |
 | `CHANGELOG.md`  | Chronological changelog of StickS3 code, HaptiX tuning, safety fixes, and VibraForge firmware. |
 | `battery.py`    | Low-battery chirp logic (smoothed; `BATTERY_*` in `config.py`). Plain Python. |
 | `falls.py`      | Opt-in fall detection from the StickS3 IMU (`FALL_DETECTOR` in `config.py`, default `"off"`; see `docs/fall-detection.md`). Plain Python. |

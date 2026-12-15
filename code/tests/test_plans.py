@@ -132,6 +132,59 @@ class TestSteeringButtonsAndSetup(unittest.TestCase):
         s15 = eng1.step(1250, 0, 0, False, False, True, True)[0]    # +450 ms -> d0  (0%)
         self.assertEqual((s0["left_arm"], s6["left_arm"], s15["left_arm"]), (100, 21, 0))
 
+    def test_steer4_phantom_power_law_pan(self):
+        eng = plans.PlanEngine(motor_names=list(config.MOTORS), strengths=config.STRENGTHS, steer_mode=4)
+        # Straight ahead (u=0.5): symmetric power-law d13 (59%) on both chest motors
+        c, lbl_c, _, _ = eng.step(100, 0.0, 1.0, False, False, False, True)
+        self.assertIn("STRAIGHT", lbl_c)
+        self.assertEqual((c["chest_left"], c["chest_right"]), (59, 59))
+        # Moderate left (45 deg -> u=0.25): left stronger (d14=77%) than right (d12=46%)
+        gl, lbl_gl, _, _ = eng.step(120, -0.5, 0.5, False, False, False, True)
+        self.assertIn("SHARP L", lbl_gl)
+        self.assertGreater(gl["chest_left"], gl["chest_right"])
+        self.assertGreaterEqual(gl["chest_right"], config.STRENGTHS["weak"])
+        # Hard left (u=0.0): pure chest_left d15, chest_right OFF
+        hl, _, _, _ = eng.step(140, -1.0, 0.0, False, False, False, True)
+        self.assertEqual((hl["chest_left"], hl["chest_right"]), (100, 0))
+        # Hard right (u=1.0): pure chest_right d15, chest_left OFF
+        hr, lbl_hr, _, _ = eng.step(160, 1.0, 0.0, False, False, False, True)
+        self.assertIn("SHARP R", lbl_hr)
+        self.assertEqual((hr["chest_left"], hr["chest_right"]), (0, 100))
+
+    def test_steer5_dynamic_between_tactor_pan(self):
+        eng = plans.PlanEngine(
+            motor_names=list(config.MOTORS), strengths=config.STRENGTHS,
+            steer_mode=5, dyn_pan_period_ms=1000, dyn_pan_ramp_ms=100,
+        )
+        # Hard left (on-tactor): solid chest_left d15, chest_right OFF
+        hl, lbl_hl, _, _ = eng.step(100, -1.0, 0.0, False, False, False, True)
+        self.assertIn("SHARP L", lbl_hl)
+        self.assertEqual((hl["chest_left"], hl["chest_right"]), (100, 0))
+        # Straight ahead (u=0.5): 400 ms L dwell -> 100 ms L->R ramp -> 400 ms R dwell -> 100 ms R->L ramp
+        t0 = 1000
+        dl, lbl_c, _, _ = eng.step(t0, 0.0, 1.0, False, False, False, True)
+        ramp1 = eng.step(t0 + 450, 0.0, 1.0, False, False, False, True)[0]
+        dr = eng.step(t0 + 600, 0.0, 1.0, False, False, False, True)[0]
+        ramp2 = eng.step(t0 + 950, 0.0, 1.0, False, False, False, True)[0]
+        self.assertIn("STRAIGHT", lbl_c)
+        self.assertEqual((dl["chest_left"], dl["chest_right"]), (100, 0))
+        self.assertEqual((ramp1["chest_left"], ramp1["chest_right"]), (59, 59))
+        self.assertEqual((dr["chest_left"], dr["chest_right"]), (0, 100))
+        self.assertEqual((ramp2["chest_left"], ramp2["chest_right"]), (59, 59))
+        # Moderate left (45 deg -> u=0.25): dwells 600 ms on L vs 200 ms on R
+        eng_l = plans.PlanEngine(
+            motor_names=list(config.MOTORS), strengths=config.STRENGTHS,
+            steer_mode=5, dyn_pan_period_ms=1000, dyn_pan_ramp_ms=100,
+        )
+        t1 = 2000
+        self.assertEqual(eng_l.step(t1, -0.4, 0.4, False, False, False, True)[0]["chest_left"], 100)
+        # Still dwelling on left at +550 ms (dwell_a = 600 ms)
+        at550 = eng_l.step(t1 + 550, -0.4, 0.4, False, False, False, True)[0]
+        self.assertEqual((at550["chest_left"], at550["chest_right"]), (100, 0))
+        # Dwelling on right at +750 ms (600..700 ramp, 700..900 right dwell)
+        at750 = eng_l.step(t1 + 750, -0.4, 0.4, False, False, False, True)[0]
+        self.assertEqual((at750["chest_left"], at750["chest_right"]), (0, 100))
+
     def test_stop1_stick_click_stop_and_front_m5_estop(self):
         eng = plans.PlanEngine(
             motor_names=list(config.MOTORS),

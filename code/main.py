@@ -83,6 +83,8 @@ def run():
         swipe_land_ms=config.SWIPE_LAND_MS,
         swipe_rest_min_ms=config.SWIPE_REST_MIN_MS,
         swipe_rest_max_ms=config.SWIPE_REST_MAX_MS,
+        dyn_pan_period_ms=config.DYN_PAN_PERIOD_MS,
+        dyn_pan_ramp_ms=config.DYN_PAN_RAMP_MS,
         speed_ramp_step_ms=config.SPEED_RAMP_STEP_MS,
         speed_ramp_rest_ms=config.SPEED_RAMP_REST_MS,
         speed_hilo_hold_ms=config.SPEED_HILO_HOLD_MS,

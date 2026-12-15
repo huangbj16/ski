@@ -4,6 +4,16 @@ Tracks changes to the M5StickS3 MicroPython controller (`code/*.py`, `code/voice
 
 ---
 
+## 2026-12-15
+
+### Added Phantom Pan & Dynamic Between-Tactor Steering Modes (Step 1 Options 4 & 5)
+- Expanded Step 1 (Steering Style) in `plans.py`, `config.py`, `main.py`, and `screen.py` from 3 to **5 selectable options** so all four major chest directional illusions (plus `2-ARM`) can be A/B tested on the shirt:
+  - **4. `PHANTOM` (*"Phantom pan"* — Seiler et al., EuroHaptics 2020, `10.1007/978-3-030-58147-3_42`):** Simultaneous `chest_left` + `chest_right` vibration using constant-energy power-law weights ($\sqrt{1-u}, \sqrt{u}$) mapped into VibraForge's perceptible `d10–d15` band (`0` at hard opposite turn) so perceived intensity stays uniform across the midpoint without dropping into the dead `d1–d8` range.
+  - **5. `DYN-PAN` (*"Dynamic pan"* — Eguchi et al., EuroHaptics 2022, `arXiv:2207.07120`):** On-tactor solid `d15` at hard left/right; between-tactor angles use a `1 Hz` (`DYN_PAN_PERIOD_MS = 1000`) trapezoidal local-motion perturbation with `100 ms` (`DYN_PAN_RAMP_MS = 100`) power-law crossfade ramps, dwelling longer on the target side proportional to inverse distance.
+- Generated matching 16 kHz mono spoken prompts (`code/voice/steer_4.wav`, `code/voice/steer_5.wav`) and added unit tests (`test_steer4_phantom_power_law_pan`, `test_steer5_dynamic_between_tactor_pan`; **50/50 tests passing**).
+
+---
+
 ## 2026-12-12
 
 ### 5-Step Spoken Setup Mode, Elbow↔Wrist Speed Cue & Fixed Back Triggers

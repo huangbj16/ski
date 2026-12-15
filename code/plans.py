@@ -1,5 +1,5 @@
 # Ski Guide Control Engine (Joystick = Steering ONLY), with 5-Step Spoken Setup Mode:
-#   Step 1 - Steering Style    (1..3): RABBIT (HaptiX), SWIPE (HaptiX), 2-ARM
+#   Step 1 - Steering Style    (1..5): RABBIT (HaptiX), SWIPE (HaptiX), 2-ARM, PHANTOM (Seiler), DYN-PAN (Eguchi)
 #   Step 2 - Stop / E-Stop Btn (1..2): STICK CLICK (2x=Check/Sleep, Front M5=E-Stop)
 #                                      FRONT M5    (2x=Check/Sleep, Stick Click=E-Stop)
 #   Step 3 - Both Back E-Stop  (1..2): ON (Blue+Red together also fire E-Stop), OFF (Slower wins)
@@ -29,7 +29,7 @@ except ImportError:
         return a - b
 
 NUM_SETUP_STEPS = 5
-NUM_STEER_MODES = 3
+NUM_STEER_MODES = 5
 NUM_STOP_BUTTONS = 2
 NUM_BACK_ESTOP_MODES = 2
 NUM_SPEED_MODES = 3
@@ -39,6 +39,8 @@ STEER_LABELS = {
     1: "RABBIT",
     2: "SWIPE",
     3: "2-ARM",
+    4: "PHANTOM",
+    5: "DYN-PAN",
 }
 
 STOP_BTN_LABELS = {
@@ -103,6 +105,8 @@ _SWIPE_SOA_MS = 73          # Israr & Poupyrev optimal SOA = 0.32 * D + 47.3 ms
 _SWIPE_LAND_MS = 90         # target actuator landing burst duration
 _SWIPE_REST_MIN_MS = 90
 _SWIPE_REST_MAX_MS = 220
+_DYN_PAN_PERIOD_MS = 1000   # Eguchi et al. (2022) 1 Hz trapezoidal dynamic perturbation cycle
+_DYN_PAN_RAMP_MS = 100      # 100 ms crossfade ramp between adjacent chest motors
 _SPEED_RAMP_STEP_MS = 30    # ms per duty level (0..15) -> 480 ms fast ramp
 _SPEED_RAMP_REST_MS = 120   # brief silent gap between repeated ramps (600 ms cycle)
 _SPEED_HILO_HOLD_MS = 400   # min buzz on a quick tap in 1-MTR HI/LO mode
@@ -133,6 +137,14 @@ def _pan_strength(w_dir, target_duty, cutoff=_PAN_CUTOFF):
         return 0
     dir_frac = min(1.0, (w_dir - cutoff) / (1.0 - cutoff))
     return _duty_to_strength(target_duty * dir_frac)
+
+
+def _phantom_duty_strength(weight, duty_min, duty_max=15.0, cutoff=_PAN_CUTOFF):
+    """Map a normalized power-law weight [cutoff..1] into the perceptible VibraForge duty band [duty_min..duty_max]."""
+    if weight < cutoff:
+        return 0
+    frac = min(1.0, (weight - cutoff) / (1.0 - cutoff))
+    return _duty_to_strength(duty_min + (duty_max - duty_min) * frac)
 
 
 class PlanEngine:
@@ -176,6 +188,8 @@ class PlanEngine:
         swipe_land_ms=_SWIPE_LAND_MS,
         swipe_rest_min_ms=_SWIPE_REST_MIN_MS,
         swipe_rest_max_ms=_SWIPE_REST_MAX_MS,
+        dyn_pan_period_ms=_DYN_PAN_PERIOD_MS,
+        dyn_pan_ramp_ms=_DYN_PAN_RAMP_MS,
         speed_ramp_step_ms=_SPEED_RAMP_STEP_MS,
         speed_ramp_rest_ms=_SPEED_RAMP_REST_MS,
         speed_hilo_hold_ms=_SPEED_HILO_HOLD_MS,
@@ -214,6 +228,8 @@ class PlanEngine:
         self.swipe_land_ms = swipe_land_ms
         self.swipe_rest_min_ms = swipe_rest_min_ms
         self.swipe_rest_max_ms = swipe_rest_max_ms
+        self.dyn_pan_period_ms = dyn_pan_period_ms
+        self.dyn_pan_ramp_ms = dyn_pan_ramp_ms
         self.speed_ramp_step_ms = speed_ramp_step_ms
         self.speed_ramp_rest_ms = speed_ramp_rest_ms
         self.speed_hilo_hold_ms = speed_hilo_hold_ms
@@ -688,6 +704,110 @@ class PlanEngine:
             return "SHARP R" if mag >= _SHARP_THRESHOLD else "SWIPE R"
         return "SHARP L" if mag >= _SHARP_THRESHOLD else "SWIPE L"
 
+    def _apply_phantom_pan(self, out, x, y):
+        """
+        Static Phantom Tactile Sensation / Funneling (Seiler et al., EuroHaptics 2020):
+          - Simultaneous chest_left + chest_right vibration using constant-energy power-law
+            weights (sqrt(1-u), sqrt(u)) mapped into the perceptible duty band [d10..d15]
+            so perceived strength stays uniform across center without falling into dead d1-d8.
+        """
+        self._steer_pulse_start_ms = None
+        self._reset_pattern()
+        mag = min(1.0, math.sqrt(x * x + y * y))
+        if mag < _STEER_DEADZONE:
+            return None
+
+        theta = math.atan2(x, abs(y))
+        u = (theta + _HALF_PI) / math.pi  # 0=hard left, 0.5=center, 1=hard right
+        duty_min = float(vibraforge.strength_to_duty(self.steer_min_strength))
+
+        if "chest_middle" in out:
+            if u <= 0.5:
+                local_u = u * 2.0
+                m_a, m_b = "chest_left", "chest_middle"
+            else:
+                local_u = (u - 0.5) * 2.0
+                m_a, m_b = "chest_middle", "chest_right"
+        else:
+            local_u = u
+            m_a, m_b = "chest_left", "chest_right"
+
+        w_a = math.sqrt(max(0.0, 1.0 - local_u))
+        w_b = math.sqrt(max(0.0, local_u))
+        self._set_if_present(out, m_a, _phantom_duty_strength(w_a, duty_min))
+        self._set_if_present(out, m_b, _phantom_duty_strength(w_b, duty_min))
+
+        if abs(x) < _STEER_DEADZONE:
+            return "BACK" if y < 0.0 else "STRAIGHT"
+        if x < 0.0:
+            return "SHARP L" if mag >= _SHARP_THRESHOLD else "PAN L"
+        return "SHARP R" if mag >= _SHARP_THRESHOLD else "PAN R"
+
+    def _apply_dynamic_pan(self, out, x, y, now_ms):
+        """
+        Dynamic Between-Tactor Display (Eguchi et al., EuroHaptics 2022):
+          - On-tactor extremes (hard L / hard R): single chest motor solid at d15.
+          - Between-tactor angles: 1 Hz trapezoidal perturbation with 100 ms power-law
+            crossfade ramps between adjacent chest motors, dwelling longer on the target side
+            proportional to inverse distance so localization stays clear in vibrating environments.
+        """
+        self._steer_pulse_start_ms = None
+        mag = min(1.0, math.sqrt(x * x + y * y))
+        if mag < _STEER_DEADZONE:
+            self._reset_pattern()
+            return None
+
+        theta = math.atan2(x, abs(y))
+        u = (theta + _HALF_PI) / math.pi  # 0=hard left, 0.5=center, 1=hard right
+        duty_min = float(vibraforge.strength_to_duty(self.steer_min_strength))
+
+        if "chest_middle" in out:
+            if u <= 0.5:
+                local_u = u * 2.0
+                m_a, m_b = "chest_left", "chest_middle"
+            else:
+                local_u = (u - 0.5) * 2.0
+                m_a, m_b = "chest_middle", "chest_right"
+        else:
+            local_u = u
+            m_a, m_b = "chest_left", "chest_right"
+
+        if local_u <= _PAN_CUTOFF:
+            self._reset_pattern()
+            self._set_if_present(out, m_a, _duty_to_strength(15))
+        elif local_u >= 1.0 - _PAN_CUTOFF:
+            self._reset_pattern()
+            self._set_if_present(out, m_b, _duty_to_strength(15))
+        else:
+            period_ms = max(200, int(self.dyn_pan_period_ms))
+            ramp_ms = max(20, min(int(self.dyn_pan_ramp_ms), period_ms // 4))
+            dwell_total = period_ms - 2 * ramp_ms
+            dwell_a = int(round((1.0 - local_u) * dwell_total))
+            dwell_b = dwell_total - dwell_a
+
+            elapsed = self._advance_pattern(now_ms, "DP_" + m_a, period_ms)
+            if elapsed < dwell_a:
+                s_a, s_b = _duty_to_strength(15), 0
+            elif elapsed < dwell_a + ramp_ms:
+                frac = float(elapsed - dwell_a) / float(ramp_ms)
+                s_a = _phantom_duty_strength(math.sqrt(max(0.0, 1.0 - frac)), duty_min)
+                s_b = _phantom_duty_strength(math.sqrt(max(0.0, frac)), duty_min)
+            elif elapsed < dwell_a + ramp_ms + dwell_b:
+                s_a, s_b = 0, _duty_to_strength(15)
+            else:
+                frac = float(elapsed - (dwell_a + ramp_ms + dwell_b)) / float(ramp_ms)
+                s_a = _phantom_duty_strength(math.sqrt(max(0.0, frac)), duty_min)
+                s_b = _phantom_duty_strength(math.sqrt(max(0.0, 1.0 - frac)), duty_min)
+
+            self._set_if_present(out, m_a, s_a)
+            self._set_if_present(out, m_b, s_b)
+
+        if abs(x) < _STEER_DEADZONE:
+            return "BACK" if y < 0.0 else "STRAIGHT"
+        if x < 0.0:
+            return "SHARP L" if mag >= _SHARP_THRESHOLD else "DYN L"
+        return "SHARP R" if mag >= _SHARP_THRESHOLD else "DYN R"
+
     def _has_activity(self, x, y, click, btn_top, btn_bottom, btn_a):
         return (
             abs(x) >= _STEER_DEADZONE
@@ -902,7 +1022,7 @@ class PlanEngine:
         joy_left_rising = joy_left_now and not self._joy_left_prev
         self._joy_left_prev = joy_left_now
 
-        # 3a. Steering Style (1=RABBIT, 2=SWIPE, 3=2-ARM)
+        # 3a. Steering Style (1=RABBIT, 2=SWIPE, 3=2-ARM, 4=PHANTOM, 5=DYN-PAN)
         if self.steer_mode == 3:
             # 2-ARM mode: Joystick Left/Right ONLY (Up/Down ignored so Up never mimics E-Stop).
             #   Left  -> solid d15 on left wrist (left_arm_2 when 2-MTR SWIPE, else left_arm)
@@ -925,8 +1045,16 @@ class PlanEngine:
             lbl = self._apply_rabbit_hop(out, x, y, now_ms)
             if lbl:
                 active_names.append(lbl)
-        else:
+        elif self.steer_mode == 2:
             lbl = self._apply_motion_swipe(out, x, y, now_ms)
+            if lbl:
+                active_names.append(lbl)
+        elif self.steer_mode == 4:
+            lbl = self._apply_phantom_pan(out, x, y)
+            if lbl:
+                active_names.append(lbl)
+        else:
+            lbl = self._apply_dynamic_pan(out, x, y, now_ms)
             if lbl:
                 active_names.append(lbl)
 

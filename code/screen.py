@@ -110,20 +110,23 @@ class Screen:
 
         y = 38
         if step == 1:
+            y = 36
             for idx in range(1, plans.NUM_STEER_MODES + 1):
                 sel = (idx == draft_steer)
                 fg = 0x00FF80 if sel else 0xA0A8B8
                 prefix = "> " if sel else "  "
                 Lcd.setTextColor(fg, 0x0A1024)
                 Lcd.drawString(prefix + plans.STEER_LABELS[idx], 6, y)
-                y += 24
+                y += 22
             Lcd.setTextColor(0x88CCFF, 0x0A1024)
             hints = {
                 1: ("3-tap hop d14-15", "L-L-R -> R-R-R"),
                 2: ("Overlap swipe", "L->R / R->L d14-15"),
                 3: ("L/R wrists d15", "E-Stop = both arms"),
+                4: ("Steady phantom", "Power-law d10-15"),
+                5: ("Dynamic pan 1Hz", "100ms rock L<->R"),
             }[draft_steer]
-            y = 132
+            y = 154
             for line in hints:
                 Lcd.drawString(line, 6, y)
                 y += 18
