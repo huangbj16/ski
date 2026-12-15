@@ -11,7 +11,11 @@ Subproject of [SPEC_V2_WATERPROOF.md](../SPEC_V2_WATERPROOF.md). Keeps all Stage
   - **Coupon 1:** Joystick intact finger-cot + keyed anti-twist bead washer + `M30 × 2.0` threaded bezel nut
   - **Coupon 2:** Back-button slit finger-cot + 6-bolt M2.5 bead-in-groove bezel (sized for `v9` paddles + CONOVOZON Medium nitrile finger cots)
   - **Coupon 3:** Upright-printed `2.0 mm` Buna-N O-ring groove depth & `45°` CA scarf-splice test (`1.65 / 1.72 / 1.78 mm` depths + shared flat lid, 4× corner M3 bolts)
-- Next: Print all 9 STLs in PETG, run the bench & 2-hour `-15°C` freezer/slush tests from `SPEC_V2_WATERPROOF.md` §6, and measure the dedicated ski USB-C plug for Coupon 4.
+- Status: **Paused (2026-12-14)** after Stage 1 Coupon 1–3 bench prints (full details in `../PRINT_LOG.md` Print Test 6).
+- Next when resuming:
+  1. Run 15-min slush/water & 2-hour `-15°C` freezer tests on existing Coupon 1 (dry assembly passed!).
+  2. Revise Coupon 2 (`Ø 2.80 → 3.20 mm` M2.5 clearance holes + stepped-bridge / `0.2 mm` sacrificial diaphragms on bed-facing counterbores & hex pockets) and Coupon 3 (`45°` sloped top roof inside `22 × 22 × 6 mm` cavity to eliminate bridge-snag tip-over at `Z ≈ 34 mm` + flat square `45 × 10 mm` base without bottom corner chamfers; slice with `Brim separation gap = 0.0 mm`).
+  3. Measure dedicated ski USB-C plug & PATIKIL 1.5" toggle latches for Coupon 4 and full v2 CAD.
 
 ## Bought / Real Parts Used in Coupons 1–3
 

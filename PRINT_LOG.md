@@ -100,26 +100,38 @@ Chronological record of physical 3D-print tests, ergonomic critiques, hardware f
 
 ---
 
-## Print Test 5 — `v13` Latch Test Coupon & Full Print (`versions/case_v13_measured_latch.f3d`) — *Pending*
+## Print Test 5 — `v13` Latch Test Coupon (`versions/case_v13_measured_latch.f3d`)
+
+**Parts printed:** 31.5 mm 2-piece latch & hinge test coupon (`stl/test_latch_front.stl` + `stl/test_latch_back.stl`) with PATIKIL 1.5" toggle latch mounted
 
 ### Caliper measurements recorded (`MEASURED` — PATIKIL 1.5" stainless toggle latch)
 - **Catch plate (`Front Shell`):** width `A = 0.874"` (`22.20 mm`), hole center-to-center `B = 0.55"` (`13.97 mm`, 2 side-by-side holes parallel to seam), height `C = 0.50"` (`12.70 mm`)
 - **Toggle latch body (`Back Shell`):** baseplate width `E = 0.453"` (`11.51 mm`), hole center-to-center `F = 0.56"` (`14.22 mm`, 2 in-line holes perpendicular to seam, skipping middle hollow rivet)
 - **Screw holes:** `D = 0.127"` (`3.23 mm`, M3 screws)
-- **Latched assembly (pulled taut):** total latched length `G = 47.5 mm`, catch curved top edge to toggle hinge edge `H = 17.6 mm` (mounted in `v13` at `H_mount = 18.6 mm` for `+1.0 mm` spring preload)
+- **Latched assembly (pulled taut):** total latched length `G = 47.5 mm`, catch curved top edge to toggle hinge edge `H = 17.6 mm` (mounted in `v13` at `H_mount = 18.6 mm` → `16.40 mm` catch-to-toggle-Hole-1 center distance)
 
-**Things to verify on the fast 31.5 mm latch test coupon (`stl/test_latch_front.stl` + `stl/test_latch_back.stl`):**
-- [ ] All 4 M3 screws (`M3 × 10–12 mm`) line up cleanly with catch plate (2 side-by-side) and toggle body (2 in-line).
-- [ ] All 4 flush `5.75 mm` M3 hex locknut pockets retain locknuts cleanly without turning.
-- [ ] `45°` underside gusset on `Back Shell`'s extended toggle ear prints cleanly with zero supports.
-- [ ] Spring clamping tension (`+1.0 mm` preload) snaps shut firmly over the seam with an M3 pin through the 3 interlocking hinge knuckles.
+### What worked
+- All 4 M3 mounting holes, flush hex locknut pockets, and the `45°` support-free Back Shell gusset printed cleanly and assembled with the PATIKIL toggle latch.
+- Flush `-X` spine hinge feels completely recessed and smooth in the right-hand fingers.
 
-**Things to verify on the full `v13` print (includes all `v12` upgrades):**
-- [ ] Joystick center-click & full slide travel with `Ø 7.6 mm` neck + `3.10 mm` flange clearance (bare & with waterproof barrier).
+### Critiques & problems found
+1. **`3.0 mm` closed gap when latch is snapped shut:** At `v13`'s `16.40 mm` hole separation (`Y = -9.30` to `+7.10`), the stainless coil spring was still unstretched at full closure, leaving a `3.0 mm` gap between Front and Back Shells. Needs **`+4.50 mm` wider separation** (`16.40 → 20.90 mm`: `3.0 mm` to close the gap + `1.5 mm` spring preload).
+2. **`+X` side latch sits right in the thumb-index web and sticks out too far:** Holding the controller in the right hand puts the `+X` latch pad and protruding toggle ear directly into the thumb crotch, while the entire **`+Z` top dome** sits completely clear above the hand.
+
+### Addressed in `v14` (`versions/case_v14_top_latch_petg.f3d`)
+- Deleted `+X` side latch pad & ear completely (smooth thumb-web curve + internal support-free `+X` seam alignment tongue/pocket at `Z = 18..42 mm`).
+- Moved PATIKIL 1.5" toggle latch to a flat **`+Z` top plateau** (`Z = 88.0 mm`, `133.0 mm` tall, max `14°` taper, zero overhangs) with **`+4.50 mm` wider separation** (`Y = -11.50` catch → `Y = +9.40 & +23.62` toggle) and `5.80 mm` anti-rotation hex nut pockets/slots with `0.20 mm` sacrificial bridge diaphragms (clears `M3 × 10–12 mm` screws above Joystick HAT).
+- Rolled in MK4IS PETG hardening from Print Test 6: vertical `hinge_pin_d` `3.3 → 3.6 mm`, `latch_hole_d` `3.3 → 3.5 mm`, `hex_af` `5.75 → 5.80 mm`, and `45°` sloped upper cavity ceilings on both shells.
+- Exported fast 20 mm top-latch coupon (`stl/test_top_latch_front.stl`, `stl/test_top_latch_back.stl`) plus all 8 full `v14` STLs.
+
+**Things to verify on the fast 20 mm top-latch coupon + full `v14` print (includes all `v12` upgrades):**
+- [ ] Top-latch coupon snaps shut with **0 mm gap** and firm spring tension; `0.20 mm` sacrificial diaphragms pop out cleanly and hold M3 locknuts without spinning.
+- [ ] Vertical `Ø 3.6 mm` hinge bore passes `M3 × 55 mm` screw smoothly off the MK4IS PETG bed without binding.
+- [ ] Joystick center-click & full slide travel with `Ø 7.6 mm` neck + `3.10 mm` flange clearance (bare & with waterproof barrier); print `joystick_cap.stl` with per-object build-plate-only Snug support under the `Ø 19.6 mm` flange.
 - [ ] Option 2 open-center `Joystick Cap Wide Crown` prints with zero interior support/infill and snaps cleanly onto Option 1 by hand.
-- [ ] Slim tapered lower handle feel in bare hands & ski gloves at `129.5 mm` length.
+- [ ] Slim tapered lower handle + smooth `+X` thumb-web feel in bare hands & ski gloves.
 - [ ] Front `M5` button actuation with both `Flush` (no accidental presses) and `Protruding` hats.
-- [ ] `5.75 mm` M3 hex locknut trap holds locknut cleanly while tightening `M3 × 55 mm` hinge screw.
+- [ ] `5.80 mm` M3 hex locknut trap holds locknut cleanly while tightening `M3 × 55 mm` hinge screw.
 
 ---
 
@@ -136,7 +148,12 @@ Chronological record of physical 3D-print tests, ergonomic critiques, hardware f
    - **Working MK4IS PETG settings:** Extrusion multiplier **`1.00`** (not `1.02`), Travel **`200 mm/s`**, Default/Travel acceleration **`2000 mm/s²`**, disable ramping lift → straight **`0.4 mm` Z-hop**, split flat parts (Coupons 1+2) from tall upright parts (Coupon 3).
 2. **Coupon 3 Attempt 1 (no brim, dirty textured sheet, crusted bare heater block):** Detached/dragged within the first ~3 mm (narrow `40 × 10 mm` upright base; charred PETG buildup on bare heater block dropped a burnt blob onto the bed).
    - **Fix that solved adhesion & stability:** Wash textured sheet with warm water + dish soap, wipe/clean crust off heater block at `240°C`, add **`6 mm` Outer brim only**, space parts `~25 mm` apart.
-3. **Coupon 3 Attempt 2 (`c3_flat_lid` + `c3_groove_1.72`):** Printed dead-straight all the way to `45 mm` with zero layer shift, **but `Perimeters` had accidentally been set to `0`** in PrusaSlicer, producing pure exposed gyroid infill on every vertical wall. Needs re-slice with **`Perimeters = 4`** (`5` Top / `4` Bottom solid layers).
+3. **Coupon 3 Attempt 2 (`c3_flat_lid` + `c3_groove_1.72`):** Printed dead-straight all the way to `45 mm` with zero layer shift, **but `Perimeters` had accidentally been set to `0`** in PrusaSlicer, producing pure exposed gyroid infill on every vertical wall.
+4. **Coupon 3 Attempt 3 (`c3_flat_lid` + `c3_groove_1.72`, `Perimeters = 4`, `0.20 mm`):** Outer walls, `1.72` debossed label, and cavity printed very cleanly up to **`Z ≈ 34 mm`**, then detached from the textured sheet and spaghettied right at the top ceiling of the `22 × 22 × 6 mm` dry-tissue cavity (`16–22 mm` flat horizontal bridge). Photo clearly showed **loose, unfused brim loops** (default `0.1 mm` brim separation gap + `2.5 mm × 45°` bottom corner chamfers gave almost zero gripping torque against a bridge-snag at `34 mm` height on a `10 mm` narrow base).
+   - **Next-round Coupon 3 CAD + slicer fixes (when resuming waterproof subproject):**
+     - Slope the top ceiling of the `22 × 22 × 6 mm` cavity at `45°` (zero mid-air horizontal bridge to curl/snag the nozzle).
+     - Remove the `2.5 mm` bottom corner chamfers on `C3` (full `45 × 10 mm` square bed contact) or add small breakaway Y-stabilizer feet, and slice with **`Brim separation gap = 0.0 mm`** (`8 mm` outer brim) so the brim actually fuses to Layer 1.
+     - Keep a silicone sock on the MK4 Nextruder heater block so bare aluminum stops accumulating PETG blobs.
 
 ### What worked (Coupons 1 & 2 flat plate — printed cleanly overnight)
 - **Coupon 1 (Joystick seal) worked!** The `M30 × 2.0` threaded bezel nut (`-0.22 mm` flank / `~0.254 mm` radial FDM clearance), keyed anti-twist bead washer, and intact CONOVOZON nitrile finger cot assembled and clamped properly.
