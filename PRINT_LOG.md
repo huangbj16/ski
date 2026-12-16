@@ -219,3 +219,25 @@ Chronological record of physical 3D-print tests, ergonomic critiques, hardware f
 - **Option A `180°` Bottom Horizontal M3 Hinge (`M3 × 30 mm` stainless bolt):** Deleted the `-X` vertical hinge completely and placed a flat-bottomed `33.0 mm` horizontal captive hinge on the `Z = -45.0 mm` build plate (`Y = +12.10, Z = -41.00 mm`, `180°` opposite the Top Latch, `0.0000 mm³` collision `0–120°`) + 4 symmetric `±X` tongue-and-groove seam rails along both sides — **eliminates the `90°` seesaw gap AND makes BOTH shells print with `Supports: None`!**
 - **Spin-proof 360° 6-sided `5.66 mm` vertical hex sockets (`5.6–6.6 mm` deep)** on all 4 top-latch holes (`Front Shell` attic pulled back to `Y = -7.2..0`; `Back Shell` open U-slots replaced by a sealed blind `45°` internal nut chute on the upper `Y = 0` face).
 - **Widened `Joystick Cap` socket** from `4.30 × 3.35` → **`4.70 × 3.74 mm`** (`+0.45 mm` smooth latex-safe entry chamfer) for effortless slip-on over a latex condom.
+
+---
+
+## Print Test 9 — Hand-Fit Photo & Inner Joystick Waist Check (`IMG_3876.HEIC`)
+
+**Parts evaluated:** Right-hand grip photo on assembled orange print (`IMG_3876.HEIC`) + inner `Joystick Retaining Clip` deflection test
+
+### Critiques & physical findings
+1. **Inner joystick retaining ring ("waist", `Ø 19.6 mm` C-clip) nearly pops out of the `Ø 17.0 mm` hole when deflected:**
+   - Only `1.30 mm` radial overlap at center (`0.00 mm` at the `5.0 mm` `-Z` C-throat), so a `3–4 mm` lateral slide uncovers the opposite side by `~2.7 mm`, letting the clip dip into the hole and catch against the `90°` hole rim on the return stroke.
+   - Upper front cheeks of `Front Shell` curved inward outside `|X| ≈ 14 mm`, limiting flat internal pocket width.
+2. **`~20 mm` lower-front (`-Y`) palm-heel void + bottom overhang (`IMG_3876.HEIC`):**
+   - Right hand holds the controller with thumb up `-Y` (Front), 4 fingers wrapping across the **far (`+X`) side** onto the `+Y` back triggers (`-X` side is completely bare), and the palm heel facing `-Y / +X` — leaving a `~20 mm` triangular air gap below the Front `M5` button where the lower front tapered away from the palm, plus `~12–15 mm` of lower palm heel hanging below `Z = -45.0 mm`.
+   - Widening `+X` on `Back Shell` would pull the index & middle fingertips back off the `+Y` trigger paddles, whereas swelling the **lower `-Y` Front (`+X`-biased) palm heel** fills the exact hollow without stealing any trigger reach.
+3. **Removable anti-drop back-of-hand ski-pole guard clearance:**
+   - Needs to clear all 4 bulky ski-gloved fingers (`~115–120 mm` vertical span) without crossing the `+X` finger-wrap corridor or `-Y` thumb zone.
+
+### Addressed in `v17` (`guide-case/versions/case_v17_palm_swell_guard_flat_joy.f3d`)
+- **`+15.0 mm` extended lower grip (`133 → 148 mm`, `Z = -60.0..+88.0 mm`, `cable_pocket_h = 55.0 mm`):** Supports the entire palm heel, gives `29.2 mm` of strain-free condom zip-tie room below the `25.8 mm` USB-C boot, and places the lower guard socket cleanly below a ski-gloved pinky.
+- **`+20 mm` lower-front (`-Y/+X`) palm-heel swell + sub-flush `Front M5 Button Flush`:** Swells `Front Shell` to `Y = -40.8 mm` (`Z = -35..+15 mm`, meeting `Z = -60.0 mm` bed at `Y = -31.5 mm` with `Supports: None`) and recesses `Front M5 Button Flush` `~1.6 mm` sub-flush so palm pressure cannot click Button A.
+- **Removable `25°` (`+X/-Y`) push-fit ski-pole `Hand Guard` (`hand_guard.stl`):** Anchors solely into `Front Shell` (`Z = +80.3` & `-52.2 mm`) via split-fork squeeze-release snap tenons + pinch windows (`127.0 × 60.0 mm` clear glove window, `Back Shell` opens `0–120°` freely without removing the guard, lays `100%` flat on bed with `Supports: None`).
+- **Unbroken 360° `Ø 27.40 × 1.60 mm` flat joystick glide plate + dead-flat `Ø 37.0 mm` pocket:** Tightened front hole to `Ø 15.60 mm` (`0.50 mm` inner/outer chamfers) + `Ø 7.20 mm` stem (`±4.20 mm` travel, `+0.25 mm` clicked HAT margin) + `-Z` anti-rotation keyway tail + `90°` bayonet lock (**`≥ +1.70 mm` continuous 360° hole overlap** even at `4.20 mm` extreme deflection — never crosses the hole rim and cannot pop out).

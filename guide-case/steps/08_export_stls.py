@@ -1,12 +1,14 @@
-# Step 08 (read-only): Export all 11 printable bodies to stl/ as high-refinement binary STL files
+# Step 08 (read-only): Export all 12 printable bodies to stl/ as high-refinement binary STL files
 # pre-oriented flat on the build plate (min_z = 0, centered in X/Y) for slicing in Bambu Studio / PrusaSlicer.
-# Excludes Hardware stand-ins. ALL 9 small control parts print with Supports: None!
+# Excludes Hardware stand-ins. ALL 12 parts print with Supports: None!
 #
-# Print orientations applied (proper right-handed rotations, preserving outward triangle normals):
-#   - Front Shell & Back Shell: upright bottom-up on Z = -45.0 mm flat base -> identity (x, y, z)
-#   - Joystick Cap (v15 zero-support pyramid): CUP-FACE DOWN (Y=-29.5 -> Z=0, socket +Z) -> +90 deg X (x, -z, y)
-#   - Joystick Retaining Clip (flat Ø 19.6 x 1.4 mm snap C-clip): flat DOWN -> +90 deg X (x, -z, y)
-#   - Joystick Cap Wide Crown (Option 2 open-center snap-on): flat underside DOWN (Y=-26.2 -> Z=0, ribs +Z) -> -90 deg X (x, z, -y)
+# Print orientations applied (proper right-handed rotations det = +1, preserving outward triangle normals):
+#   - Front Shell & Back Shell: upright bottom-up on Z = -60.0 mm flat base -> identity (x, y, z)
+#   - Hand Guard (v17 removable ski-pole D-guard + split-fork snap tenons): coplanar s = -5.80 mm side
+#     laid 100% flat on Z = 0 (+g_n pointing +Z up, +g_u along +X, -Z_world along +Y; det = +1!)
+#   - Joystick Cap (v17 zero-support pyramid + bayonet flats): CUP-FACE DOWN (Y=-29.5 -> Z=0) -> +90 deg X (x, -z, y)
+#   - Joystick Retaining Clip (v17 unbroken Ø 27.4 x 1.6 mm flat glide plate + tail): flat DOWN -> +90 deg X (x, -z, y)
+#   - Joystick Cap Wide Crown (Option 2 open-center snap-on): flat underside DOWN (Y=-26.2 -> Z=0) -> -90 deg X (x, z, -y)
 #   - Upper/Lower Button Plungers: flat inner flange DOWN (Y=+15.2 -> Z=0, paddle +Z) -> +90 deg X (x, -z, y)
 #   - Front M5 Button Flush & Protruding: flat inner flange DOWN (Y=-16.6 -> Z=0, tip +Z) -> -90 deg X (x, z, -y)
 #   - Side Power Button (-X): flat outer push tip DOWN (X=-19.0 -> Z=0, nose +Z) -> (-z, y, x)
@@ -14,9 +16,21 @@
 
 import struct
 
+_G_CA = math.cos(math.radians(25.0))
+_G_SA = math.sin(math.radians(25.0))
+
 
 def _rot_identity(v):
     return v
+
+
+def _rot_hand_guard_flat(v):
+    # e1 = (cos25, -sin25, 0), e2 = (0, 0, -1), e3 = (sin25, cos25, 0) -> det = +1.000000
+    return (
+        v[0] * _G_CA - v[1] * _G_SA,
+        -v[2],
+        v[0] * _G_SA + v[1] * _G_CA,
+    )
 
 
 def _rot_x_plus90(v):
@@ -38,6 +52,7 @@ def _rot_pos_x_down(v):
 PRINTABLE = [
     ('Front Shell', 'Front Shell', 'front_shell.stl', _rot_identity),
     ('Back Shell', 'Back Shell', 'back_shell.stl', _rot_identity),
+    ('Hand Guard', 'Hand Guard', 'hand_guard.stl', _rot_hand_guard_flat),
     ('Joystick Cap', 'Joystick Cap', 'joystick_cap.stl', _rot_x_plus90),
     ('Joystick Retaining Clip', 'Joystick Retaining Clip', 'joystick_retaining_clip.stl', _rot_x_plus90),
     ('Joystick Cap Wide Crown', 'Joystick Cap Wide Crown', 'joystick_cap_wide_crown.stl', _rot_x_minus90),
