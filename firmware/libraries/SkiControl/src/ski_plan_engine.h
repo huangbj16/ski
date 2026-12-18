@@ -5,8 +5,8 @@
 //                                     4=PHANTOM (Seiler 2020), 5=DYN-PAN (Eguchi 2022)
 //   Step 2 - Stop / E-Stop    (1..2): 1=STICK CLK (2x=Check/Sleep, Front M5=E-Stop)
 //                                     2=FRONT M5  (2x=Check/Sleep, Stick Click=E-Stop)
-//   Step 3 - E-Stop Behavior  (1..2): 1=BOTH BK ON  (momentary E-Stop while held + Blue+Red squeeze)
-//                                     2=BOTH BK OFF (momentary E-Stop on dedicated btn only; Blue+Red=Slow)
+//   Step 3 - E-Stop Behavior  (1..2): 1=BOTH BK ON  (E-Stop button + Blue+Red squeeze, min 1 s buzz)
+//                                     2=BOTH BK OFF (E-Stop on dedicated btn only; Blue+Red=Slow)
 //                                     (3=LATCH 5S exists in code but is disabled, see kNumEstopModes)
 //   Step 4 - Left-Arm Speed   (1..4): 1=1-MTR HI/LO (weak d10 Faster / strong d15 Slower)
 //                                     2=2-MTR SWIPE (elbow<->wrist overlapping swipe)
@@ -636,8 +636,8 @@ class PlanEngine {
       return out;
     }
 
-    // 2b. Default momentary E-Stop (Step 3 == 1: Both Back ON, or Step 3 == 2: Both Back OFF).
-    //     When emergency_hold_ms == 0 (default), active strictly while held / during stick fault (no latch).
+    // 2b. E-Stop, no latch (Step 3 == 1: Both Back ON, or Step 3 == 2: Both Back OFF).
+    //     Fires on press and buzzes until release, but for at least emergency_hold_ms (default 1 s).
     if (!latch_mode) {
       const bool back_estop_enabled = (estop_mode_ == 1);
       const bool emerg_trigger = dedicated_estop_btn || (back_estop_enabled && both_back_now);
@@ -647,7 +647,9 @@ class PlanEngine {
         emerg_both_arms_ = (steer_mode_ == 3);
       }
       if (emerg_trigger || joystick_fault_ || emerg_active_) {
+        const bool keep_min_buzz = emerg_active_;
         clearActiveCues();
+        emerg_active_ = keep_min_buzz;  // clearActiveCues() would otherwise cancel the minimum buzz
         const bool both_arms =
             (emerg_trigger || joystick_fault_) ? (steer_mode_ == 3) : emerg_both_arms_;
         out.duty[ski_cfg::kRightArm] = ski_cfg::kDutyStrong;

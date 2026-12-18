@@ -6,6 +6,17 @@ Tracks changes to the merged Arduino C++ ESP-NOW firmware (`firmware/`), the leg
 
 ## 2026-12-15
 
+### C++ firmware: guide power-button sounds
+- Boot tune, power-off tune (firmware takes over the M5PM1 double-click, `kPowerButtonSounds`), and warning beeps while the power button is held. On/off instructions added to the README and cheat sheet. Compiles; not yet tested on hardware.
+
+- Single-click reset is disabled while the firmware is running, so a bumped power button can't reboot the guide mid-run. It is restored during a long hold (program mode), before power-off, and if `loop()` hangs for 3 s.
+
+### C++ firmware: guide can silence the link-lost siren
+- Double-click the front M5 button while disconnected. Stays silent through brief reconnects and re-arms once the link has been up for 10 s. Stick-fault and fall alarms are not affected. Host tested; not yet tested on hardware.
+
+### C++ firmware: E-Stop minimum 1 s buzz
+- `kEmergencyHoldMs = 1000`: a click buzzes for 1 s, a longer hold buzzes until release. Fixed `clearActiveCues()` cancelling this timer, which made any non-zero value a no-op. Host tests updated. Not yet tested on hardware.
+
 ### C++ firmware: LATCH 5S disabled, learning walkthrough, skier wake fix
 - **`LATCH 5S` disabled** (`kNumEstopModes = 2`): Setup offers only the two momentary E-Stop modes; a stale saved or configured 3 falls back to mode 1. Latch code stays in place but unreachable.
 - **Learning walkthrough** (`ski_demo.h`, `guide.ino`): play all 12 skier cues in order. Start: hold the front M5 button at guide power-on, or hold skier `BOOT` 5 s (guide must have been idle 10 s). In the demo skier `BOOT` tap = next, hold 1.5 s = exit, and any guide control exits. Ends without a restart. Skier sleep/wake now fires on `BOOT` release (hold 1.5-5 s) so the 5 s demo hold never sleeps first. Described as "Page 2" of the Quick Start in `firmware/README.md`.

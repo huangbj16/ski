@@ -241,3 +241,95 @@ Chronological record of physical 3D-print tests, ergonomic critiques, hardware f
 - **`+20 mm` lower-front (`-Y/+X`) palm-heel swell + sub-flush `Front M5 Button Flush`:** Swells `Front Shell` to `Y = -40.8 mm` (`Z = -35..+15 mm`, meeting `Z = -60.0 mm` bed at `Y = -31.5 mm` with `Supports: None`) and recesses `Front M5 Button Flush` `~1.6 mm` sub-flush so palm pressure cannot click Button A.
 - **Removable `25°` (`+X/-Y`) push-fit ski-pole `Hand Guard` (`hand_guard.stl`):** Anchors solely into `Front Shell` (`Z = +80.3` & `-52.2 mm`) via split-fork squeeze-release snap tenons + pinch windows (`127.0 × 60.0 mm` clear glove window, `Back Shell` opens `0–120°` freely without removing the guard, lays `100%` flat on bed with `Supports: None`).
 - **Unbroken 360° `Ø 27.40 × 1.60 mm` flat joystick glide plate + dead-flat `Ø 37.0 mm` pocket:** Tightened front hole to `Ø 15.60 mm` (`0.50 mm` inner/outer chamfers) + `Ø 7.20 mm` stem (`±4.20 mm` travel, `+0.25 mm` clicked HAT margin) + `-Z` anti-rotation keyway tail + `90°` bayonet lock (**`≥ +1.70 mm` continuous 360° hole overlap** even at `4.20 mm` extreme deflection — never crosses the hole rim and cannot pop out).
+
+---
+
+## Print Test 10 — `v17` Full Physical Assembly, Buttons, Hand Guard, Nut Tunnel & USB-C Cord
+
+**Parts tested:** Printed `v17` `Front Shell`, `Back Shell`, `Hand Guard`, `Side Program Button`, `Front M5 Button Flush`, and hardware/cord assembly (`Side Power Button` detached on bed during print)
+
+### Critiques & caliper measurements
+1. **Right (`+X`) Menu/Program Side Button (`Side Program Button`):**
+   - Measured M5StickS3 menu button flap: **`8.0 × 7.0 mm`** (rear-hinged living hinge at `Y ≈ -3.9 mm`, free front edge at `Y = -10.58 mm`).
+   - Printed `Side Program Button` inner nose (`0.80 mm` proud of wide captive flange) did not reach deep enough to click `BtnB` before the flange stopped against the rigid M5StickS3 wall, and its outer face sat **`2.2 mm` indented** inside the collar (too deep to press comfortably).
+2. **Left (`-X`) On/Off Power Side Button (`Side Power Button`):**
+   - Print failed on bed (`5.2 × 6.8 mm` small bed footprint).
+   - Measured M5StickS3 power button flap: **`3.8 × 6.10 mm`**, hinged at the **back** — only the front-most free portion should be pressed down.
+3. **Long Front `M5` Button Through Joystick/Palm Side (`Front M5 Button Flush`):**
+   - Too tight inside its `21 mm`-long horizontal bridged shaft (`0.30 mm`/side clearance rubbed bridge droop).
+   - Depressed slightly and bottomed out before clicking `Button A` because its flat `18.6 × 14.0 mm` inner flange had **no raised center nose** for the `11.6 × 2.0 mm` (`0.92 mm`-proud) `Button A` bar, hitting the screen glass/bezel first.
+4. **`Hand Guard` ("handle") gap & bottom cross-bar:**
+   - Bare-handed gap between palm swell and guard measured **`55 mm`** (`~30 mm` needed in a not-too-puffy mitten → target **`40 mm`** clear gap).
+   - The bottom cross-bar pushed the lower hand up by nearly a finger's width, pushing thumb and palm too high and shifting which fingers landed on the `+Y` back triggers → **remove bottom bar completely** and **flare the open-bottom paddle wider at the bottom than the top** (`12.6 → 24.6 mm`) across the back of the hand.
+5. **`Back Shell` Top-Latch Nut Tunnel ("latch side"):**
+   - `9.0 × 27.1 mm` internal nut gallery was wider than `5.50 mm` M3 nuts and too deep to place nuts accurately → replace with **separate snug `-X` side-entry slots** ending right where each screw comes down, with vertical room for PETG bridge sag.
+6. **USB-C Power Cord Trapped Once Bottom Hinge Bolt Installed:**
+   - The `33 mm` bottom horizontal hinge (`X = ±16.5 mm`) straddled the `X = 0` USB-C U-slot, trapping the cord inside the closed hinge loop once the bolt was installed.
+
+### Addressed in `v18` (`guide-case/versions/case_v18_buttons_nutslots_cord_openguard.f3d`)
+- **`Side Program Button` (`+X`) & `Side Power Button` (`-X`):** Extended inner actuator noses from `0.80 → 1.65 mm` proud of captive flanges inside deeper `|X| = 11.95..15.25 mm` pockets, reduced outer indentation from `2.2 → ~0.75 mm` (`0.55 mm` bore chamfer), placed `Side Power Button`'s `2.30 × 3.10 mm` nose strictly on the front free end (`Y = -10.40..-8.10 mm`), and enlarged `Side Power Button`'s flat bed base `+68%` (`6.60 × 8.40 mm`, `54.4 mm²` bed area).
+- **Free-Gliding Nose-Equipped `Front M5 Button Flush` & `Protruding`:** Widened shaft clearance `2×` (`0.60 mm`/side) + `45°` `+Z` peaked tunnel crown (`+2.30 mm` overhead sag room), reoriented outer-tip down (`64.8 mm²` bed face + `45°` flange flare), and added a centered `9.60 × 2.50 × 1.95 mm` inner `Button A` nose (`Y = -17.10..-15.15 mm`). Also stepped `Joystick Cap`'s inner `1.25 mm` tip to `Ø 7.50 mm` (`< 8.15 mm` HAT opening).
+- **Two Dedicated `-X` Side-Entry Closed-End M3 Hex Nut Slots w/ Bridge-Sag Relief on `Back Shell`:** Cut two separate `5.68 mm`-wide × `5.00 mm`-tall (`Z = 79.00..84.00 mm`, `+1.0 mm` over nyloc / `+2.6 mm` over standard M3 nut) horizontal slots from `-X` ending in closed `120°` hex V-stops dead-center at `(X = 0.0, Y = +9.40 & +23.62 mm)`, **plus `3.60 × 0.35 mm` recessed ceiling bridge-sag relief channels** (`Z = 84.00..84.35 mm`) so mid-span droop stays recessed above the `1.04 mm`/side clamping shoulders.
+- **Hinge-Bypassing Diagonal `-X` USB-C Cord Slot + `M3 × 25 mm` Offset Bottom Hinge:** Shifted the 3-knuckle bottom hinge right to `X = -3.80..+23.40 mm` (`M3 × 25 mm` stainless bolt + `5.72 mm` 60°-peaked hex nut socket) and routed `Front Shell`'s `4.60 mm` USB-C lay-in slot diagonally from `(0, -9.9)` out to `(-9.60, 0.0)` (`5.8 mm` outside `-X` of the hinge!) with a mating `Back Shell` diagonal keeper tongue (`0.0000 mm³` collision `0–90°`).
+- **Open-Bottom `40 mm` Flared `Hand Guard` (`hand_guard.stl`):** Deleted bottom arm & bottom boss completely, tightened clear palm gap `55 → 40 mm` (`u_in_bow = 68.0 mm`) on a single reinforced `16.5 mm`-deep top push-fit socket, and flared paddle width smoothly from `12.60 mm` at the top arm (`Z ≥ +55 mm`) to **`24.60 mm` wide** toward the bottom (`Z = -18..-28 mm`) with `s = -6.00 mm` coplanar on the bed (`1536.9 mm²` bed contact, `Supports: None`).
+
+---
+
+## Print Test 11 — `v18` Full Assembly & Ski-Mitten Test (`IMG_3884.HEIC`, `IMG_3885.HEIC`)
+
+**Parts tested:** Printed `v18` `Front Shell`, `Back Shell`, `Hand Guard`, `Joystick Cap`, `Joystick Retaining Clip`, and remodeled buttons in actual ski mitten
+
+### What worked
+- Remodeled `Side Power Button` (`6.6 × 8.4 mm` enlarged base + front-only flap nose), `Side Program Button`, `Front M5 Button Flush` (free-gliding shaft + centered `Button A` nose), and `Back Shell`'s `-X` side-entry top-latch nut slots with `3.60 × 0.35 mm` ceiling bridge-sag relief channels printed cleanly!
+- Open-bottom `Hand Guard` eliminated all upward push on the lower hand/mitten, keeping thumb and back-trigger finger alignment natural.
+
+### Critiques & physical findings
+1. **Bottom hinge `M3 × 25 mm` screw blocked by `Back Shell` `-X` lower wall:**
+   - Shifting `Front Shell`'s left knuckle inward to `X = -3.80 mm` placed `Back Shell`'s blind left pocket wall (`X = -4.20..-10.5 mm`) directly in front of the `-X` screw-head counterbore. (Bench-rescued on `v18` by piloting a `1/8"` bit from `+X` through `Back Shell`'s center knuckle and counterboring `1/4"` `~7 mm` deep from `-X`.)
+2. **`Front Shell` top hook-piece nut holes (`X = ±6.985, Y = -11.50 mm`) printed messily and unreliably:**
+   - Unlike `Back Shell`'s solid-floored horizontal side-entry slots, `Front Shell`'s two vertical push-up hex sockets started in the middle of a flat `90°` mid-air cavity ceiling (`Z = 77.2 mm`), causing floating hex perimeters to sag.
+3. **Hard presses on Joystick *or* Front `M5` Button pushed the electronics stack back and clicked the Blue back button:**
+   - `Back Shell` had zero rear stop behind `M5StickS3 + Joystick HAT` (`Y = 0.00 mm`) across `Z = +5.5..+67.0 mm`, allowing front thumb pressure to shove `StickS3` `~3.5–4 mm` backward into `Dual Button Unit` until the Blue button cap hit the resting `Upper Button Plunger` flange (`Y = +15.20 mm`).
+4. **`Joystick Cap` came off easily through `Joystick Retaining Clip` ("the flange"):**
+   - The `9.00 × 6.50 mm` `90°` bayonet oval in `Joystick Retaining Clip` had `1.4 mm`/side lateral slop and zero positive snap/clamp grip around `Joystick Cap`'s `Ø 6.20 mm` groove, and `4.70 × 3.74 mm` straight post socket was slightly loose once `Joystick HAT` backed away.
+5. **`Hand Guard` stuck out too far at the top (`IMG_3884.HEIC`) and needed slight inward + flexible tune at the bottom:**
+   - Shooting horizontally out `45 mm` at the top left `~25–30 mm` of empty air above the mitten's thumb-index web, while the rigid `11.0 mm` bar couldn't flex with mitten compression.
+
+### Addressed in `v19` (`guide-case/versions/case_v19_hinge_backstops_nutslots_keyhole_flexguard.f3d`)
+- **Coaxial `-X` Hinge Screw Tunnel (`Ø 6.80 mm` `45°` teardrop, `X = -24.0 → -4.0 mm` at `Y = +12.10, Z = -56.00 mm`) + Fast `16 mm` Hinge Test Coupon (`stl/test_bottom_hinge_front.stl`, `stl/test_bottom_hinge_back.stl`):** Drops `M3 × 25 mm` bolt + `2.5 mm` hex key straight in from `-X` (`0.0000 mm³` collision `0–120°`, `0.60 mm` solid bed floor).
+- **Solid-Floored `-Y` Front-Entry Hook-Piece Hex Nut Slots on `Front Shell` (`Z_top = 93.50 mm` / `153.5 mm` height on both shells):** Replaced flat `Z = 77.2 mm` cavity bridge with a full `45°` self-supporting pyramid roof (`Z = 76.7 → 90.4 mm`, zero mid-air bridge) and cut two short (`~9 mm` deep) `-Y` front-entry `5.68 × 4.50 mm` hex nut slots (`Z = 85.60..90.10 mm`) with `3.60 × 0.35 mm` ceiling bridge-sag relief channels + closed `120°` hex V-stops.
+- **Internal `Back Shell` Rear Backstops (`Y = +0.35 mm` `Joystick HAT` arches `Z = 54.4..76.6 mm` + `Y = +11.10 mm` lower `Dual Button` white-housing stops):** Locks `StickS3 + Joystick HAT` forward so hard front thumb presses transfer zero force to `Dual Button Unit` (`0.0000 mm³` false Blue/Red clicks).
+- **Keyhole Slide-and-Snap Spring-Jaw `Joystick Retaining Clip` + Solid 360° `Ø 9.00 mm` Cap Head & Tapered Post Socket (`4.58×3.58 → 4.36×3.38 mm`):** Push `Ø 9.00 mm` head through `Ø 9.50 mm` keyhole entry (`-7.80 mm` offset) and slide across the `5.72 mm` spring-jaw snap throat (`2×` enclosed `1.30 mm` PETG flexure slots) into the `Ø 6.24 mm` centered grip socket (geometrically self-locked inside `Ø 36.10 mm` pocket once HAT is installed).
+- **Closer-Top (`18 mm` gap), Closer & Flexible-Bottom (`35 mm` gap, `4.60 mm` PETG leaf spring) `Hand Guard` (`hand_guard.stl`):** Cuts `-30.8 mm` off the sticking-out top elbow, hugs the mitten contour, and flexes elastically `~6–10 mm` (`12.6 → 24.6 mm` width flare, `Supports: None`).
+
+---
+
+## Print Test 12 — `v19` PLA Test Assembly, `IMG_3892.MOV` Stack-Shift Video & Final Caliper Measurements
+
+**Parts tested:** Full `v19` PLA test assembly (`Front Shell`, `Back Shell`, `Hand Guard`, `Joystick Cap`, `Joystick Retaining Clip`, `Wide Crown`, and all buttons) + `IMG_3892.MOV` side-window video + final stack caliper verification before full PETG production print
+
+### What worked
+- Coaxial `-X` bottom-hinge screw tunnel, `-Y` front-entry & `-X` side-entry top-latch hex nut slots, diagonal USB-C exit, and contoured flexible `Hand Guard` all assembled cleanly without issue.
+
+### Caliper measurements recorded (`MEASURED`)
+- **Back-to-back housing stack (`M5StickS3` flat front screen bezel → `Mini Dual Button Unit` flat white housing face at base of buttons):** **`22.14 mm`** *(matches `14.08 + 8.00 = 22.08 mm` reference STLs within `0.06 mm`!)*
+- **`M5StickC Joystick HAT` front circular opening around post:** **`8.14 mm`** diameter
+- **`M5StickC Joystick HAT` moving post width across flats:** **`3.0 mm`** (`3.04 mm` across opposite `X`-flats → `±2.55 mm` physical Left/Right travel inside `8.14 mm` opening)
+
+### Critiques & root-cause findings
+1. **Moving the joystick repeatedly triggered center-click, and Left/Right motion tilted the neck instead of translating the base:**
+   - Across `X = -14.00..+14.00 mm`, `front elec cavity` (`Y = -17.00..0.00 mm`) removed the rear wall behind `Joystick Retaining Clip` (`Ø 27.40 × 1.60 mm`, `R = 13.70 mm`), leaving `3.35 mm` of empty air (`Y = -17.05 → -13.70 mm`) supported only by the `0.30 mm` center-click switch spring.
+   - Pushing **Left (`-X`) or Right (`+X`)** tipped the leading edge of the `R = 13.70 mm` disk inward past `Y = -16.30 mm`, where it **jammed against the `|X| = 14.00 mm` vertical cavity wall after just `0.30 mm` of lateral travel**, forcing thumb pressure into tilting the `Ø 6.20 mm` neck and cam-clicking the `0.30 mm` switch.
+2. **Joystick head collar (`Joystick Cap Wide Crown`) kept falling off:**
+   - `Wide Crown` (`Ø 16.40 mm` bore) had `+0.40 mm` radial clearance over `Joystick Cap` (`Ø 16.00 mm`) with no rear undercut hook — and was unnecessary as a separate ring since `Joystick Cap` inserts *inward* from outside `Front Shell`.
+3. **Pressing buttons still shifted `M5StickS3` `~3 mm` toward the opposite side (`IMG_3892.MOV`):**
+   - Visible directly through the open `-X` `Side Power` window in `IMG_3892.MOV`: the `25.60 mm` housing cavity (`Y = -14.50` to `+11.10 mm`) minus the measured **`22.14 mm`** housing stack left **`~3.5 mm` of floating `Y`-slop** across `Z = 0..54 mm` (where `v19`'s `Y = +11.10 mm` stop only covered `Z = 5.5..17.6 mm`), plus `1.00 mm` of `±X` lateral slop (`±12.50 mm` X-rails around `24.00 mm` `StickS3`) overlapping the `±12.35 mm` retracted side-button noses.
+4. **All 5 buttons fell out inward easily when the clamshell was opened.**
+5. **Wrist-strap lug needed to move to the opposite side (`Option A`: `-Y` `Front Shell` bottom instead of `+Y` `Back Shell` bottom).**
+
+### Addressed in `v20` (`guide-case/versions/case_v20_integrated_petg_final.f3d` — zero extra snap-in parts!)
+- **Integrated Rear Joystick Anti-Tilt Rails + Slide-Up Runway in `Front Shell`:** Added two `≤ 42.4°` self-supporting vertical inner rails (`|X| = 9.00..14.00 mm, Y = -16.45..-14.00 mm, Z = 54.5..76.7 mm`) coplanar with the `|X| = 14.00..18.05 mm` outer pocket back wall (`Y = -16.45 mm`) + `Z = 21.0..54.5 mm` flat drop-in runway, eliminating the `|X| = 14.00 mm` Left/Right cliff, caging the thickened **`2.05 mm`** `Joystick Retaining Clip` (`0.53 mm` front shoulder recess) to `< 1°` tilt, and stopping `Joystick HAT` (`Y = -13.80 mm`) from tipping forward.
+- **Two Swappable 1-Piece Monolithic `Firm-Click` Caps (`stl/joystick_cap.stl` `Ø 24 mm` 12-Rib Crown & `stl/joystick_cap_cup18.stl` `Ø 18 mm` Concave Cup; `Wide Crown` retired):** Zero separate collar to fall off, `-4.2 mm` shorter lever arm (`Y = -28.0 mm`), `Ø 10.20 mm` `45°` anti-tilt shoulder, snugger `X`-flat taper (`4.52×3.46 → 4.32×3.26 mm`), and `+0.10 mm` pre-gap + `0.30 mm` `Firm-Click` stroke stopping safely on the `Y = -16.45 mm` rails.
+- **Full 3-Axis Hardware Isolation (`~0.16 mm` `Y` play, `~0.20 mm` `X` play, `0.0000 mm³` cross-triggering):** Integrated full-height (`Z = 5.5..54.5 mm`) `Y = +8.15 mm` rigid `Dual Button` white-housing rails (`|X| = 9.45..12.35 mm`) + coplanar `Y = +0.10 mm` full-height `Joystick HAT` stop on `Back Shell` (`22.50 mm` span for measured `22.14 mm` stack + condom), tightened `Front` & `Back` X-rails to `±12.20 mm`, and trimmed `Front M5` (`+0.70 mm` gap) & `Side Power/Program` (`+0.75 mm` gap) inner noses.
+- **Zero-Friction Snap-Past Retention Bumps on All 5 Buttons:** Added `0°` vertical entry-threshold snap ribs behind each button's pressed travel zone + compliant flange flex slots (`0.0000 mm³` friction across full press stroke, captive when open).
+- **Moved Flush `8.50 mm` Wrist-Strap Lug to `Front Shell` `-Y` Bottom (`Option A`):** `Z = -60.0..-51.5 mm`, `Y = -44.2..-26.0 mm`, open `10 × 5 mm` vertical slot clearing the palm-swell slope (`Supports: None`), tethering `Front Shell` directly and making `Back Shell`'s lower back completely smooth.

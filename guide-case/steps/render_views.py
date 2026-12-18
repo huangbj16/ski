@@ -39,6 +39,12 @@ def run(_context: str):
     folder = out_dir('renders')
 
     vp = app.activeViewport
+    if vp is None and app.activeDocument is not None:
+        app.activeDocument.activate()
+        adsk.doEvents()
+        vp = app.activeViewport
+    if vp is None:
+        raise RuntimeError('Fusion has no active viewport (is the Design window minimized or hidden behind the Home tab?).')
     orig_cam = vp.camera
     hidden = []
     if hide:

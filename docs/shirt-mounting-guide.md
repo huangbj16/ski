@@ -1,6 +1,6 @@
 # Skier Shirt Mounting, Pre-Build & 10-Minute Transfer Guide
 
-Modular, allergy-safe mounting plan for the **5 VibraForge `v4` Motor Armor Pods**, **sealed `v4` Control Unit (Left Shoulder, Option B)**, and **Anker USB-C Power Bank** across three stages:
+Modular, allergy-safe mounting plan for the **5 VibraForge `v15`/`v16` Pro Helical Garmin Twist Motor Armor Pods**, **sealed `v14` Control Unit (+ `v16` drop-in shims, Left Shoulder, Option B)**, and **Anker USB-C Power Bank** across three stages:
 1. **Your test shirt** (this week's A/B rehearsal & tuning)
 2. **Pre-bought skier shirt** (~10-minute transfer)
 3. **Emergency replacement shirt** (night before / morning of, zero sewing machine or glue)
@@ -15,7 +15,7 @@ Modular, allergy-safe mounting plan for the **5 VibraForge `v4` Motor Armor Pods
 **Already owned / free at home:**
 - [x] **`20 mm` non-elastic Velcro bands** *(already purchased — use for the 3 armbands, and trim scrap strips lengthwise to `~10 mm` for sleeve wire-guide tabs & slider stop collars!)*
 - [x] **Old 100% cotton T-shirt / jersey scraps** (for sewing the Left-Shoulder CU pouch & hip power-bank pouch)
-- [x] **Spare 3D-printed `v4` PETG parts ([vibraforge-cases/stl/](../vibraforge-cases/stl/)):** `2×` `CU C-Clip` + `4×` `Pod C-Clip` + `1×` `CU Port Plug` (`CN4`) + optional `2×` spare `Pod Shirt Ring` (`pod_shirt_ring.stl`)
+- [x] **Spare 3D-printed `v14`/`v15`/`v16` PETG parts ([vibraforge-cases/stl/](../vibraforge-cases/stl/)):** `2×` `CU C-Clip` (`cu_c_clip.stl`) + `3×` `Pod Wire Plug` (`pod_wire_plug.stl`) + `1×` `CU Port Plug` (`cu_port_plug.stl`, `CN4`) + `2×` `CU Wire Clamp Shim` (`cu_wire_clamp_shim.stl`) + `1×` `CU Antenna Coax Saddle` (`cu_ant_coax_saddle.stl`) + `1×` spare `Pod Garmin Shirt Base` (`pod_garmin_shirt_base.stl`)
 
 **Purchase now (allergy-safe — zero silicone grip strips, zero adhesives):**
 - [ ] **`3/4" (20 mm)` soft woven / plush knit elastic** (`2–3 yards`, plain polyester/nylon/cotton, **NO silicone backing**) — for the Sliding Shoulder Yoke horizontal bar + tensioned shoulder tabs, optional `~5 cm` stretch splices in your non-elastic Velcro armbands, optional figure-8 shoulder loops, and waist belt
@@ -31,7 +31,7 @@ Modular, allergy-safe mounting plan for the **5 VibraForge `v4` Motor Armor Pods
 ### Cables to Verify & Label Ahead
 > **Before plugging anything in ([README.md](../README.md)):**
 > 1. Confirm every 4-pin JST-SH cable is **Pin 1→1 straight-through** (fold into a U with both plugs pointing the same way and silver crimp windows UP — both ends must read **Black – Red – Blue – Yellow** in the exact same order).
-> 2. Confirm every pod's raised `→` arrow points **Input (`-X`) → Output (`+X`)**. Reversing input/output can short the driver board.
+> 2. Confirm every pod's inset `→` arrow points **Input (`-X`) → Output (`+X`)**. Reversing input/output can short the driver board.
 
 | Label | Chain / Port | Route (Left-Shoulder CU, `USB-C` Down) | Target Length | Pod Type |
 |---|---|---|---|---|
@@ -50,19 +50,19 @@ Modular, allergy-safe mounting plan for the **5 VibraForge `v4` Motor Armor Pods
 
 Build all of these modular sub-assemblies **before** touching any shirt. You will prepare **both** high-chest mounting options so you can A/B test them back-to-back this week.
 
-### A. Control Unit (`v4` Sealed, Option B — Left Shoulder) & Pre-Print Fit Check
-> **Case & C-Clip Fit Note (`vibraforge-cases/stl/` — `v4`, 11 STLs):** Both `CU C-Clip` (`22.6 mm`) and `Pod C-Clip` (`14.5 mm`) are sized for the **new `v4` outer armor shells**, not stock VibraForge shells:
-> - **Motor Pods (`Pod Mid` / `Pod End`):** Wrap *around* your complete original assembled round pucks (`puck_d = 20.5 mm`, `puck_h = 13.0 mm` — **caliper-check one physical puck** and print `1× Pod End Base + Pod End Lid + 2× Pod C-Clip` + `1× Pod Shirt Ring` as a quick test fit before printing all 5!). Every `v4` pod includes `20 mm` Velcro strap slots, **`4×` flush safety-pin/sew eyes** right at `Z = 0`, and **`+Y/-Y` snap lugs** for the `Pod Shirt Ring`.
-> - **Control Unit (`CU Bottom Shell` + `CU Top Lid`):** **Replaces** any stock VibraForge plastic housing — remove the **bare Small Control Unit PCB (`36.05 × 32.86 mm`) + QT Py / XIAO ESP32-S3** and drop the bare PCB directly into `CU Bottom Shell`.
+### A. Control Unit (`v14` + `v16` Shims, Option B — Left Shoulder) & `v15`/`v16` Garmin Pod Fit Check
+> **Case Fit Note ([`vibraforge-cases/stl/`](../vibraforge-cases/stl/) — `v14` CU + `v15`/`v16` Garmin Pods & Shims, 11 zero-support STLs):**
+> - **Motor Pods (`v15`/`v16` Helical Garmin Twist — `pod_garmin_shirt_base.stl`, `pod_garmin_mid_cap.stl`, `pod_garmin_end_cap.stl`, `pod_wire_plug.stl`):** Wrap *around* your complete original assembled round pucks (`Ø 20.33 × 13.9 mm`). Drop the plugged-in puck straight into the cap's `8.0 mm` plug bay, slide a captive `45°` dovetail `Pod Wire Plug` into each ear to pin the 4 JST-SH wires, and twist `48°` clockwise onto any `Pod Garmin Shirt Base` (`8×` chafe-free `Ø 2.8 mm` sew/pin holes, `2×` scalloped `+Y/-Y` ergonomic pinch-grip tabs for effortless counter-hold when untwisting, and `1.50 mm` proud puck nose against the shirt; cap top has `120°` semicircular slits for `20–26 mm` woven Velcro/elastic straps at straight or diagonal angles).
+> - **Control Unit (`v14` shells + `v16` drop-in shims — `cu_bottom_shell.stl`, `cu_top_lid.stl`, `cu_boot_plunger.stl`, `cu_port_plug.stl`, `cu_c_clip.stl`, `cu_wire_clamp_shim.stl`, `cu_ant_coax_saddle.stl`):** **Replaces** any stock VibraForge plastic housing — remove the **bare Small Control Unit PCB (`36.30 × 32.85 mm`) + Seeed XIAO ESP32-S3** and drop the bare PCB directly onto `CU Bottom Shell`'s 3 support pads.
 
-1. Snap the bare Control Unit PCB + Seeed XIAO ESP32-S3 (with internal FPC antenna seated in `CU Top Lid`) + `CU Boot Plunger` + `CU Port Plug` (in unused **`CN4`**) into the `v4` PETG clamshell with `4×` `CU C-Clip`s, clamping the `USB-C` power cord and `CN1–CN3` cables cleanly in their strain-relief channels.
+1. Clip the **external 2.4 GHz u.FL antenna** onto the XIAO ESP32-S3 before powering on. Seat the bare Control Unit PCB + XIAO + `CU Boot Plunger` + `CU Port Plug` (in unused **`CN4`**) + `3×` drop-in **`CU Wire Clamp Shim`s** (rib-side down over `CN1`–`CN3` wires) + **`CU Antenna Coax Saddle`** (over the u.FL coax in the high `-Y` window) into the `v14` PETG clamshell with `4×` `CU C-Clip`s, routing the USB-C power cord out the `+Y` top-right pass-through and the thin u.FL antenna coax straight out the high `-Y` `4.4 × 4.4 mm` exit window (sealed underneath by `CU Bottom Shell`'s vertical filler tab; tape/tuck the flat antenna inside the cloth shoulder pouch away from metal).
 2. **Orientation on the skier's LEFT shoulder:**
    - Smooth `Z = 0` floor against the shirt/shoulder.
-   - **`BOOT` guard ring & internal antenna facing UP/OUTWARD** (clear RF line-of-sight backward to the guide behind).
-   - **`USB-C` collar (`+Y`) pointing STRAIGHT DOWN** the left front torso (zero 180° hairpin bend, natural drip loop, and `CN2` exits outer-left straight toward the left sleeve while `CN3` exits inner-right straight toward the chest/right sleeve!).
+   - **Recessed `Ø 12.8 mm` `BOOT` finger dish & u.FL antenna facing UP/OUTWARD** (clear RF line-of-sight backward to the guide behind).
+   - **`USB-C` pass-through (`+Y`) pointing STRAIGHT DOWN** the left front torso (zero 180° hairpin bend, natural drip loop, and `CN2` exits outer-left straight toward the left sleeve while `CN3` exits inner-right straight toward the chest/right sleeve!).
 3. **Sew the Left-Shoulder CU Cloth Pouch:**
-   - Fold a single layer of thin soft cotton/jersey around the closed `v4` CU (`~70 × 65 mm` pocket), leaving open side cutouts for `CN1–CN3`, a bottom slot for the `USB-C` collar, and a simple fold-over top flap or Velcro tab so the CU cannot slip out.
-   - Keep only **one thin cloth layer** over the front lid so the raised `Ø 14.4 mm` `BOOT` guard ring stays unmistakably feelable by touch.
+   - Fold a single layer of thin soft cotton/jersey around the closed `v14` CU (`~70 × 70 mm` pocket, leaving room alongside `-Y` for the flat FPC/bar u.FL antenna inside the cloth pouch), with open side cutouts for `CN1–CN3`, a bottom slot for the `USB-C` cord, and a simple fold-over top flap or Velcro tab so the CU cannot slip out.
+   - Keep only **one thin cloth layer** over the front lid so the recessed `Ø 12.8 mm` `BOOT` finger dish stays unmistakably findable by touch.
    - Sew a **`20 mm` flat cloth belt-loop** (or `~12 cm` vertical cotton twill tab) onto the back of the pouch so it anchors onto the left shoulder seam.
 
 ### B. Power Bank Pouch (Choose A or B During Testing)
@@ -75,7 +75,7 @@ Build all of these modular sub-assemblies **before** touching any shirt. You wil
 ### C. 3× Velcro Armbands & Sleeve Cable-Guide Tabs
 1. Cut `3×` **`35–40 cm`** strips from your existing **`20 mm` non-elastic Velcro bands**.
    - *Optional elastic upgrade (recommended if forearm muscles feel tight when gripping ski poles):* Cut each armband cleanly on the side opposite the pod and sew in a **`~5 cm` stretch splice** of your `20 mm` soft woven elastic so the band flexes comfortably with forearm muscles while keeping constant inward contact.
-2. Thread each band through the **back (`±Y`) slots** of `left_arm` (`Pod Mid`), `left_arm_2` (`Pod End`), and `right_arm` (`Pod End`). Verify the smooth `0.8 mm` rigid floor faces the skin/shirt with **zero fabric underneath** and the raised `→` arrow points **down toward the wrist**.
+2. Thread each band through the **`120°` semicircular top strap slits** of `left_arm` (`Pod Garmin Mid Cap`), `left_arm_2` (`Pod Garmin End Cap`), and `right_arm` (`Pod Garmin End Cap`), and twist-lock a `Pod Garmin Shirt Base` onto each cap. Verify the `1.50 mm` proud puck nose faces the shirt sleeve with **zero strap fabric underneath** and the inset `→` arrow points **down toward the wrist**.
 3. Trim `6–8×` **`5 cm`** strips (cut lengthwise to `~10 mm` wide from leftover Velcro bands, or use cotton ribbon) for removable sleeve wire-guide loops.
 
 ### D. Pre-Build BOTH High-Chest Mount Options (For This Week's A/B Test)
@@ -91,11 +91,11 @@ Build all of these modular sub-assemblies **before** touching any shirt. You wil
 5. Cut `2×` tiny **`4 cm`** pieces of `10–15 mm` Velcro ONE-WRAP to wrap around the elastic bar beside each pod as **slider stops** once you like the spacing.
 6. Route `RA-1` (`CN3` → `right_arm`) neatly along the **back of the horizontal elastic bar** (held by 1–2 tiny Velcro wraps) so zero wire dangles across the chest.
 
-#### Chest Option 2 — Direct-to-Shirt Mounting *(Zero elastic bar across chest — built into `v4`!)*
-Because `v4` Motor Pods now have **`4×` flush pin/sew eyes** AND **`Pod Shirt Ring` snap lugs** built directly into `Pod Mid Base` / `Pod End Base`, you have three super-fast ways to mount `chest_left` and `chest_right` horizontally (`chest_left → chest_right`) directly onto the snug base-layer shirt:
-- **2a. Direct 304 Stainless Pin / Sew Eyes *(zero plastic inside shirt)*:** Pin `2×` 304 stainless locking safety pins (or quick thread tacks) directly through the `v4` pod base's flush `2.4 × 1.8 mm` eyes onto the outside of the shirt.
-- **2b. `Pod Shirt Ring` (`pod_shirt_ring.stl`, zero pin holes in shirt):** Snap the open-center (`Ø 21.0 mm`) split ring onto the pod's `+Y/-Y` lugs from *inside* the shirt (wrap the ring in thin cotton/jersey cloth for allergy safety — no plastic touching bare skin!).
-- **2c. Cloth-Winged Backup:** Thread a `7 cm` strip of `20 mm` cotton twill tape/Velcro through the pod's back slots to pin through soft cloth wings if you prefer wider pin spacing.
+#### Chest Option 2 — Direct-to-Shirt Helical Garmin Twist Rings *(Zero elastic bar across chest — `v15`/`v16` Recommended!)*
+Because `v15`/`v16` Motor Pods separate into **`5×` identical ultra-flat `Pod Garmin Shirt Base` rings** (`42.75 × 52.00 × 5.64 mm`, `8×` chafe-free `Ø 2.8 mm` sewing/pinning holes, `2×` scalloped `+Y/-Y` pinch-grip tabs for effortless counter-hold, `1.50 mm` proud puck nose, zero wire slots) and **twist-off wired caps** (`48°` CCW unlock), you can mount `chest_left` and `chest_right` directly onto the outside of the snug base-layer shirt with **zero plastic inside the shirt**:
+- **2a. Sewn Washable Shirt Rings *(cleanest permanent ski-day setup)*:** Hand-baste or stitch `Pod Garmin Shirt Base` rings onto the outside of the shirt (`-X` alignment notch facing the incoming cable). On wash day, twist the caps `48°` CCW and lift the entire wired motor harness off in seconds without unplugging any JST-SH cables!
+- **2b. 304 Stainless Locking Safety Pins *(fast repositioning / emergency shirt)*:** Pin `2–3×` 304 stainless locking safety pins directly through the ring's `Ø 2.8 mm` flange holes onto the outside of the shirt.
+- **2c. Cloth-Winged Backup:** Thread a `7 cm` strip of `20 mm` cotton twill tape/Velcro through the cap's `120°` semicircular top strap slits (with a `Pod Garmin Shirt Base` twisted on underneath) to pin through wider soft cloth wings.
 
 ---
 
@@ -119,8 +119,8 @@ Test **Option 1** first (4 stainless locking pins: `2×` behind the left & right
   - *No big jump in clarity:* Your snug shirt + yoke/wings already has enough contact — skip extra straps.
   - *Noticeably crisper when pressed:* Put your **mid-layer + ski jacket** on and re-test in a tuck. If it still feels faint, make the yoke's 2 shoulder tabs out of elastic and pin them slightly farther **behind the shoulder & armhole seams** (or add soft plush-elastic figure-8 shoulder loops threaded through the pods' back slots).
 - [ ] **Armband flex check:** Grip ski poles hard and flex your forearms — if your non-elastic Velcro bands feel tight when flexing or loose when relaxed, sew in the `~5 cm` soft elastic stretch splice.
-- [ ] **Left-shoulder CU comfort & `BOOT` reach:** Put on your ski jacket and pat your left shoulder with your right hand (bare and with a thinner glove). Can you feel the circular `BOOT` guard ring and trigger a short press (5-motor sweep) and `1.5 s` hold (Sleep/Wake) reliably? Does the `22.8 mm` case sit cleanly under the jacket shoulder seam without pinching when you raise your left arm?
-- [ ] **BLE range from BEHIND skier:** Have someone hold the M5StickS3 controller `15–30 m` **directly behind you** while you crouch in a forward ski tuck wearing your ski jacket. Confirm instant cues and zero dropouts.
+- [ ] **Left-shoulder CU comfort & `BOOT` reach:** Put on your ski jacket and pat your left shoulder with your right hand (bare and with a thinner glove). Can you feel the recessed `Ø 12.8 mm` `BOOT` finger dish and trigger a short press (5-motor sweep) and `1.5 s` hold + release (Sleep/Wake) reliably? Does the case sit cleanly under the jacket shoulder seam without pinching when you raise your left arm?
+- [ ] **ESP-NOW range from BEHIND skier (`30–100 m`):** Confirm the XIAO's external u.FL antenna is attached. Have someone hold the M5StickS3 controller `30–100 m` **directly behind you** while you crouch in a forward ski tuck wearing your ski jacket (`t04_espnow_guide` or normal firmware). Confirm instant cues (`~3 ms` RTT) and zero false link-loss alarms (plus clean siren + 2 s buzz when walking past range).
 - [ ] **Glove cuff & ski pole strap clearance:** Put on your ski gloves and pole straps. Confirm `left_arm_2` and `right_arm` sit **`6–8 cm` above the wrist bone** so glove gauntlets and Velcro wrist cinch straps never press on the pods or tug cables.
 - [ ] **Arm wire slack (critical!):** Route `LA-1` and `RA-1` along the **front/inner shoulder crease → inner bicep → inner elbow → forearm** with a **`3–4 cm` gentle S-wave slack loop** at both the shoulder and elbow. Raise both arms straight overhead and swing poles hard — verify zero tension on any JST-SH plug!
 - [ ] **Mark slack with tape flags:** Put a tiny piece of colored tape on `LA-1` and `RA-1` at the shoulder and elbow crease so transferring to the skier's shirt hits the exact slack immediately.
@@ -134,7 +134,7 @@ Test **Option 1** first (4 stainless locking pins: `2×` behind the left & right
 - Pre-assembled harness (whichever chest mount won your A/B test, plus the 2 spare `7 cm` cloth-wing strips just in case)
 - `12×` 304 stainless steel locking safety pins + needle & heavy thread + small scissors
 - `6–8×` cloth Velcro sleeve wire-guide tabs + `2×` extra Velcro slider stops
-- Spare `CU C-Clip` (`×2`), `Pod C-Clip` (`×4`), `Pod Shirt Ring` (`×2`), and `1–2` spare labeled JST-SH cables
+- Spare `CU C-Clip` (`×2`), `Pod Wire Plug` (`×3`), `Pod Garmin Shirt Base` (`×1`), and `1–2` spare labeled JST-SH cables
 
 ### If You Need to Buy a Replacement Shirt Night-Before / Morning-Of
 Look for:

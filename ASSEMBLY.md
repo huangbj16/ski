@@ -1,115 +1,197 @@
-# Ski Controller Case (v1) — Assembly Instructions
+# Ski Guide & Skier Hardware — Assembly Instructions (`v20` Final PETG Guide Case + `v14`–`v16` VibraForge Cases)
 
-![Figure 1: Assembled Ski Controller Overview](docs/fig1_overview.png)
+![Assembled v20 Ski Guide Controller Case with Monolithic Joystick Caps, -Y Wrist-Strap Lug & Flexible Hand Guard](guide-case/renders/v20_full_angled.png)
 
-## 1. Parts & Tools Needed
+This guide covers printing, assembling, and waterproofing the **`v20` Final Integrated PETG M5StickS3 Guide Controller Case** ([`guide-case/stl/`](guide-case/stl/)), plus assembling the skier-worn **`v14` VibraForge Control Unit Case (+ `v16` drop-in shims) & `v15`/`v16` Pro Helical Garmin Twist Motor Armor Pods** ([`vibraforge-cases/stl/`](vibraforge-cases/stl/)).
 
-### 3D-Printed Parts (PETG recommended: 4 walls, 25% gyroid infill, 0.20 mm layers)
-- `stl/front_shell.stl` (thumb / joystick side, with wrist-strap lug)
-- `stl/back_shell.stl` (finger / dual-button side)
-- `stl/joystick_cap.stl` (24 mm concave thumbstick cap)
-- `stl/upper_button_plunger.stl` (has a raised horizontal tactile ridge)
-- `stl/lower_button_plunger.stl` (smooth rounded face)
-
-### Hardware & Electronics
-- 1× **M5StickS3** (plus spare charged unit for slope swaps)
-- 1× **M5StickC Joystick HAT**
-- 1× **Mini Dual Button Unit** + short **Grove (HY2.0-4P)** cable
-- 1× **M3 × 55 mm** 304 stainless socket-head cap screw (hinge pin)
-- 1× **M3** 304 stainless nylon-insert locknut (hinge nut)
-- 1× **PATIKIL 1.5" stainless spring-loaded toggle latch** (toggle body + catch plate)
-- 4× **M2.5 or M3 × 10 mm** 304 stainless pan-head screws + 4× matching **304 stainless nylon locknuts** (latch mounting — use whichever diameter fits your latch holes cleanly)
-- 1× **Adjustable camera / GoPro wrist strap**
-- 1× **12" latex balloon** (waterproofing for v1)
-
-### Tools
-- 2.5 mm hex (Allen) key (for M3×55 mm hinge screw)
-- Phillips screwdriver (for latch screws)
-- Small needle-nose pliers (to hold locknuts while tightening)
+- **Firmware & flashing:** [`firmware/README.md`](firmware/README.md) (merged C++ ESP-NOW 100 m firmware)
+- **Skier shirt harness & 10-minute transfer:** [`docs/shirt-mounting-guide.md`](docs/shirt-mounting-guide.md)
+- **Pocket Cheat Sheets (print 2-sided landscape):**
+  - **Stick-Click Stop (Default — Setup Step 2 = `STICK CLK`):** [`docs/cheatsheet/ski_cheatsheet_stick_click_stop.pdf`](docs/cheatsheet/ski_cheatsheet_stick_click_stop.pdf)
+  - **Front-M5 Stop (Setup Step 2 = `FRONT M5`):** [`docs/cheatsheet/ski_cheatsheet_front_m5_stop.pdf`](docs/cheatsheet/ski_cheatsheet_front_m5_stop.pdf)
 
 ---
 
-## 2. Print Cleanup & Dry-Fit (2 minutes)
-1. Remove any tree supports from the hinge knuckles, top hinge access bore, bottom locknut pocket, and wrist-strap lug.
-2. Dry-slide the **M3 × 55 mm** screw through each hinge knuckle individually to make sure it spins freely (if snug, spin it back and forth once or chase with a 3.3 mm / 1/8" drill bit by hand).
-3. Test-drop the **Upper** and **Lower Button Plungers** from the *inside* of `Back Shell` through their holes — they should slide freely with zero sticking, and their wide inner flange should stop them from falling out.
+## 1. Guide Controller Case (`v17`) — Parts & Slicer Settings
+
+### Recommended FDM Slicer Settings (Prusa MK4IS / Bambu — **100% Zero Supports**)
+- **Material:** **PETG** (stays tough in freezing temperatures; avoid brittle PLA)
+- **Nozzle / Layer / Strength:** `0.4 mm` nozzle, `0.20 mm` layers, `4` perimeters/walls, `25%` gyroid infill
+- **Supports:** **`None`** globally on **every** STL (all 12 files in `guide-case/stl/` are pre-oriented flat on `Z = 0` with `≤ 45°` self-supporting overhangs)
+- **Brim:** **`Outer brim only`** (`10 mm` on `front_shell.stl` & `back_shell.stl`; `5 mm` on `hand_guard.stl` & small parts) with **`0.0 mm` brim separation gap** (never `Outer and inner brim`, which fills underside pockets)
+- **MK4IS PETG reliability tuning:** Extrusion multiplier `1.00`, Travel speed `200 mm/s`, Default/Perimeter/Infill acceleration `≤ 2000 mm/s²`, straight `0.4 mm` Z-hop (ramping lift OFF)
+- **Cooling note for `joystick_cap.stl`:** Print `joystick_cap.stl` **on the same plate as the shells** (or as 2 spaced copies with `85%` max cooling fan) so its narrow upper bayonet stem has time to solidify between layers.
+
+### 3D-Printed Parts ([`guide-case/stl/`](guide-case/stl/))
+- `front_shell.stl` (`×1`) — thumb / joystick side with integrated rear joystick anti-tilt rails + slide-up runway, `+20 mm` right-hand palm-heel swell, flush `-Y` lower-front wrist-strap lug, snap-captive Front `M5` & guarded side-button pockets, top push-fit guard socket, and `-Y` front-entry top-latch M3 nut slots
+- `back_shell.stl` (`×1`) — finger / dual-button trigger side with full-height (`Y = +8.15 mm`) rigid `Dual Button` white-housing stop rails (`22.14 mm`-calibrated stack isolation), snap-captive `Z`-flange plunger pockets, coaxial `-X` bottom-hinge screw tunnel, diagonal `-X` USB-C cord keeper tongue, and `-X` side-entry top-latch M3 nut slots
+- `joystick_cap.stl` (`×1`, *Option 1 wide mitten crown*) — 1-piece monolithic **`Ø 24.0 mm` 12-ribbed** low-profile `Firm-Click` thumbstick (`Ø 10.2 mm` internal anti-tilt shoulder + snugger `4.52×3.46 → 4.32×3.26 mm` double-flat post socket; zero separate collar to fall off!)
+- `joystick_cap_cup18.stl` (`×1`, *Option 2 compact concave cup*) — swappable 1-piece monolithic **`Ø 18.0 mm` deep-concave** `Firm-Click` thumbstick
+- `joystick_retaining_clip.stl` (`×1`) — thickened **`Ø 27.4 × 2.05 mm`** anti-tilt planar glide puck with keyhole push-through / spring-jaw snap socket and `0.53 mm` front shoulder seat
+- `upper_button_plunger.stl` (`×1`) — snap-captive `Z`-flange upper back trigger paddle (**raised horizontal tactile ridge** → **Faster / Blue**)
+- `lower_button_plunger.stl` (`×1`) — snap-captive `Z`-flange lower back trigger paddle (**smooth rounded face** → **Slower / Red**)
+- `front_m5_button_flush.stl` (`×1`, *recommended default*) — snap-captive, air-gapped Front `M5` (`BtnA`) plunger recessed `~1.6 mm` sub-flush inside the palm swell *(or optional proud `front_m5_button_protruding.stl`)*
+- `side_power_button.stl` (`×1`) — snap-captive `~0.75 mm` sub-flush plunger (`6.6 × 8.4 mm` face, front-flap nose) for the `-X` left M5StickS3 Power button
+- `side_program_button.stl` (`×1`) — snap-captive `~0.75 mm` sub-flush plunger (`6.6 × 11.4 mm` face, front-half nose) for the `+X` right M5StickS3 `BtnB` (Setup / Screen Wake) button
+- `hand_guard.stl` (`×1`, *optional*) — removable `25°` open-bottom `35 mm` flexible `4.6 mm` PETG leaf-spring back-of-hand guard (`12.6 → 24.6 mm` width flare) with top split-fork snap tenon
+
+### Hardware, Electronics & Tools
+- `1×` **M5StickS3** (plus a charged warm spare in an inside jacket pocket for slope swaps)
+- `1×` **M5StickC Joystick HAT (`U073`)**
+- `1×` **Mini Dual Button Unit (`U025`)** + short **Grove (`HY2.0-4P`)** cable
+- `1×` **`M3 × 30 mm`** 304 stainless socket-head cap screw + `1×` **M3** 304 stainless nylon-insert locknut *(bottom horizontal captive hinge)*
+- `1×` **PATIKIL 1.5" stainless spring-loaded toggle latch** (toggle body + catch plate)
+- `4×` **`M3 × 10 mm` (or `M3 × 12 mm`)** 304 stainless screws + `4×` **M3** 304 stainless nylon-insert locknuts *(top plateau latch mounting)*
+- `1×` **Adjustable camera / GoPro wrist strap** (`≤ 8.5–9.0 mm` thin cord loop)
+- **Unlubricated latex condoms** (recommended for thin, supple joystick feel) or **12" latex balloons** + **small zip-ties** *(v1 waterproofing)*
+- *Optional:* External **USB-C power bank + USB-C cable** (`≤ 3.5–4.2 mm` flexible cord OD; `25.8 mm` plug boot stays inside the `55 mm` lower pocket)
+- **Tools:** `2.5 mm` hex (Allen) key, Phillips screwdriver (for M3 latch screws), deburring tool / flush cutters (for peeling outer brims)
 
 ---
 
-## 3. Assemble the Case Hardware
+## 2. Print Cleanup & Sacrificial Diaphragm Punch-Out (2 minutes)
 
-### Step A: Install the Captured Back Button Plungers
+1. **Peel outer brims:** Remove the `Outer brim` from the base of both shells, `hand_guard.stl`, and the small control parts. Confirm every plunger bore and pocket rim is smooth and burr-free.
+2. **Punch out the 4 top-latch sacrificial bridge diaphragms:** The 4 M3 latch holes on the flat `+Z` top plateau (`Z = 88.0 mm` — 2 on `Front Shell`, 2 on `Back Shell`) have a single-layer **`0.20 mm` sacrificial PETG bridge diaphragm** (`Z = 83.8..84.0 mm`) so the 6-sided hex nut sockets below print cleanly without supports. Push a `2.5 mm` Allen key firmly straight down through each of the 4 top holes (or twist a `3.2–3.5 mm` drill bit by hand) to clear the thin film.
+3. **Dry-check the bottom hinge bore:** Slide the **`M3 × 30 mm`** screw through the bottom horizontal hinge knuckles of `Front Shell` and `Back Shell` individually to verify a smooth slip fit.
 
-![Figure 2: Back Button Plungers](docs/fig2_back_plungers.png)
+---
+
+## 3. Assemble the Guide Case (`v20`)
+
+> **Important:** Snap all 5 self-captive buttons and the slide-up keyhole joystick cap into `Front Shell` and `Back Shell` **before** inserting the electronics stack. Once clicked past their entry bumps, none of the buttons will fall out when you open the case on the slope.
+
+### Step A: Install `Front Shell` Controls (Slide-Up Keyhole Joystick + Snap-Captive Front & Side Buttons)
+
+![Front Shell Interior — Integrated Rear Joystick Anti-Tilt Rails, Slide-Up Runway & Snap-Captive Pockets](guide-case/renders/v20_front_inside_back.png)
+
+1. **Zero-Tilt Slide-Up + Keyhole Joystick Assembly:**
+   - Place **`Joystick Retaining Clip`** (`Ø 27.4 × 2.05 mm` puck, with its shallow `0.53 mm` stadium recess facing **forward `-Y`** against the pocket floor and its narrow finger tab pointing **`-Z` straight down**) flat against `Front Shell`'s lower runway (`Z = 21..54 mm`, below the two upper rear rails), and **slide it straight up (`+Z`) into the `2.50 mm` rear-rail slot**.
+   - Push your chosen 1-piece monolithic **`Joystick Cap`** (`joystick_cap.stl` `Ø 24 mm` 12-Rib Crown or `joystick_cap_cup18.stl` `Ø 18 mm` Concave Cup) inward from the **outside (`-Y`)** through the `Ø 15.6 mm` hole and hold it against the **bottom (`-Z`)** of the hole.
+   - Align `Joystick Retaining Clip`'s `Ø 9.5 mm` keyhole entry over the cap's `Ø 9.0 mm` inner head, push the head through, and **pull the clip's `-Z` tab slightly down** until the spring jaws **click** around the `Ø 6.2 mm` neck (`Ø 10.2 mm` shoulder seated flush inside the puck). Slide the cap in a full circle — it should translate flat with zero neck tilt.
+2. **Snap-Captive Front `M5` Plunger:** From the **inside** of `Front Shell`, push **`Front M5 Button Flush`** (or `Protruding`) outward into the lower-front pocket (`Z = 10.5 mm`) until its flex-slotted flange **clicks past** the two side snap bumps — then verify it glides freely with zero rubbing.
+3. **Snap-Captive Guarded Side Buttons:** From the **inside** of `Front Shell`:
+   - Push **`Side Power Button`** (`6.6 × 8.4 mm` face, nose toward `-Y` front) outward into the **left (`-X`)** pocket (`Z = 8.5 mm`) until it clicks past the entry ribs.
+   - Push **`Side Program Button`** (`6.6 × 11.4 mm` face, nose toward `-Y` front) outward into the **right (`+X`)** pocket (`Z = 24.0 mm`) until it clicks past the entry ribs.
+
+### Step B: Install `Back Shell` Snap-Captive Trigger Plungers
+
+![Back Shell Interior — Full-Height Y = +8.15 mm White-Housing Rails, Snap-Captive Pockets & -X Hinge Tunnel](guide-case/renders/v20_back_inside_angled.png)
 
 1. Hold `Back Shell` with the inside cavity facing you.
-2. Insert **`Upper Button Plunger`** (the one with the raised tactile bar) from the **inside** into the **upper** back hole (`Z = 42 mm`).
-3. Insert **`Lower Button Plunger`** (smooth face) from the **inside** into the **lower** back hole (`Z = 18 mm`).
-   *(Once the Dual Button Unit is seated behind them, both plungers are captive and cannot fall out.)*
+2. Push **`Upper Button Plunger`** (**raised horizontal tactile ridge** → **Faster / Blue**) outward between the `X = ±9.45 mm` full-height rails at `Z = 46.5 mm` until its flex-slotted `Z`-flange **clicks past** the side snap ribs.
+3. Push **`Lower Button Plunger`** (**smooth rounded paddle** → **Slower / Red**) outward at `Z = 25.5 mm` until it **clicks past** the side snap ribs. Confirm both plungers glide `~1.5 mm` freely with zero friction and stay captive when `Back Shell` is turned upside-down.
 
-### Step B: Assemble the Flush-Recessed Hinge
+### Step C: Assemble the Offset Bottom Horizontal `M3 × 25 mm` Hinge (`Z = -56.0 mm`)
+1. Mate `Back Shell`'s center knuckle (`X = +3.1..+13.3 mm`) between `Front Shell`'s two outer bottom knuckles (`X = -3.8..+23.4 mm`).
+2. Press `1×` **M3 nylon locknut** (or standard M3 nut) into `Front Shell`'s **`+X` right-side 6-sided horizontal hex socket** (`4.2 mm` deep).
+3. Slide an **`M3 × 25 mm` stainless socket-head screw** + `2.5 mm` Allen key straight through `Back Shell`'s **coaxial `-X` left access tunnel** into `Front Shell`'s counterbore and tighten into the `+X` nut until snug — then **back off `~1/4` turn** so the clamshell swings freely `0–120°`. *(The diagonal `-X` USB-C cord slot at `(-9.6, 0)` stays completely outside the hinge so the power cord lifts in and out without removing the hinge bolt!)*
 
-![Figure 3: Flush-Recessed Spine Hinge Assembly](docs/fig3_flush_hinge.png)
+### Step D: Mount the Top PATIKIL 1.5" Stainless Toggle Latch (`+Z` Top Plateau, `Z = 93.5 mm`)
+1. **Slide in the 4 captive M3 nuts (horizontal side/front-entry closed-hex nut slots with ceiling sag-relief channels):**
+   - **`Front Shell` (2 catch-plate holes):** Slide `2×` **M3 nuts** straight into the **two `-Y` front-entry hex slots** (`X = ±6.985, Z = 85.6..90.1 mm`) until each seats against its closed `120°` hex V-stop directly beneath its top screw hole.
+   - **`Back Shell` (2 toggle-body holes):** Slide `2×` **M3 locknuts (or standard nuts)** straight into the **two `-X` left side-entry hex slots** (`Y = +9.40 & +23.62, Z = 84.5..89.5 mm`) until each seats against its closed hex V-stop at `X = 0`.
+2. **Bolt the latch on from the top (`Z = 93.5 mm`):**
+   - Place the **catch plate** on `Front Shell`'s flat top plateau (hook facing `-Y` toward the joystick) and thread in `2×` **`M3 × 10–12 mm`** stainless screws (punching right through the `0.20 mm` sacrificial diaphragms).
+   - Place the **toggle latch body** on `Back Shell`'s flat top plateau (2 outer holes, skipping middle rivet) and thread in `2×` **`M3 × 10–12 mm`** stainless screws.
+3. Close the clamshell and clasp the top latch — all 4 `±X` tongue-and-groove side rails interlock with **zero seam gap**.
 
-1. Close `Front Shell` and `Back Shell` together along the flat `Y = 0` seam so the 3 hinge knuckles interlock cleanly on the `-X` side.
-2. Drop the **M3 × 55 mm** stainless screw straight down through the **top screw-entry bore** on the upper-left shoulder until it passes through all 3 knuckles and appears in the **bottom locknut pocket**.
-3. Slide an **M3 nylon locknut** into the **bottom side-entry pocket** (nylon ring facing down/out), hold it with needle-nose pliers, and tighten the screw from the top with a 2.5 mm Allen key until snug — then back off ~1/4 turn so the clamshell swings smoothly without binding. Both the screw head and locknut stay recessed inside the handle.
-
-### Step C: Mount the PATIKIL 1.5" Stainless Toggle Latch
-1. With the shells held closed, place the **toggle body** on the flat `+X` pad of `Front Shell` (finger tab pointing toward the front `-Y` face) and the **catch plate** on the flat `+X` pad of `Back Shell`.
-2. Insert the 4× stainless screws from the outside, attach the 4× stainless nylon locknuts on the inside cavity wall, and tighten firmly.
-3. Test-latch the clamshell a few times to confirm it pulls the seam shut crisply.
-
-### Step D: Attach the Wrist Strap
-1. Thread the thin cord loop of your **camera wrist strap** through the bottom wrist-strap lug on `Front Shell` and cinch it through itself (lark's-head knot).
-
----
-
-## 4. Waterproofing & Installing the Electronics (v1 Balloon Method)
-
-![Figure 4: Internal Electronics Stack](docs/fig4_internal_stack.png)
-
-1. **Assemble electronics:** Plug the **Joystick HAT** firmly into the top Hat2-bus header of the **M5StickS3**. Connect the **Grove (HY2.0-4P)** cable from the bottom of the M5StickS3 to the **Mini Dual Button Unit**, and fold the Dual Button Unit onto the back of the M5StickS3 (buttons facing outward, away from the joystick).
-2. **Power on** the M5StickS3 (if your firmware doesn't auto-wake on button press).
-3. **Bag in balloon:** Stretch the mouth of a **12" latex balloon** over the Joystick HAT first and gently work the whole hardware stack inside so the **joystick shaft** presses against the rounded tip/side of the balloon and the **balloon neck** exits at the bottom near the Grove cable loop.
-4. **Seal the neck:** Squeeze excess air out, twist the balloon neck tightly 3–4 times, fold it over, and tie a simple knot (or secure with a tiny zip-tie / rubber band). Tuck the folded neck into the **14 mm bottom cable pocket** of `Front Shell`.
-5. **Seat in case:**
-   - Place the bagged stack into `Front Shell` between the internal retention rails, aligning the joystick shaft through the front opening.
-   - Verify the two **Back Button Plungers** are seated in `Back Shell`, close the clamshell over the Dual Button Unit, and snap the **PATIKIL toggle latch** shut.
-6. **Attach the Joystick Cap:** Press **`Joystick Cap`** firmly onto the joystick shaft from the outside (either gripping directly over the thin latex membrane, or — if you prefer a tighter mechanical fit — snap the cap on first and let the balloon stretch smoothly around the cap's neck). Verify full 360° deflection and center-click!
+### Step E: Attach the Wrist Strap (`-Y` `Front Shell` Base) & Optional Flexible `Hand Guard`
+1. **Wrist strap (`Front Shell` `-Y` bottom):** Thread the thin cord loop of your camera wrist strap through the flush **lower-front (`-Y`) wrist-strap slot on `Front Shell`** (`Z = -60.0..-51.5 mm`, below the palm swell — tethering `Front Shell` directly!) and cinch a lark's-head hitch.
+2. **Removable Mitten-Contoured Flexible `Hand Guard` (`hand_guard.stl`, optional):** Push the reinforced top split-fork snap tenon straight into `Front Shell`'s upper `25°` diagonal socket boss (`Z = 77.8 mm`) until it clicks home (`Back Shell` swings open `0–120°` freely with the guard installed; pinch through the boss window to remove).
 
 ---
 
-## 5. Pre-Slope Tests & On-Mountain Battery Swap
+## 4. Waterproofing & Installing the Guide Electronics (`v17` Condom / Balloon Method)
 
-### Before Your First Ski Day (Freezer + Snow Test)
-1. Put a **dry paper towel** inside a balloon instead of electronics, assemble and latch the case, and place it in the **freezer for 2 hours**.
-2. Put on your **ski gloves**, unlatch and re-latch it 10–20 times, tug firmly on the wrist strap, and pack it in wet snow / splash it with water.
-3. Open it up and confirm the paper towel is bone dry and the hinge/latch/plungers work smoothly cold.
+> **CRITICAL — Power OFF Before Plugging/Unplugging the JoyStick HAT:**
+> Always turn the M5StickS3 **completely OFF** (double-click the left-side Power button) before fitting or removing the **JoyStick HAT (`U073`)**. The Hat2-Bus shares ESP32-S3 strap pin `G0` (`SCL`), and hot-plugging can glitch I2C or drop the board into download mode.
 
-### Swapping a Warm Spare M5StickS3 on the Slope
-1. Pop the **PATIKIL toggle latch** open (tool-free) and swing the clamshell open.
-2. Pull the Joystick Cap off (if fitted over the latex), slide the bagged stack out, untie/roll back the balloon, unplug the Joystick HAT + Grove cable, plug them into your warm spare M5StickS3 from your inside jacket pocket, re-bag, seat, and latch shut.
+1. **Assemble electronics (StickS3 OFF):**
+   - Plug the **JoyStick HAT** onto the top `2×8` Hat2-Bus header (its 8 pins sit in the `GND .. 5V_IN` row with the joystick on the screen side).
+   - Connect the short **Grove (`HY2.0-4P`)** cable from the bottom of the StickS3 to the **Mini Dual Button Unit**, routing the Dual Button onto the back of the StickS3 with its **Grove port pointing down (`-Z`)** and buttons facing outward (`+Y`, away from the joystick): **Blue at Top (`Faster`)**, **Red at Bottom (`Slower`)** *(confirm once with `t03_dual_button`; flip `kDualBtnSwap = true` in `ski_config.h` if physically inverted)*.
+   - *(Optional external USB-C power bank):* Plug your caliper-checked USB-C cable into the bottom of the StickS3 now.
+2. **Power ON hands-off (`1 s` boot auto-centering):**
+   - Single-click the StickS3 left-side Power button to turn it ON while keeping your fingers **completely off the joystick shaft for `~1 second`** so the `32`-sample startup centering routine records true neutral.
+3. **Wrap & seal in unlubricated condom (or 12" balloon):**
+   - Roll an **unlubricated latex condom** (or stretch a 12" latex balloon) cleanly over the Joystick HAT, StickS3, and folded Dual Button stack so the closed tip sits over the top and the open neck extends down into the lower cable zone.
+   - Leave a **small puff of loose latex slack** right around the bare `4.0 × 3.04 mm` joystick shaft so full `±4.2 mm` lateral travel and center-click never stretch the membrane tight.
+   - Twist the latex neck below the Grove cable loop (or around the exiting `3.5 mm` USB-C cord jacket below the `25.8 mm` USB-C boot) and cinch tightly with a **small zip-tie** (or overhand knot). The extended **`55.0 mm` lower cable pocket** provides `29.2 mm` of strain-free room below the USB-C boot.
+4. **Mate joystick post into captive `Joystick Cap` & latch shut:**
+   - Open the clamshell (`Joystick Cap` is already upright and captive inside `Front Shell`).
+   - Angle the wrapped stack between `Front Shell`'s internal X-rails and **press the condom-wrapped double-flat joystick shaft straight into the back of `Joystick Cap`'s `4.70 × 3.74 mm` double-flat socket**. *(Once engaged on the double-flat post, `Joystick Cap` cannot twist back to its `90°` bayonet unlock angle!)*
+   - If using an external USB-C cord, lay the cord into `Front Shell`'s coaxial bottom `4.5 mm` U-slot (`Y = -9.9 mm`).
+   - Seat the wrapped **Mini Dual Button Unit** between `Back Shell`'s X-rails and Z-stops (`Z = 5.5..54.5 mm`), tuck the zip-tied latex tail neatly into the `55 mm` bottom cable pocket, swing `Back Shell` closed (`Back Shell`'s clamping tongue automatically traps the USB-C cord), and snap the top **PATIKIL toggle latch** shut.
+5. **Bench function check:** Verify smooth 360° thumbstick slide + crisp center-click, distinct upper/lower back trigger clicks, zero accidental Front `M5` triggers when squeezing the palm swell, and clean audio from the `1 W` speaker through the shell.
 
 ---
 
-## 6. Haptic Motor Pockets & On-Slope Placement Testing
+## 5. Pre-Slope Tests & On-Mountain Spare StickS3 Swap
 
-### Materials
-- **Hypoallergenic KT tape** (for fast, repositionable on-slope testing)
-- **Soft knit cloth squares (~`20 × 20 mm`):** cut from an old 100% cotton T-shirt, lightweight merino wool shirt, or **95% cotton / 5% spandex jersey** (~180–200 GSM) — thin so vibrations transmit cleanly, hypoallergenic, and won't fray. *(Non-woven 2"×2" medical gauze pads also work for testing.)*
-- **Stretch iron-on hem tape (0.79" / 20 mm)** (for bonding permanent pockets *after* slope testing)
-- **Flexible silicone / E6000** (tiny dab at each coin-motor wire exit for strain relief)
+### Before Your First Ski Day (Freezer + Wet-Snow Test)
+1. Place a **dry paper towel** inside a condom/balloon (without electronics), zip-tie the neck, close and latch the `v17` case, and freeze at **`-15°C` (`~5°F`) for 2 hours**.
+2. Put on your **bulky ski gloves**, slide your gloved hand inside the `Hand Guard`, unlatch and re-latch the top toggle latch 10–20 times, tug hard on the wrist strap, actuate all controls, and pack wet snow around the joystick bezel and seams.
+3. Unlatch and confirm the paper towel inside the barrier is bone dry and no PETG parts bound up cold.
 
-### Phase 1: On-Slope Repositionable Testing (KT Tape + Cloth "Band-Aids")
-1. **Strain-relieve wires:** Add a tiny dab of flexible silicone or E6000 where the thin leads exit each coin motor and let cure.
-2. **Pre-make strips at home:** Cut ~`70 mm` strips of **KT tape** and **round all 4 corners** with scissors (prevents mid-layers from catching and peeling edges). Peel only the center ~20 mm of paper backing and stick a **`20 × 20 mm` soft cloth square** onto the sticky center, leaving the paper backing on the two `~25 mm` sticky wings.
-3. **Keep warm:** Carry your pre-made strips in a **warm inside jacket pocket** so the adhesive stays active in freezing temperatures.
-4. **Mount on the *outside* of your snug base layer:** Place the coin motor against the outside of your base layer (so the shirt itself acts as a seamless hypoallergenic barrier — no 3D-printed ring, metal, or adhesive touches bare skin), peel the KT tape wings, press down over the motor (cloth center prevents glue from touching the motor or yanking its leads), and **rub firmly for ~10 seconds** to heat-activate the adhesive.
-5. **Iterate on the slope:** Peel and re-stick with a fresh warm strip in 5 seconds until you find the clearest haptic positions.
+### Swapping a Warm Spare M5StickS3 on the Mountain (Tool-Free)
+1. Pop the **top PATIKIL toggle latch** open and swing `Back Shell` down on the bottom hinge (`Hand Guard` stays attached).
+2. Gently pull the wrapped electronics stack straight back (`+Y`) to slip the joystick shaft out of `Joystick Cap`'s internal socket (`Joystick Cap` & `Retaining Clip` stay safely captive in `Front Shell` — zero loose parts to drop in snow!).
+3. Open a fresh condom/balloon (or unroll), **double-click Power OFF** on the depleted StickS3 before unplugging the Joystick HAT + Grove cable, plug them onto your **powered-OFF warm spare StickS3**, single-click Power ON (hands off stick `1 s`), wrap & zip-tie, press the post back into `Joystick Cap`, and clasp the top latch. *(ESP-NOW automatically pairs to a replacement StickS3 within `5 s` of boot if the primary MAC isn't heard — see [`firmware/README.md`](firmware/README.md).)*
 
-### Phase 2: Permanent Pockets (After Finding the Best Positions)
-1. Cut `~30 × 30 mm` squares of **cotton-spandex jersey** (or merino/cotton jersey).
-2. Cut thin (`~5 mm`) strips of **stretch iron-on hem tape** along 3 sides (leaving a folded envelope opening on the 4th side so motors slide out before washing).
-3. Iron onto the **outside** of the base layer at your tested positions using a **pressing cloth** (test heat on a hidden hem first if the base layer is synthetic spandex).
+---
 
+## 6. Skier-Worn Ruggedized VibraForge Cases (`v14` Control Unit + `v15`/`v16` Garmin Twist Motor Pods)
+
+> **CRITICAL — Allergy & Skin-Barrier Rule:**
+> Treat **all** plastics, polymers, elastomers, and adhesives (PETG, PLA, TPU, latex, silicone grip strips, KT-tape adhesive, iron-on glue) as potential allergens.
+> - **100% PETG printed enclosures only** (zero TPU/silicone/adhesives), worn on the **OUTSIDE of a snug long-sleeve cloth base-layer shirt** using only plain woven cloth, non-silicone woven Velcro/elastic, and **304 stainless steel** pins or thread.
+> - See [`docs/shirt-mounting-guide.md`](docs/shirt-mounting-guide.md) for the complete left-shoulder pouch, Velcro armbands, chest harness, cable lengths, and 10-minute shirt transfer guide.
+
+### Skier 3D-Printed Parts ([`vibraforge-cases/stl/`](vibraforge-cases/stl/) — **11 STLs, 100% PETG, `Supports: None`, Zero Screws!**)
+- **Control Unit Case (`v14` shells + `v16` drop-in strain-relief shims):**
+  - `cu_bottom_shell.stl` (`×1`) — bare PCB cradle (`36.30 × 32.85 mm` Small Control Unit v2.0), under-PCB component pocket, `2×` alignment pins, and vertical `-Y` antenna slot sealing filler tab
+  - `cu_top_lid.stl` (`×1`, *prints upside-down*) — recessed `Ø 12.8 mm` tactile `BOOT` finger dish, raised `1 / 2 / 3 / 4` chain dot clusters inside recessed squares, open straight-through `+Y` USB-C pass-through (`12.8 × 7.6 mm`), and high `-Y` `4.4 × 4.4 mm` straight horizontal XIAO u.FL antenna coax window
+  - `cu_boot_plunger.stl` (`×1`, *prints upside-down*) — captive zero-support `BOOT` (`GPIO 0`) actuator (`Ø 2.90 mm` widened dome tip)
+  - `cu_port_plug.stl` (`×1`) — clamped blind dust/snow plug for unused `CN4`
+  - `cu_c_clip.stl` (`×4` + `2` spares, *prints flat on side for continuous XY fiber loops; use 4 walls / 100% infill*) — tool-free flush slide-on clamping clips
+  - `cu_wire_clamp_shim.stl` (`×3` + spares, `v16`, *prints flat on bed*) — drop-in T-shaped PETG shim (`7.8 × 6.4 × 1.35 mm`) sitting rib-side-down over the 4 JST-SH wires in `CN1`–`CN3` (clamps gently to `1.15–1.40 mm`, trapped inside `7.4 mm` plug pocket)
+  - `cu_ant_coax_saddle.stl` (`×1` + spare, `v16`, *prints standing on inner flange*) — drop-in U-grooved coax keeper (`6.2 × 4.1 × 11.0 mm`) for the high `-Y` `4.4 × 4.4 mm` antenna window (`1.35 mm` smooth coax groove, trapped behind lid wall)
+- **Pro 2-Part Helical Garmin Twist Motor Armor Pods (`v15` caps/plug + `v16` grip-tab base):**
+  - `pod_garmin_shirt_base.stl` (`×5`, **all 5 identical!**, `v16`) — `42.75 × 52.00 × 5.64 mm` ultra-flat stepped open-center shirt ring (`8×` chafe-free `Ø 2.8 mm` sewing/pinning holes, `-X` input alignment notch, `2×` smooth scalloped `+Y/-Y` ergonomic pinch-grip tabs sticking out `6.4 mm` past the cap crown for effortless counter-hold when untwisting, `45°` helical bayonet wedge lugs, `34°/214°` radial centering pads, and `Z = 1.50 mm` internal shelf so the puck's smooth lower nose projects **`1.50 mm` proud** against the shirt for crisp `170 Hz` tactile coupling)
+  - `pod_garmin_mid_cap.stl` (`×2`, *prints upside-down* — for `chest_left` & `left_arm` elbow) — pass-through `-X / +X` `8.0 mm` full-drop JST-SH plug bays, `45°` dovetail wire ears, `1.0 mm` inset `→` arrow + `-X` inset input bar, and `120°` semicircular slits for `20–26 mm` Velcro/elastic straps
+  - `pod_garmin_end_cap.stl` (`×3`, *prints upside-down* — for `chest_right`, `left_arm_2` wrist, & `right_arm`) — `-X` input bay/ear only with smooth closed `+X` end wall
+  - `pod_wire_plug.stl` (`×7` + `3` spares, *prints standing on flat inner end* — `2` per Mid Cap + `1` per End Cap) — captive `45°` dovetail slide-in cable retention plug that pins the 4 JST-SH wires inside each ear
+
+### Step A: Assemble the `v14` Control Unit Case
+
+![Assembled v14 VibraForge Control Unit Case](vibraforge-cases/renders/v14_cu_assembled_angled.png)
+
+1. **Check JST-SH cable polarity & clip on u.FL antenna first:**
+   - **Never power the XIAO ESP32-S3 without its external 2.4 GHz u.FL antenna clipped on!**
+   - Fold every 4-pin JST-SH cable into a U-shape with both plugs pointing the same way and silver crimp windows UP — both ends must read **Black – Red – Blue – Yellow** in identical Pin `1→1` order.
+2. **Plug cables onto bare Control Unit PCB (`v2.0`):**
+   - **`CN1` (`•`, left-top, chain 0):** `chest_left` (`addr 0`) → `chest_right` (`addr 1`)
+   - **`CN2` (`••`, left-bottom, chain 1):** `left_arm` elbow (`addr 0`) → `left_arm_2` wrist (`addr 1`)
+   - **`CN3` (`•••`, right-bottom, chain 2):** `right_arm` (`addr 0`)
+   - **`CN4` (`••••`, right-top):** leave empty and seat **`CU Port Plug`** in its wall channel *(note: firmware also mirrors `right_arm` onto `CN4` in 5-motor mode as a spare port)*
+   - **`USB1` (`+Y` top-right USB-C power port):** plug in the USB-C power-bank cable *(never plug into the XIAO's left-facing programming USB-C while on battery power)*.
+3. **Seat shims, close & clip the clamshell:**
+   - Seat the bare PCB onto `CU Bottom Shell`'s 3 support pads, laying each JST-SH cord and the `+Y` USB-C plug into their lower channels.
+   - Drop a **`CU Wire Clamp Shim`** (rib-side down, T-shoulder inside the `7.4 mm` pocket) on top of the 4 wires in `CN1`, `CN2`, and `CN3`, and seat **`CU Antenna Coax Saddle`** over the thin u.FL coax on top of `CU Bottom Shell`'s `-Y` vertical sealing filler tab (with its wider `6.2 mm` flange inside the case).
+   - Drop **`CU Boot Plunger`** from the inside of **`CU Top Lid`** into its guide bore.
+   - Lower **`CU Top Lid`** onto `CU Bottom Shell`'s `2×` alignment pins while guiding the coax + `CU Antenna Coax Saddle` cleanly into the **`-Y` high `4.4 × 4.4 mm` slot** (`CU Bottom Shell`'s vertical filler tab seals the lower slot underneath!).
+   - Slide **`4× CU C-Clip`s** horizontally onto the 4 flush perimeter bays (`2×` on `-Y`, `1×` on `-X`, `1×` on `+X`) until their top snap detents click. Test-click the recessed `BOOT` plunger by finger (`short press` = 5-motor sweep, `1.5 s hold + release` = Sleep/Wake, `5 s hold` = Learning Demo).
+
+### Step B: Assemble the `v15`/`v16` Pro Helical Garmin Twist Motor Armor Pods (`×5`)
+
+![Assembled v16 Pro Helical Garmin Twist Mid & End Motor Pods with Pinch-Grip Base & CU Shims](vibraforge-cases/renders/v16_assembled_angled.png)
+
+1. **Check puck `→` arrow direction (CRITICAL — prevents shorting driver boards):**
+   - Every stock VibraForge round LRA puck has an arrow/triangle on its cap: **Input is `-X` (arrow tail)**, **Output is `+X` (arrow tip)**. Match it to the **`1.0 mm` inset `→` arrow** and **`-X` inset input bar** on each `Pod Garmin Mid/End Cap`!
+2. **Seat wired puck & lock `Pod Wire Plug`s:**
+   - With the JST-SH cable(s) already plugged into the stock round puck, drop the puck + `7.0 mm` connector housings straight into the inverted `Pod Garmin Mid Cap` (or `End Cap`) through the `8.0 mm` open-bottom plug bays.
+   - Slide a **`Pod Wire Plug`** horizontally inward from each ear tip along the **`45°` dovetail rails** until flush — pinning the 4 wires softly against the channel ceiling so tugs cannot stress the JST-SH header (use the outer fingernail notch to slide the plug back out if ever needed).
+3. **Mount onto shirt rings or Velcro bands (`48°` Garmin Twist-Lock):**
+   - **Sew-on / safety-pin shirt ring:** Stitch or 304-stainless-pin the `5×` identical **`Pod Garmin Shirt Base`** rings onto the **outside** of the base-layer shirt (`-X` alignment notch facing the incoming cable). Align the cap `~48°` counter-clockwise over the ring, press down (`1.50 mm` puck nose projects gently into the cloth), hold the base steady by its **scalloped `+Y/-Y` pinch-grip tabs**, and **twist `48°` clockwise** past the tactile detent bead until it hits the positive CW hard stop.
+   - **Velcro / elastic armband or chest yoke:** Thread a `20–26 mm` non-silicone woven Velcro or plush elastic band through the two **`120°` semicircular top strap slits** on the cap (works straight across or at diagonal shoulder-yoke angles), then twist onto a `Pod Garmin Shirt Base` backing ring so the smooth ring flange and `1.50 mm` proud puck nose sit cleanly against the outer shirt sleeve/chest with zero fuzzy strap fabric under the motor.
+   - **Wash day:** Pinch each sewn base's `+Y/-Y` grip tabs with one hand, twist all 5 caps `48°` counter-clockwise with the other, and lift the entire wired 5-motor harness off the shirt in 15 seconds without unplugging a single JST-SH connector!

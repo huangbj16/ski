@@ -101,20 +101,29 @@ uint32_t btnUpSinceMs = 0;
 // ---------------------------------------------------------------------
 // VibraForge Sub-Chain Driver
 // ---------------------------------------------------------------------
+void sendChainCmd(uint8_t chain, uint8_t addr, uint8_t duty, uint8_t freq) {
+  if (chain >= 4) return;
+  if (duty > 0) {
+    const uint8_t msg[2] = {
+        static_cast<uint8_t>((addr << 1) | 1),
+        static_cast<uint8_t>(0x80 | ((duty & 0x0F) << 3) | (freq & 0x07)),
+    };
+    chains[chain].write(msg, 2);
+  } else {
+    const uint8_t msg = static_cast<uint8_t>((addr << 1) & 0xFE);
+    chains[chain].write(&msg, 1);
+  }
+}
+
 void unitCommand(uint8_t slot, uint8_t duty, uint8_t freq) {
   if (slot >= kMotorCount) return;
   const MotorAddr& m = kMotorMap[slot];
   if (!m.present || m.chain >= 4) return;
-  if (duty > 0) {
-    const uint8_t msg[2] = {
-        static_cast<uint8_t>((m.addr << 1) | 1),
-        static_cast<uint8_t>(0x80 | ((duty & 0x0F) << 3) | (freq & 0x07)),
-    };
-    chains[m.chain].write(msg, 2);
-  } else {
-    const uint8_t msg = static_cast<uint8_t>((m.addr << 1) & 0xFE);
-    chains[m.chain].write(&msg, 1);
-  }
+  sendChainCmd(m.chain, m.addr, duty, freq);
+#if !SKI_WIRING_4MOTOR_PER_CHAIN
+  // Mirror right_arm onto otherwise-unused CHAIN#4 (D3 / GPIO 4) so either CHAIN#3 or CHAIN#4 drives it.
+  if (slot == kRightArm) sendChainCmd(3, m.addr, duty, freq);
+#endif
 }
 
 void setMotors(const uint8_t want[kMotorCount], uint8_t freq, bool refresh = false) {
@@ -533,8 +542,8 @@ void printPairingLine() {
 }
 
 void setup() {
-  // 80 MHz before EspSoftwareSerial::begin() so bit timing matches and CPU heat drops ~50-60%.
-  setCpuFrequencyMhz(80);
+  // Keep XIAO at native 240 MHz so EspSoftwareSerial 115200-baud bit-banging stays rock-solid
+  // across all 4 chains (loop() still yields with delay(2)/delay(20) and modem-sleeps when asleep).
   pinMode(kSkierBtnPin, INPUT_PULLUP);
 #if SKIER_USE_NEOPIXEL
   strip.begin();

@@ -4,6 +4,11 @@ This folder merges [`huangbj16/ski_guide`](https://github.com/huangbj16/ski_guid
 
 The previous MicroPython BLE implementation remains untouched in [`../code/`](../code/) as a backup.
 
+- **Hardware Assembly & Waterproofing (`v17` Guide Case + `v14`/`v15` VibraForge Cases):** [`../ASSEMBLY.md`](../ASSEMBLY.md) & [`../docs/shirt-mounting-guide.md`](../docs/shirt-mounting-guide.md)
+- **Printable 2-Page Pocket Cheat Sheets (pick the one matching your Setup Step 2 Stop configuration):**
+  - **Stick-Click Stop (Default — `STICK CLK`):** [`../docs/cheatsheet/ski_cheatsheet_stick_click_stop.pdf`](../docs/cheatsheet/ski_cheatsheet_stick_click_stop.pdf)
+  - **Front-M5 Stop (`FRONT M5`):** [`../docs/cheatsheet/ski_cheatsheet_front_m5_stop.pdf`](../docs/cheatsheet/ski_cheatsheet_front_m5_stop.pdf)
+
 ---
 
 ## Hardware & Wiring
@@ -19,7 +24,7 @@ Default 5-motor layout (`SKI_WIRING_4MOTOR_PER_CHAIN = 0` in [`ski_config.h`](li
 - **CN1 (`D0` / `GPIO 1`, chain 0):** `chest_left` (`addr 0`) → `chest_right` (`addr 1`)
 - **CN2 (`D1` / `GPIO 2`, chain 1):** `left_arm` elbow (`addr 0`) → `left_arm_2` wrist (`addr 1`)
   - *Slope hotswap to 1 left-arm motor:* unplug `left_arm_2` (`addr 1`, wrist — the tail of CN2) so `left_arm` (`addr 0`) stays connected, and switch Setup Step 4 off `2-MTR SWIPE` to any 1-motor speed mode (`1-MTR HI/LO`, `1-MTR RAMP`, or `1-MTR PULSE`). No reflashing needed (`2-ARM` Left, Stop, E-Stop, Sleep, and Low-Battery all use `left_arm` `addr 0`).
-- **CN3 (`D2` / `GPIO 3`, chain 2):** `right_arm` (`addr 0`)
+- **CN3 (`D2` / `GPIO 3`, chain 2) or CN4 (`D3` / `GPIO 4`, chain 3):** `right_arm` (`addr 0`) — mirrored to both ports in 5-motor mode so either port drives the right arm.
 
 *(Set `SKI_WIRING_4MOTOR_PER_CHAIN = 1` in `ski_config.h` to match Bingjian's 4-motor 1-per-port layout: `D0` left arm, `D1` left chest, `D2` right arm, `D3` right chest. `2-MTR SWIPE` automatically falls back to `1-MTR RAMP`.)*
 
@@ -90,8 +95,8 @@ All 28 spoken voice prompts are embedded directly in StickS3 Flash (`guide/voice
        - **`DYN-PAN`** (*"Dynamic pan"*): Eguchi et al. (2022) `1 Hz` trapezoidal dynamic perturbation with `100 ms` crossfade ramps dwelling longer on the target chest side (solid `d15` at hard L/R)
     2. **Step 2 — Stop / E-Stop Button:** `STICK CLK` (Click = Stop, `2×` = Check/Sleep, Front `M5` = E-Stop) · `FRONT M5` (swapped)
     3. **Step 3 — E-Stop Behavior:**
-       - **`BOTH BK: ON`** *(default)*: **momentary** E-Stop while held (`right_arm`, or both arms in `2-ARM`; stops immediately on release — no latch); squeezing Blue+Red also fires E-Stop.
-       - **`BOTH BK: OFF`**: **momentary** E-Stop on dedicated button only; squeezing Blue+Red slows down (Red wins). No latch.
+       - **`BOTH BK: ON`** *(default)*: E-Stop (`right_arm`, or both arms in `2-ARM`): a click buzzes for 1 s, a longer hold buzzes until release, no latch; squeezing Blue+Red also fires E-Stop.
+       - **`BOTH BK: OFF`**: E-Stop on dedicated button only; squeezing Blue+Red slows down (Red wins). No latch.
        - *(`LATCH 5S` is disabled and no longer offered.)*
     4. **Step 4 — Left-Arm Speed Cue (works in all steering modes):**
        - **`1-MTR HI/LO`**: weak `d10` Faster / strong `d15` Slower on `left_arm`.
@@ -106,12 +111,25 @@ All 28 spoken voice prompts are embedded directly in StickS3 Flash (`guide/voice
   - **Skier (`BOOT` / `GPIO 0`):**
     - **Press during alarm:** immediately silences an active link-lost buzz.
     - **Short press (when awake):** 5-motor self-check sweep (+ link double-tap if linked).
-    - **Hold `1.5 s`:** toggle Sleep/Wake and sync the guide StickS3 automatically over ESP-NOW.
+    - **Hold `1.5 s`, then release:** toggle Sleep/Wake and sync the guide StickS3 automatically over ESP-NOW.
 - **XIAO LED:** steady ON = linked & awake · **2 Hz blink** = no link · OFF = sleeping.
+
+> **Silencing the link-lost siren:** once the guide has noticed it, double-click the front M5 button. The siren stays off until the link has been back for 10 s, then re-arms. Stick-fault and fall alarms are not affected.
 
 ---
 
-### Quick Start, Page 2: Learning Walkthrough (feel every skier cue, in order)
+### Turning the guide (StickS3) on and off
+
+| You want to | Do this | You hear |
+|---|---|---|
+| Turn on | Click the power button once | Rising 4-note tune |
+| Turn off | Double-click the power button (put the system to sleep first, or the skier gets the link-lost buzz) | Falling tune, then it powers off |
+| Restart | Double-click off, then click on. A single click while it is on does nothing (if the firmware freezes, single-click restart comes back after 3 s) | Falling, then rising tune |
+| Program mode | Plug in USB, hold the power button until the green LED blinks, let go. Click once to leave | Fast high beeps while you hold |
+
+The firmware takes over the double-click from the power chip to play the tune. Set `kPowerButtonSounds = false` in `ski_config.h` for plain silent hardware behavior.
+
+## Quick Start, Page 2: Learning Walkthrough (feel every skier cue, in order)
 
 Use this before ski day, or to train a new skier or guide. It plays every signal the skier can receive, one after another, using your saved Setup choices (steering style, stop button, speed style).
 
@@ -136,7 +154,7 @@ Skier `BOOT` summary (normal use): tap = self-check sweep · hold 1.5 s then rel
 | 3 | Faster | Left-arm cue for your speed style, played twice on a tap |
 | 4 | Slower | Left-arm cue, played once on a tap |
 | 5 | Stop | Three fast, strong pulses on the left arm |
-| 6 | E-Stop | Right arm solid and strong while held (both arms in `2-ARM`) |
+| 6 | E-Stop | Right arm solid and strong, at least 1 s (both arms in `2-ARM`) |
 | 7 | Connection check | Each motor buzzes in turn, then a left + right arm double-tap |
 | 8 | Low battery | Left arm strong, medium, weak, repeated 3 times |
 | 9 | Fall warning | All motors strong for 5 s |
@@ -146,7 +164,7 @@ Skier `BOOT` summary (normal use): tap = self-check sweep · hold 1.5 s then rel
 
 **Notes**
 - Cues 10-12 are made by the skier unit itself. Cue 10 is the one to learn best: it means "the guide is not reaching you".
-- E-Stop in the demo is always the plain momentary one (`LATCH 5S` is disabled).
+- E-Stop in the demo is always the plain non-latching one (`LATCH 5S` is disabled).
 - The demo makes the skier unit buzz, so only run it when the skier is not in use. Set `kSkierDemoEnabled = false` in `ski_config.h` to disable the skier-side trigger.
 
 ## Pre-Snow Checklist

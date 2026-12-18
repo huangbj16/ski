@@ -1,18 +1,19 @@
-# Step 08 (read-only): Export all 12 printable bodies to stl/ as high-refinement binary STL files
-# pre-oriented flat on the build plate (min_z = 0, centered in X/Y) for slicing in Bambu Studio / PrusaSlicer.
-# Excludes Hardware stand-ins. ALL 12 parts print with Supports: None!
+# Step 08 (read-only): Export all 12 printable v20 PETG bodies to stl/ as high-refinement binary STL files
+# pre-oriented flat on the build plate (min_z = 0, centered in X/Y) for slicing in PrusaSlicer / Bambu Studio.
+# Excludes Hardware stand-ins, and removes retired joystick_cap_wide_crown.stl so all STLs are current.
+# ALL 12 parts print with Supports: None!
 #
 # Print orientations applied (proper right-handed rotations det = +1, preserving outward triangle normals):
 #   - Front Shell & Back Shell: upright bottom-up on Z = -60.0 mm flat base -> identity (x, y, z)
-#   - Hand Guard (v17 removable ski-pole D-guard + split-fork snap tenons): coplanar s = -5.80 mm side
-#     laid 100% flat on Z = 0 (+g_n pointing +Z up, +g_u along +X, -Z_world along +Y; det = +1!)
-#   - Joystick Cap (v17 zero-support pyramid + bayonet flats): CUP-FACE DOWN (Y=-29.5 -> Z=0) -> +90 deg X (x, -z, y)
-#   - Joystick Retaining Clip (v17 unbroken Ø 27.4 x 1.6 mm flat glide plate + tail): flat DOWN -> +90 deg X (x, -z, y)
-#   - Joystick Cap Wide Crown (Option 2 open-center snap-on): flat underside DOWN (Y=-26.2 -> Z=0) -> -90 deg X (x, z, -y)
-#   - Upper/Lower Button Plungers: flat inner flange DOWN (Y=+15.2 -> Z=0, paddle +Z) -> +90 deg X (x, -z, y)
-#   - Front M5 Button Flush & Protruding: flat inner flange DOWN (Y=-16.6 -> Z=0, tip +Z) -> -90 deg X (x, z, -y)
-#   - Side Power Button (-X): flat outer push tip DOWN (X=-19.0 -> Z=0, nose +Z) -> (-z, y, x)
-#   - Side Program Button (+X): flat outer push tip DOWN (X=+19.0 -> Z=0, nose +Z) -> (z, y, -x)
+#   - Hand Guard: coplanar s = -6.00 mm side laid 100% flat on Z = 0 -> _rot_hand_guard_flat
+#   - Joystick Cap (Ø 24.0 mm 12-rib monolithic crown): CROWN-RIM DOWN (Y=-28.0 -> Z=0) -> +90 deg X (x, -z, y)
+#   - Joystick Cap Cup (Ø 18.0 mm compact concave monolithic cup): CUP-RIM DOWN (Y=-27.6 -> Z=0) -> +90 deg X (x, -z, y)
+#   - Joystick Retaining Clip (Ø 27.4 x 2.05 mm keyhole puck): flat REAR face DOWN (Y=-16.83 -> Z=0,
+#     0.53 mm front shoulder seat facing +Z skyward!) -> -90 deg X (x, z, -y)
+#   - Upper/Lower Button Plungers: flat inner flange DOWN (Y=+12.0 -> Z=0, paddle +Z) -> +90 deg X (x, -z, y)
+#   - Front M5 Button Flush & Protruding: flat outer push tip DOWN (Y_min -> Z=0, nose +Z) -> +90 deg X (x, -z, y)
+#   - Side Power Button (-X): flat outer push tip DOWN (X=-19.25 -> Z=0, nose +Z) -> (-z, y, x)
+#   - Side Program Button (+X): flat outer push tip DOWN (X=+19.25 -> Z=0, nose +Z) -> (z, y, -x)
 
 import struct
 
@@ -25,7 +26,6 @@ def _rot_identity(v):
 
 
 def _rot_hand_guard_flat(v):
-    # e1 = (cos25, -sin25, 0), e2 = (0, 0, -1), e3 = (sin25, cos25, 0) -> det = +1.000000
     return (
         v[0] * _G_CA - v[1] * _G_SA,
         -v[2],
@@ -54,14 +54,18 @@ PRINTABLE = [
     ('Back Shell', 'Back Shell', 'back_shell.stl', _rot_identity),
     ('Hand Guard', 'Hand Guard', 'hand_guard.stl', _rot_hand_guard_flat),
     ('Joystick Cap', 'Joystick Cap', 'joystick_cap.stl', _rot_x_plus90),
-    ('Joystick Retaining Clip', 'Joystick Retaining Clip', 'joystick_retaining_clip.stl', _rot_x_plus90),
-    ('Joystick Cap Wide Crown', 'Joystick Cap Wide Crown', 'joystick_cap_wide_crown.stl', _rot_x_minus90),
+    ('Joystick Cap Cup', 'Joystick Cap Cup', 'joystick_cap_cup18.stl', _rot_x_plus90),
+    ('Joystick Retaining Clip', 'Joystick Retaining Clip', 'joystick_retaining_clip.stl', _rot_x_minus90),
     ('Upper Button Plunger', 'Upper Button Plunger', 'upper_button_plunger.stl', _rot_x_plus90),
     ('Lower Button Plunger', 'Lower Button Plunger', 'lower_button_plunger.stl', _rot_x_plus90),
-    ('Front M5 Button Flush', 'Front M5 Button Flush', 'front_m5_button_flush.stl', _rot_x_minus90),
-    ('Front M5 Button Protruding', 'Front M5 Button Protruding', 'front_m5_button_protruding.stl', _rot_x_minus90),
+    ('Front M5 Button Flush', 'Front M5 Button Flush', 'front_m5_button_flush.stl', _rot_x_plus90),
+    ('Front M5 Button Protruding', 'Front M5 Button Protruding', 'front_m5_button_protruding.stl', _rot_x_plus90),
     ('Side Power Button', 'Side Power Button', 'side_power_button.stl', _rot_neg_x_down),
     ('Side Program Button', 'Side Program Button', 'side_program_button.stl', _rot_pos_x_down),
+]
+
+RETIRED_STLS = [
+    'joystick_cap_wide_crown.stl',
 ]
 
 
@@ -108,6 +112,11 @@ def _reorient_binary_stl(path, rot_fn):
 
 def run(_context: str):
     folder = out_dir('stl')
+    for old_name in RETIRED_STLS:
+        old_path = os.path.join(folder, old_name)
+        if os.path.exists(old_path):
+            os.remove(old_path)
+            log('removed retired stl:', old_name)
     em = design.exportManager
     for cname, bname, fname, rot_fn in PRINTABLE:
         b = body(cname, bname)

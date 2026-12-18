@@ -5,8 +5,7 @@ The StickS3 has a **BMI270** motion sensor: a 3-axis accelerometer (measured in 
 what the research says about detecting falls with that kind of sensor, which methods this
 project implements, and how to tune them.
 
-Pick a method with `FALL_DETECTOR` in [`config.py`](../config.py). The code is in
-[`falls.py`](../falls.py).
+Pick a method in **Setup Mode Step 5** on the guide StickS3, or set the default in [`ski_config.h`](../firmware/libraries/SkiControl/src/ski_config.h) (`kDefaultFallMode`, C++ ESP-NOW firmware in [`ski_falls.h`](../firmware/libraries/SkiControl/src/ski_falls.h)) / [`config.py`](../code/config.py) (`FALL_DETECTOR`, legacy MicroPython code in [`falls.py`](../code/falls.py)).
 
 ## What the research does
 
@@ -86,14 +85,14 @@ sensor is facing.
 
 | `FALL_DETECTOR` | Reports a fall when… | Based on | Settings used |
 |---|---|---|---|
-| `"off"` | never | | |
+| `"off"` (shipped default) | never | | |
 | `"impact"` | total acceleration > `FALL_IMPACT_G` | Bourke 2007 | `FALL_IMPACT_G` |
 | `"freefall_impact"` | weightless (< `FALL_FREEFALL_G` for `FALL_FREEFALL_MS`), then a jolt within `FALL_LEAD_UP_MS` | AN-1023 | `FALL_FREEFALL_G`, `FALL_FREEFALL_MS`, `FALL_IMPACT_G`, `FALL_LEAD_UP_MS` |
-| `"impact_then_still"` (default) | a jolt, then still (within `FALL_STILL_TOLERANCE_G` of 1 g) for `FALL_STILL_MS`, starting within `FALL_STILL_WITHIN_MS` | Kangas 2008 (stillness instead of posture, since the stick is handheld) | `FALL_IMPACT_G`, `FALL_STILL_*` |
+| `"impact_then_still"` (recommended first test) | a jolt, then still (within `FALL_STILL_TOLERANCE_G` of 1 g) for `FALL_STILL_MS`, starting within `FALL_STILL_WITHIN_MS` | Kangas 2008 (stillness instead of posture, since the stick is handheld) | `FALL_IMPACT_G`, `FALL_STILL_*` |
 | `"spin_impact"` | rotation > `FALL_SPIN_DPS`, then a jolt within `FALL_LEAD_UP_MS` | Bourke & Lyons 2008, Li 2009 | `FALL_SPIN_DPS`, `FALL_IMPACT_G`, `FALL_LEAD_UP_MS` |
 | `"vertical_drop"` | suddenly moving down faster than `FALL_DROP_SPEED` m/s | Bourke et al. 2008 (vertical velocity) | `FALL_DROP_SPEED`, `FALL_DROP_FORGET_MS`, `FALL_UP_SMOOTHING_MS` |
 
-`impact_then_still` is the default because a real fall usually ends with the person (and what
+Fall detection ships `"off"` by default until tuned on snow; when testing, `impact_then_still` is the best starting choice because a real fall usually ends with the person (and what
 they're holding) stopped, while a bump on the run is followed by more skiing.
 
 ### How `vertical_drop` works

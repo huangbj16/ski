@@ -10,7 +10,7 @@ namespace ski_cfg {
 //    Default (0): 5 motors on 3 chains (our ski shirt layout):
 //      CN1 (D0 / GPIO1): chest_left (addr 0) -> chest_right (addr 1)
 //      CN2 (D1 / GPIO2): left_arm elbow (addr 0) -> left_arm_2 wrist (addr 1)
-//      CN3 (D2 / GPIO3): right_arm (addr 0)
+//      CN3 (D2 / GPIO3) or CN4 (D3 / GPIO4): right_arm (addr 0, mirrored to both ports)
 //
 //    Set SKI_WIRING_4MOTOR_PER_CHAIN = 1 for Bingjian's 4-motor 1-per-port bench layout:
 //      D0 (chain 0, addr 0): left_arm
@@ -79,8 +79,8 @@ constexpr uint8_t kDefaultSteerMode = 1;
 // Step 2 — Stop/E-Stop Btn:  1=STICK CLK (2x=Check/Sleep, Front M5=E-Stop)
 //                            2=FRONT M5  (2x=Check/Sleep, Stick Click=E-Stop)
 constexpr uint8_t kDefaultStopButton = 1;
-// Step 3 — E-Stop Behavior:  1=BOTH BK ON  (momentary E-Stop while held; Blue+Red also fire E-Stop)
-//                            2=BOTH BK OFF (momentary E-Stop on dedicated btn only; Blue+Red -> Slower)
+// Step 3 — E-Stop Behavior:  1=BOTH BK ON  (E-Stop button or Blue+Red; min 1 s buzz)
+//                            2=BOTH BK OFF (E-Stop on dedicated btn only; Blue+Red -> Slower)
 //                            (LATCH 5S is disabled: kNumEstopModes = 2 in ski_plan_engine.h)
 constexpr uint8_t kDefaultEstopMode = 1;
 // Step 4 — Left-Arm Speed:   1=1-MTR HI/LO
@@ -145,10 +145,17 @@ constexpr uint32_t kIdlePulsePeriodMs = 1500;
 constexpr uint32_t kStopPulseOnMs = 200;       // non-emergency stop ON time (left_arm, d15)
 constexpr uint32_t kStopPulsePeriodMs = 400;   // 2.5 Hz steady pulse
 constexpr uint32_t kStopHoldMs = 1050;         // 3 pulses on tap (0-200, 400-600, 800-1000 ms)
-constexpr uint32_t kEmergencyHoldMs = 0;       // 0 = momentary (no latch in Step 3 modes 1-2); >0 holds N ms
+constexpr uint32_t kEmergencyHoldMs = 1000;    // E-Stop minimum buzz: a click buzzes this long; a longer hold buzzes until release
 constexpr uint32_t kLatchedAlarmMs = 5000;     // 5 s all-motors alarm (mode 3 LATCH 5S)
 constexpr uint32_t kLatchedResetHoldMs = 1000; // hold chosen Stop button 1 s to clear LATCH 5S
 constexpr uint32_t kAllClearTapMs = 150;       // chest double-tap: 150 ON / 150 OFF / 150 ON = 450 ms
+constexpr uint32_t kAlarmMuteDoubleClickMs = 700;  // front M5 double-click window to silence the link-lost siren
+constexpr uint32_t kAlarmRearmMs = 10000;          // link must stay up this long before a silenced siren re-arms
+// Guide power-button sounds. When true the firmware takes over the double-click from the StickS3's power
+// chip so it can play a tune before shutting down. Set false for plain (silent) hardware power-off.
+constexpr bool kPowerButtonSounds = true;
+constexpr uint32_t kPowerDoubleClickMs = 700;  // two presses this close together = power off
+constexpr uint32_t kPowerHoldWarnMs = 600;     // power button held this long = program-mode warning beeps
 constexpr uint32_t kDisconnectBuzzMs = 2000;   // 2 s all-motors buzz on link loss (modes 1 & 2)
 constexpr uint32_t kJoystickFaultMs = 300;     // debounce I2C joystick errors before faulting
 constexpr uint32_t kLongPressMs = 1500;        // hold side BtnB to simulate link loss

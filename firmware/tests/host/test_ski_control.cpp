@@ -5,6 +5,7 @@
 #include <string.h>
 #include <vector>
 
+#include "ski_alarm_mute.h"
 #include "ski_battery.h"
 #include "ski_config.h"
 #include "ski_demo.h"
@@ -179,14 +180,16 @@ static void test_steer3_two_arm() {
   auto oU = eng.step(in);
   CHECK(allOff(oU));
 
-  // E-Stop hits BOTH arms in 2-ARM (momentary: stops immediately on release)
+  // E-Stop hits BOTH arms in 2-ARM (a click buzzes for the 1 s minimum)
   in = baseInput(60);
   in.btn_a = true;
   auto oE = eng.step(in);
   CHECK(oE.duty[kLeftArm] == kDutyStrong && oE.duty[kLeftArm2] == kDutyStrong &&
         oE.duty[kRightArm] == kDutyStrong && oE.hasLabel("E-STOP"));
   auto oE_rel = eng.step(baseInput(80));
-  CHECK(allOff(oE_rel) && oE_rel.hasLabel("READY"));
+  CHECK(oE_rel.hasLabel("E-STOP") && oE_rel.duty[kRightArm] == kDutyStrong);
+  auto oE_end = eng.step(baseInput(1060));
+  CHECK(allOff(oE_end) && oE_end.hasLabel("READY"));
 }
 
 static void test_steer4_phantom_power_law_pan() {
@@ -400,8 +403,25 @@ static void test_speed_modes_1_2_3_and_4motor_fallback() {
   CHECK(e3.step(in).duty[kLeftArm] == 7);
 }
 
+static void test_alarm_mute() {
+  AlarmMute m;
+  CHECK(!m.update(0, true, true) && !m.update(100, true, true));  // no effect while connected
+  CHECK(!m.update(1000, false, true) && !m.muted());               // one click is not enough
+  CHECK(!m.update(2000, false, true) && !m.muted());               // too slow for a double-click
+  CHECK(m.update(2400, false, true) && m.muted());                 // double-click mutes
+  CHECK(!m.update(60000, false, false) && m.muted());              // stays muted while out of range
+  m.update(61000, true, false);
+  m.update(65000, false, false);                                   // link flaps back down
+  CHECK(m.muted());
+  m.update(70000, true, false);
+  m.update(70000 + kAlarmRearmMs - 1, true, false);
+  CHECK(m.muted());
+  m.update(70000 + kAlarmRearmMs, true, false);
+  CHECK(!m.muted());                                               // stable link re-arms
+}
+
 static void test_estop_modes_default_and_latch_disabled() {
-  // Mode 1: BOTH BK ON -> momentary E-Stop while held (stops immediately on release, no 1 s hold!)
+  // Mode 1: BOTH BK ON -> E-Stop on a click buzzes 1 s; a longer hold buzzes until release
   EngineConfig c1;
   c1.estop_mode = 1;
   PlanEngine e1(c1);
@@ -410,20 +430,31 @@ static void test_estop_modes_default_and_latch_disabled() {
   in.btn_bottom = true;
   auto o1 = e1.step(in);
   CHECK(o1.hasLabel("E-STOP") && o1.duty[kRightArm] == kDutyStrong);
-  // Immediately off on release (50 ms later)
+  // Still buzzing just short of 1 s after a click, off at 1 s
   auto o1_rel = e1.step(baseInput(50));
-  CHECK(allOff(o1_rel) && o1_rel.hasLabel("READY"));
+  CHECK(o1_rel.hasLabel("E-STOP") && o1_rel.duty[kRightArm] == kDutyStrong);
+  CHECK(e1.step(baseInput(999)).duty[kRightArm] == kDutyStrong);
+  auto o1_end = e1.step(baseInput(1000));
+  CHECK(allOff(o1_end) && o1_end.hasLabel("READY"));
+  // Held past 1 s: stays on until release, then stops at once
+  auto held = in;
+  CHECK(e1.step(held).hasLabel("E-STOP"));
+  held.now_ms = 1500;
+  e1.step(held);
+  held.now_ms = 2600;
+  CHECK(e1.step(held).hasLabel("E-STOP"));
+  CHECK(allOff(e1.step(baseInput(3600))));
   // Sustained joystick I2C fault (>= 300 ms) holds E-Stop while faulted, clears on recovery
-  auto jf = baseInput(200); jf.joystick_ok = false;
+  auto jf = baseInput(4000); jf.joystick_ok = false;
   CHECK(allOff(e1.step(jf)));  // debouncing
-  jf.now_ms = 550;
+  jf.now_ms = 4350;
   auto jf_on = e1.step(jf);
   CHECK(jf_on.joystick_fault && jf_on.hasLabel("E-STOP") && jf_on.duty[kRightArm] == kDutyStrong);
-  auto jf_ok = e1.step(baseInput(600));
+  auto jf_ok = e1.step(baseInput(5400));
   CHECK(!jf_ok.joystick_fault && allOff(jf_ok));
 
   // Non-latched LINK LOST! keeps on-wire motor duty at 0 (no spurious 5 ms skier jolt on return hiccup)
-  auto disc = e1.step(baseInput(1500, false));
+  auto disc = e1.step(baseInput(6500, false));
   CHECK(disc.hasLabel("LINK LOST!") && allOff(disc));
 
   // Mode 2: 1S NO BK -> squeezing both back buttons slows down (Red wins)
@@ -445,8 +476,8 @@ static void test_estop_modes_default_and_latch_disabled() {
   auto l0 = e3.step(in);
   CHECK(!e3.isLatched() && !l0.estop_just_latched && e3.alarmSeq() == 0);
   CHECK(l0.hasLabel("E-STOP") || l0.duty[kRightArm] == kDutyStrong);
-  auto l1 = e3.step(baseInput(200));
-  CHECK(allOff(l1) && l1.hasLabel("READY"));  // released -> normal immediately, no lockout
+  auto l1 = e3.step(baseInput(1200));
+  CHECK(allOff(l1) && l1.hasLabel("READY"));  // normal again after the 1 s minimum, no lockout
 }
 
 static void test_sleep_check_sweep_and_remote_sync() {
@@ -688,6 +719,7 @@ int main() {
   RUN_TEST(test_steer5_dynamic_between_tactor_pan);
   RUN_TEST(test_speed4_parking_sensor_accelerando_ritardando);
   RUN_TEST(test_speed_modes_1_2_3_and_4motor_fallback);
+  RUN_TEST(test_alarm_mute);
   RUN_TEST(test_estop_modes_default_and_latch_disabled);
   RUN_TEST(test_sleep_check_sweep_and_remote_sync);
   RUN_TEST(test_setup_mode_5_steps_and_faults);

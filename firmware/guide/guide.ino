@@ -18,6 +18,7 @@
 #include <esp_task_wdt.h>
 #include <guide_pins.h>
 #include <joystick_hat.h>
+#include <ski_alarm_mute.h>
 #include <ski_battery.h>
 #include <ski_config.h>
 #include <ski_demo.h>
@@ -82,6 +83,11 @@ class SpeakerCue {
   void playDisconnectWarble(uint32_t now) {
     const ToneStep steps[] = {{3400, 80, 20}, {2600, 80, 0}};
     scheduleTones(now, steps, 2, /*alarm=*/true);
+  }
+
+  void playMuteAck(uint32_t now) {
+    const ToneStep steps[] = {{1800, 70, 40}, {1200, 120, 0}};
+    scheduleTones(now, steps, 2);  // also cuts off the siren that is playing
   }
 
   void playFallAlarm(uint32_t now) {
@@ -902,6 +908,129 @@ void runDemo(uint32_t now) {
 }
 
 // ---------------------------------------------------------------------
+// Power button (handled by the M5PM1 power chip): boot / power-off / program-mode sounds
+// ---------------------------------------------------------------------
+namespace pwrbtn {
+
+constexpr uint8_t kPmicAddr = 0x6E;
+constexpr uint8_t kRegIrqButton = 0x42;  // bit 2 = double click, write 0 to clear
+constexpr uint8_t kRegStatus = 0x48;     // bit 0 = button is down
+constexpr uint8_t kRegConfig1 = 0x49;    // bit 0 = disable the chip's single-click reset
+constexpr uint8_t kRegConfig2 = 0x4A;    // bit 0 = disable the chip's own double-click power-off
+constexpr uint32_t kI2cHz = 100000;
+
+bool owned = false;               // firmware handles the power button
+volatile bool taken = false;      // chip's own single-click reset + double-click off are disabled
+volatile uint32_t lastLoopMs = 0; // 0 until loop() is running
+
+// While taken, a single click does nothing (no accidental reboot mid-run) and a double click is ours.
+bool take() {
+  taken = M5.In_I2C.bitOn(kPmicAddr, kRegConfig2, 0x01, kI2cHz) &&
+          M5.In_I2C.bitOn(kPmicAddr, kRegConfig1, 0x01, kI2cHz);
+  return taken;
+}
+
+void release() {
+  const bool a = M5.In_I2C.bitOff(kPmicAddr, kRegConfig1, 0x01, kI2cHz);
+  const bool b = M5.In_I2C.bitOff(kPmicAddr, kRegConfig2, 0x01, kI2cHz);
+  taken = !(a && b);
+}
+
+// If loop() hangs, give the button back to the chip so the guide can still be restarted or turned off.
+void hangGuard(void*) {
+  for (;;) {
+    vTaskDelay(pdMS_TO_TICKS(500));
+    const uint32_t last = lastLoopMs;
+    if (taken && last != 0 && static_cast<int32_t>(millis() - last) > 3000) release();
+  }
+}
+
+// Blocking: only used at boot and on the way to power-off.
+void playTune(const uint16_t* notes, size_t count, uint8_t volume) {
+  if (!kSpeakerEnabled) return;
+  speaker.stop();
+  M5.Speaker.setVolume(volume);
+  for (size_t i = 0; i < count; ++i) {
+    M5.Speaker.tone(notes[i], 130);
+    delay(160);
+  }
+  M5.Speaker.setVolume(kSpeakerVolume);
+}
+
+void begin() {
+  const uint16_t boot[] = {1300, 1750, 2300, 3100};
+  playTune(boot, 4, kSpeakerVolume);
+  if (!kPowerButtonSounds || M5.getBoard() != m5::board_t::board_M5StickS3) return;
+  M5.In_I2C.writeRegister8(kPmicAddr, kRegIrqButton, 0x00, kI2cHz);  // drop clicks from before boot
+  owned = take();
+  if (owned) {
+    xTaskCreate(hangGuard, "pwrguard", 3072, nullptr, 2, nullptr);
+  } else {
+    release();  // never leave it half taken
+  }
+  Serial.printf("Power button sounds %s\n", owned ? "on" : "unavailable (hardware power-off unchanged)");
+}
+
+void powerOff() {
+  Serial.println("Power button double-click -> powering off");
+  setScreenAwake(true);
+  const uint16_t bye[] = {3100, 2300, 1750, 1300, 900};
+  playTune(bye, 5, kAlarmVolume);
+  release();  // the chip gets its normal button behavior back for the next power-on
+  M5.Power.powerOff();
+}
+
+void poll(uint32_t now) {
+  if (!owned) return;
+  lastLoopMs = now ? now : 1;
+  static uint32_t nextPoll = 0, downMs = 0, lastPressMs = 0, nextBeepMs = 0;
+  static bool wasDown = false, havePress = false;
+  if (static_cast<int32_t>(now - nextPoll) < 0) return;
+  nextPoll = now + 20;
+
+  bool doubleClick = false;
+  const uint8_t irq = M5.In_I2C.readRegister8(kPmicAddr, kRegIrqButton, kI2cHz);
+  if (irq != 0xFF && (irq & 0x07)) {
+    M5.In_I2C.writeRegister8(kPmicAddr, kRegIrqButton, 0x00, kI2cHz);
+    if (irq & 0x04) doubleClick = true;
+  }
+
+  const uint8_t status = M5.In_I2C.readRegister8(kPmicAddr, kRegStatus, kI2cHz);
+  if (status == 0xFF) return;
+  const bool down = status & 0x01;
+  if (down && !wasDown) {
+    if (havePress && now - lastPressMs <= kPowerDoubleClickMs) doubleClick = true;
+    havePress = true;
+    lastPressMs = now;
+    downMs = now;
+    nextBeepMs = now + kPowerHoldWarnMs;
+  }
+  wasDown = down;
+
+  // A long hold is a request for program mode: let the chip behave normally, take over again after release.
+  if (down && now - downMs >= kPowerHoldWarnMs) {
+    if (taken) release();
+  } else if (!down && !taken && now - downMs >= 1500) {
+    take();
+  }
+
+  if (doubleClick) {
+    powerOff();
+    return;
+  }
+  if (down && static_cast<int32_t>(now - nextBeepMs) >= 0 && now - downMs >= kPowerHoldWarnMs) {
+    nextBeepMs = now + 300;
+    if (kSpeakerEnabled) {
+      speaker.stop();
+      M5.Speaker.setVolume(kAlarmVolume);
+      M5.Speaker.tone(3800, 90);
+    }
+  }
+}
+
+}  // namespace pwrbtn
+
+// ---------------------------------------------------------------------
 // Setup & Main Loop
 // ---------------------------------------------------------------------
 void setup() {
@@ -909,6 +1038,7 @@ void setup() {
   setCpuFrequencyMhz(80);
   auto cfg = M5.config();
   cfg.serial_baudrate = 115200;
+  cfg.pmic_button = !kPowerButtonSounds;  // pwrbtn:: reads the power button itself
   M5.begin(cfg);
 #if ARDUINO_USB_CDC_ON_BOOT && ARDUINO_USB_MODE
   Serial.setTxTimeoutMs(0);  // never stall loop when running on battery
@@ -920,6 +1050,7 @@ void setup() {
   delay(800);  // speaker & USB settle; keep hands off stick during boot centring
   M5.update();
   const bool demoAtBoot = M5.BtnA.isPressed();  // hold the front button at power-on for the learning walkthrough
+  pwrbtn::begin();
 
   // Load persisted 5-step settings from NVS
   EngineConfig ecfg;
@@ -997,6 +1128,7 @@ void loop() {
   M5.update();
   const uint32_t now = millis();
   speaker.poll(now);
+  pwrbtn::poll(now);  // before any early return, so power-off works in Setup and the demo too
   handleRx(now);
   radio.setLowPower(engine.isSleeping());
 
@@ -1129,10 +1261,17 @@ void loop() {
   }
   wasConnected = connected;
 
-  if (justDisconnected && !engine.isSleeping()) {
+  // Front M5 double-click while disconnected silences the link-lost siren until the link is stable again.
+  static ski_ctl::AlarmMute alarmMute;
+  if (alarmMute.update(now, connected, M5.BtnA.wasPressed() && !engine.isSleeping())) {
+    Serial.println("LINK LOST alarm silenced by guide");
+    speaker.playMuteAck(now);
+  }
+
+  if (justDisconnected && !engine.isSleeping() && !alarmMute.muted()) {
     speaker.playDisconnectAlarm(now);
     nextDiscWarbleMs = now + kDisconnectBuzzMs;
-  } else if (!connected && haveStatus && !engine.isSleeping() && !speaker.isBusy() &&
+  } else if (!connected && !alarmMute.muted() && haveStatus && !engine.isSleeping() && !speaker.isBusy() &&
              ski::elapsedMs(now, nextDiscWarbleMs) >= 0) {
     speaker.playDisconnectWarble(now);
     nextDiscWarbleMs = now + 500;
@@ -1195,8 +1334,8 @@ void loop() {
 
     // Audio event cues
     const bool isLinkLost = latestOut.hasLabel("LINK LOST!");
-    if ((isLinkLost && !wasLinkLost && !justDisconnected) || latestOut.disconnected_input_alert ||
-        latestOut.joystick_fault_just_started) {
+    const bool linkAlarm = (isLinkLost && !wasLinkLost && !justDisconnected) || latestOut.disconnected_input_alert;
+    if ((linkAlarm && !alarmMute.muted()) || latestOut.joystick_fault_just_started) {
       speaker.playDisconnectAlarm(now);
       nextDiscWarbleMs = now + kDisconnectBuzzMs;
     }
@@ -1208,7 +1347,7 @@ void loop() {
 
     if (latestOut.check_result == CheckResult::kOk) {
       speaker.playConnectedChime(now);
-    } else if (latestOut.check_result == CheckResult::kNoLink) {
+    } else if (latestOut.check_result == CheckResult::kNoLink && !alarmMute.muted()) {
       speaker.playNoLinkBonk(now);
     }
 
