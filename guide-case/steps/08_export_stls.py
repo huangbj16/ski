@@ -6,7 +6,9 @@
 # Print orientations applied (proper right-handed rotations det = +1, preserving outward triangle normals):
 #   - Front Shell & Back Shell: upright bottom-up on Z = -60.0 mm flat base -> identity (x, y, z)
 #   - Hand Guard: coplanar s = -6.00 mm side laid 100% flat on Z = 0 -> _rot_hand_guard_flat
-#   - Joystick Cap (Ø 24.0 mm 12-rib monolithic crown): CROWN-RIM DOWN (Y=-28.0 -> Z=0) -> +90 deg X (x, -z, y)
+#   - Joystick Cap (Ø 18.1 mm Garmin twist-base cap): RIM DOWN (Y=-29.8 -> Z=0) -> +90 deg X (x, -z, y)
+#   - Joystick Cap Wide Crown (Ø 24.0 mm 12-bump Garmin twist-lock ring): flat BACK face DOWN (Y=-24.4 -> Z=0,
+#     12 proud 0.80 mm bumps facing +Z skyward!) -> -90 deg X (x, z, -y)
 #   - Joystick Cap Cup (Ø 18.0 mm compact concave monolithic cup): CUP-RIM DOWN (Y=-27.6 -> Z=0) -> +90 deg X (x, -z, y)
 #   - Joystick Retaining Clip (Ø 27.4 x 2.05 mm keyhole puck): flat REAR face DOWN (Y=-16.83 -> Z=0,
 #     0.53 mm front shoulder seat facing +Z skyward!) -> -90 deg X (x, z, -y)
@@ -54,6 +56,7 @@ PRINTABLE = [
     ('Back Shell', 'Back Shell', 'back_shell.stl', _rot_identity),
     ('Hand Guard', 'Hand Guard', 'hand_guard.stl', _rot_hand_guard_flat),
     ('Joystick Cap', 'Joystick Cap', 'joystick_cap.stl', _rot_x_plus90),
+    ('Joystick Cap Wide Crown', 'Joystick Cap Wide Crown', 'joystick_cap_wide_crown.stl', _rot_x_minus90),
     ('Joystick Cap Cup', 'Joystick Cap Cup', 'joystick_cap_cup18.stl', _rot_x_plus90),
     ('Joystick Retaining Clip', 'Joystick Retaining Clip', 'joystick_retaining_clip.stl', _rot_x_minus90),
     ('Upper Button Plunger', 'Upper Button Plunger', 'upper_button_plunger.stl', _rot_x_plus90),
@@ -64,9 +67,7 @@ PRINTABLE = [
     ('Side Program Button', 'Side Program Button', 'side_program_button.stl', _rot_pos_x_down),
 ]
 
-RETIRED_STLS = [
-    'joystick_cap_wide_crown.stl',
-]
+RETIRED_STLS = []
 
 
 def _reorient_binary_stl(path, rot_fn):

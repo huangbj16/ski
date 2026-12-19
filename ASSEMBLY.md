@@ -1,8 +1,8 @@
-# Ski Guide & Skier Hardware — Assembly Instructions (`v20` Final PETG Guide Case + `v14`–`v16` VibraForge Cases)
+# Ski Guide & Skier Hardware — Assembly Instructions (`v22` Final PETG Guide Case + `v14`–`v17` VibraForge Cases)
 
-![Assembled v20 Ski Guide Controller Case with Monolithic Joystick Caps, -Y Wrist-Strap Lug & Flexible Hand Guard](guide-case/renders/v20_full_angled.png)
+![Assembled v22 Ski Guide Controller Case with Garmin Twist-Lock 12-Bump Joystick Ring, -Y Wrist-Strap Lug & Flexible Hand Guard](guide-case/renders/v22_full_angled.png)
 
-This guide covers printing, assembling, and waterproofing the **`v20` Final Integrated PETG M5StickS3 Guide Controller Case** ([`guide-case/stl/`](guide-case/stl/)), plus assembling the skier-worn **`v14` VibraForge Control Unit Case (+ `v16` drop-in shims) & `v15`/`v16` Pro Helical Garmin Twist Motor Armor Pods** ([`vibraforge-cases/stl/`](vibraforge-cases/stl/)).
+This guide covers printing, assembling, and waterproofing the **`v22` Final Caliper-Verified PETG M5StickS3 Guide Controller Case** ([`guide-case/stl/`](guide-case/stl/)), plus assembling the skier-worn **`v14` VibraForge Control Unit Case (+ `v16` drop-in shims) & `v15`–`v17` Pro Helical Garmin Twist Motor Armor Pods** ([`vibraforge-cases/stl/`](vibraforge-cases/stl/)).
 
 - **Firmware & flashing:** [`firmware/README.md`](firmware/README.md) (merged C++ ESP-NOW 100 m firmware)
 - **Skier shirt harness & 10-minute transfer:** [`docs/shirt-mounting-guide.md`](docs/shirt-mounting-guide.md)
@@ -24,10 +24,11 @@ This guide covers printing, assembling, and waterproofing the **`v20` Final Inte
 
 ### 3D-Printed Parts ([`guide-case/stl/`](guide-case/stl/))
 - `front_shell.stl` (`×1`) — thumb / joystick side with integrated rear joystick anti-tilt rails + slide-up runway, `+20 mm` right-hand palm-heel swell, flush `-Y` lower-front wrist-strap lug, snap-captive Front `M5` & guarded side-button pockets, top push-fit guard socket, and `-Y` front-entry top-latch M3 nut slots
-- `back_shell.stl` (`×1`) — finger / dual-button trigger side with full-height (`Y = +8.15 mm`) rigid `Dual Button` white-housing stop rails (`22.14 mm`-calibrated stack isolation), snap-captive `Z`-flange plunger pockets, coaxial `-X` bottom-hinge screw tunnel, diagonal `-X` USB-C cord keeper tongue, and `-X` side-entry top-latch M3 nut slots
-- `joystick_cap.stl` (`×1`, *Option 1 wide mitten crown*) — 1-piece monolithic **`Ø 24.0 mm` 12-ribbed** low-profile `Firm-Click` thumbstick (`Ø 10.2 mm` internal anti-tilt shoulder + snugger `4.52×3.46 → 4.32×3.26 mm` double-flat post socket; zero separate collar to fall off!)
-- `joystick_cap_cup18.stl` (`×1`, *Option 2 compact concave cup*) — swappable 1-piece monolithic **`Ø 18.0 mm` deep-concave** `Firm-Click` thumbstick
-- `joystick_retaining_clip.stl` (`×1`) — thickened **`Ø 27.4 × 2.05 mm`** anti-tilt planar glide puck with keyhole push-through / spring-jaw snap socket and `0.53 mm` front shoulder seat
+- `back_shell.stl` (`×1`) — finger / dual-button trigger side with full-height (`Y = +8.15 mm`) rigid `Dual Button` white-housing stop rails (`18.9 mm` inner channel around the `17.78 × 4.09 mm` white stadium collar), deepened `16.90 mm` snap-captive `Z`-flange plunger pockets for the `15.13 → 14.35 mm` Red/Blue caps, coaxial `-X` bottom-hinge screw tunnel, diagonal `-X` USB-C cord keeper tongue, and `-X` side-entry top-latch M3 nut slots
+- `joystick_cap.stl` (`×1`) — inner **`Ø 15.5 mm` Garmin twist-base `Firm-Click` cap** (`Ø 10.2 mm` internal anti-tilt shoulder + `Ø 9.0 mm` keyhole snap head + `4.52×3.46 → 4.32×3.26 mm` double-flat post socket + two `45°` helical bayonet lugs & click-detent beads)
+- `joystick_cap_wide_crown.stl` (`×1`, *recommended raised-bump mitten ring*) — open-center **`Ø 24.0 mm` 12-bump Garmin twist-lock ring** (prints back-face down so all 12 `0.80 mm` tactile bumps stand proud on top; twists `~45°` clockwise onto `joystick_cap.stl` with a crisp click detent and zero wobble!)
+- `joystick_cap_cup18.stl` (`×1`, *optional spare*) — swappable 1-piece monolithic **`Ø 18.0 mm` deep-concave** `Firm-Click` thumbstick
+- `joystick_retaining_clip.stl` (`×1`) — **`Ø 27.2 × 21.3 × 2.05 mm` Double-D** anti-tilt planar glide skirt with horizontal keyhole push-through / spring-jaw snap socket and `0.53 mm` front shoulder seat
 - `upper_button_plunger.stl` (`×1`) — snap-captive `Z`-flange upper back trigger paddle (**raised horizontal tactile ridge** → **Faster / Blue**)
 - `lower_button_plunger.stl` (`×1`) — snap-captive `Z`-flange lower back trigger paddle (**smooth rounded face** → **Slower / Red**)
 - `front_m5_button_flush.stl` (`×1`, *recommended default*) — snap-captive, air-gapped Front `M5` (`BtnA`) plunger recessed `~1.6 mm` sub-flush inside the palm swell *(or optional proud `front_m5_button_protruding.stl`)*
@@ -57,18 +58,18 @@ This guide covers printing, assembling, and waterproofing the **`v20` Final Inte
 
 ---
 
-## 3. Assemble the Guide Case (`v20`)
+## 3. Assemble the Guide Case (`v21`)
 
-> **Important:** Snap all 5 self-captive buttons and the slide-up keyhole joystick cap into `Front Shell` and `Back Shell` **before** inserting the electronics stack. Once clicked past their entry bumps, none of the buttons will fall out when you open the case on the slope.
+> **Important:** Snap all 5 self-captive buttons and the Double-D keyhole joystick cap into `Front Shell` and `Back Shell` **before** inserting the electronics stack. Once clicked past their entry bumps, none of the buttons will fall out when you open the case on the slope.
 
-### Step A: Install `Front Shell` Controls (Slide-Up Keyhole Joystick + Snap-Captive Front & Side Buttons)
+### Step A: Install `Front Shell` Controls (Double-D Keyhole Joystick + Snap-Captive Front & Side Buttons)
 
-![Front Shell Interior — Integrated Rear Joystick Anti-Tilt Rails, Slide-Up Runway & Snap-Captive Pockets](guide-case/renders/v20_front_inside_back.png)
+![Front Shell Interior — Double-D Keyhole Skirt, Rear Anti-Tilt Rails & Snap-Captive Pockets](guide-case/renders/v21_front_inside_back.png)
 
-1. **Zero-Tilt Slide-Up + Keyhole Joystick Assembly:**
-   - Place **`Joystick Retaining Clip`** (`Ø 27.4 × 2.05 mm` puck, with its shallow `0.53 mm` stadium recess facing **forward `-Y`** against the pocket floor and its narrow finger tab pointing **`-Z` straight down**) flat against `Front Shell`'s lower runway (`Z = 21..54 mm`, below the two upper rear rails), and **slide it straight up (`+Z`) into the `2.50 mm` rear-rail slot**.
-   - Push your chosen 1-piece monolithic **`Joystick Cap`** (`joystick_cap.stl` `Ø 24 mm` 12-Rib Crown or `joystick_cap_cup18.stl` `Ø 18 mm` Concave Cup) inward from the **outside (`-Y`)** through the `Ø 15.6 mm` hole and hold it against the **bottom (`-Z`)** of the hole.
-   - Align `Joystick Retaining Clip`'s `Ø 9.5 mm` keyhole entry over the cap's `Ø 9.0 mm` inner head, push the head through, and **pull the clip's `-Z` tab slightly down** until the spring jaws **click** around the `Ø 6.2 mm` neck (`Ø 10.2 mm` shoulder seated flush inside the puck). Slide the cap in a full circle — it should translate flat with zero neck tilt.
+1. **Zero-Tilt Double-D Skirt + Horizontal-Keyhole Joystick Assembly:**
+   - Hold **`Joystick Retaining Clip`** (`Ø 27.2 × 21.3 × 2.05 mm` Double-D skirt, with its shallow `0.53 mm` stadium recess facing **forward `-Y`** into `Front Shell`) **sideways** (`21.3 mm` flats across `X`), angle it **`~15°`** to drop cleanly past the `21.0 mm` lower `M5StickS3` cradle ribs onto the `27.9 mm`-wide lower pocket runway (`Z ≈ 35 mm`), **spin it `90°` flat** inside the pocket so its `27.2 mm` curved wings are horizontal (wide `Ø 9.5 mm` keyhole circle on the **`-X` left**), and **slide it straight up (`+Z`)** under both `±9.0 mm` upper anti-tilt rails.
+   - Slide the skirt **`+3.4 mm` to the Right (`+X`)**, poke **`Joystick Cap`** (`joystick_cap.stl`) inward from the **outside (`-Y`)** at the **Left (`-X`)** edge of the `Ø 15.6 mm` hole so its `Ø 9.0 mm` inner head passes straight through the skirt's `Ø 9.5 mm` keyhole entry, and **push both the skirt and cap to center (`X = 0`)** until the spring jaws **click** around the `Ø 6.2 mm` neck (`Ø 10.2 mm` shoulder seated flush inside the skirt).
+   - Drop **`Joystick Cap Wide Crown`** (`joystick_cap_wide_crown.stl`, `12` raised bumps facing out) over `Joystick Cap` turned **`~45°` counter-clockwise**, then **twist `~45°` clockwise** until the `45°` helical cones draw tight and **click** against the clockwise stops!
 2. **Snap-Captive Front `M5` Plunger:** From the **inside** of `Front Shell`, push **`Front M5 Button Flush`** (or `Protruding`) outward into the lower-front pocket (`Z = 10.5 mm`) until its flex-slotted flange **clicks past** the two side snap bumps — then verify it glides freely with zero rubbing.
 3. **Snap-Captive Guarded Side Buttons:** From the **inside** of `Front Shell`:
    - Push **`Side Power Button`** (`6.6 × 8.4 mm` face, nose toward `-Y` front) outward into the **left (`-X`)** pocket (`Z = 8.5 mm`) until it clicks past the entry ribs.
@@ -76,7 +77,7 @@ This guide covers printing, assembling, and waterproofing the **`v20` Final Inte
 
 ### Step B: Install `Back Shell` Snap-Captive Trigger Plungers
 
-![Back Shell Interior — Full-Height Y = +8.15 mm White-Housing Rails, Snap-Captive Pockets & -X Hinge Tunnel](guide-case/renders/v20_back_inside_angled.png)
+![Back Shell Interior — Full-Height Y = +8.15 mm White-Housing Rails, Deepened 16.9 mm Snap-Captive Pockets & -X Hinge Tunnel](guide-case/renders/v21_back_inside_angled.png)
 
 1. Hold `Back Shell` with the inside cavity facing you.
 2. Push **`Upper Button Plunger`** (**raised horizontal tactile ridge** → **Faster / Blue**) outward between the `X = ±9.45 mm` full-height rails at `Z = 46.5 mm` until its flex-slotted `Z`-flange **clicks past** the side snap ribs.

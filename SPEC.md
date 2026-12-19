@@ -1,8 +1,8 @@
 # Design Specification: Ski Controller Case for Claude & Haptic Motor Pockets
 
-**Status:** v2.0 Final Integrated PETG Build (`v20` integrated rear anti-tilt joystick rails, 1-piece monolithic `Ø 24 mm` Crown & `Ø 18 mm` Cup `Firm-Click` caps, `22.14 mm`-calibrated 3-axis hardware isolation, zero-friction snap-captive buttons, and `-Y` `Front Shell` wrist-strap lug — built & verified)  
+**Status:** v2.2 Final Caliper-Verified PETG Build (`v22` Garmin `45°` helical twist-lock 12-bump `Wide Crown` + `Ø 27.2 × 21.3 mm` Double-D keyhole skirt + deepened `16.90 mm` `Back Shell` & plungers for measured `15.13 → 14.35 mm` `Dual Button` caps — built & verified)  
 **Target Ski-Ready Deadline:** 2026-12-21  
-**Current CAD Baseline:** `guide-case/versions/case_v20_integrated_petg_final.f3d` (16 bodies, 0 overlaps, 0 unhealthy timeline items, 12 zero-support main STLs + 2 bottom-hinge coupon STLs)  
+**Current CAD Baseline:** `guide-case/versions/case_v22_garmin_twist_wide_crown.f3d` (17 bodies, 0 overlaps, 0 unhealthy timeline items, 13 zero-support main STLs)  
 **Assembly Guide:** `ASSEMBLY.md` · **Visual Measurement Guide:** `docs/measurement_guide.png` · **Joystick HAT Drawing:** `hardware/hatjoystick_drawing.png`
 
 ---

@@ -333,3 +333,31 @@ Chronological record of physical 3D-print tests, ergonomic critiques, hardware f
 - **Full 3-Axis Hardware Isolation (`~0.16 mm` `Y` play, `~0.20 mm` `X` play, `0.0000 mm³` cross-triggering):** Integrated full-height (`Z = 5.5..54.5 mm`) `Y = +8.15 mm` rigid `Dual Button` white-housing rails (`|X| = 9.45..12.35 mm`) + coplanar `Y = +0.10 mm` full-height `Joystick HAT` stop on `Back Shell` (`22.50 mm` span for measured `22.14 mm` stack + condom), tightened `Front` & `Back` X-rails to `±12.20 mm`, and trimmed `Front M5` (`+0.70 mm` gap) & `Side Power/Program` (`+0.75 mm` gap) inner noses.
 - **Zero-Friction Snap-Past Retention Bumps on All 5 Buttons:** Added `0°` vertical entry-threshold snap ribs behind each button's pressed travel zone + compliant flange flex slots (`0.0000 mm³` friction across full press stroke, captive when open).
 - **Moved Flush `8.50 mm` Wrist-Strap Lug to `Front Shell` `-Y` Bottom (`Option A`):** `Z = -60.0..-51.5 mm`, `Y = -44.2..-26.0 mm`, open `10 × 5 mm` vertical slot clearing the palm-swell slope (`Supports: None`), tethering `Front Shell` directly and making `Back Shell`'s lower back completely smooth.
+
+---
+
+## Print Test 13 — `v20` Black PETG Production Print Fit Check (`IMG_3897.HEIC`, `IMG_3898.HEIC`, `IMG_3900.HEIC`)
+
+**Parts tested:** Freshly printed black PETG `v20` full set (`Front Shell`, `Back Shell`, `Hand Guard`, `Joystick Retaining Clip`, caps, and buttons) + physical `Mini Dual Button Unit` caliper check
+
+### What worked
+- Black PETG `Front Shell`, `Back Shell`, `Hand Guard`, `-Y` lower-front wrist-strap lug, snap-captive buttons, and `24.40 mm` (`±12.20 mm`) outer `Dual Button` X-rail width ("the outer width feels fine") all printed cleanly with `Supports: None`.
+
+### Caliper measurements recorded (`MEASURED`)
+- **`Mini Dual Button Unit` raised white stadium collar surrounding Red/Blue buttons (`IMG_3900.HEIC`):**
+  - Width: **`17.78 mm`** (clears `Back Shell`'s `18.90 mm` `±9.45 mm` rail channel by `0.56 mm`/side!)
+  - Height above `8.00 mm` flat white base: **`4.09 mm`** (`12.09 mm` total to top of white collar — revealing that M5Stack's official `Unit_Dual_Button.stl` (`12.00 mm` max) modeled **only** the `17.78 × 4.09 mm` white collar and completely omitted the protruding Red & Blue button caps!)
+- **`Mini Dual Button Unit` total thickness from flat back face to top of Red/Blue button caps:**
+  - Unpressed: **`15.13 mm`** (`+3.04 mm` proud of the `12.09 mm` white collar!)
+  - Clicked: **`14.35 mm`** (`0.78 mm` click stroke)
+
+### Critiques & root-cause findings
+1. **`Ø 27.40 mm` round `Joystick Retaining Clip` ("skirt") could not drop onto `Front Shell`'s lower runway (`IMG_3897.HEIC`):**
+   - `Front Shell`'s lower `M5StickS3` cradle ribs (`front yrib` at `±10.50 mm` = **`21.00 mm` gap** across `Z = -0.5..48.0 mm`) sat in front (`+Y`) of the `27.90 mm`-wide lower runway, blocking a `Ø 27.40 mm` round disk from dropping down in `-Y`. (`check_kinematics.py` had only tested `+Z` translation while already seated on the runway.)
+2. **`Mini Dual Button Unit` sat `~3.1 mm` proud of `Back Shell` so the clamshell could not close (`IMG_3898.HEIC`, `IMG_3900.HEIC`):**
+   - Because M5Stack's `Unit_Dual_Button.stl` ended at `12.00 mm`, `v20` placed `Upper` & `Lower Button Plungers` at `Y = +12.00 mm`, whereas the real `15.13 mm` Red & Blue caps sit at `-0.04 + 15.13 = +15.09 mm` — bottoming out against the resting trigger paddles `3.09 mm` before the `8.00 mm` white housing could reach `Back Shell`'s `Y = +8.15 mm` stop rails!
+
+### Addressed in `v21` (`guide-case/versions/case_v21_double_d_skirt_deep_dbtn.f3d` — ONLY 4 STLs reprinted, zero `Front Shell` reprint!)
+- **`Ø 27.20 × 21.30 × 2.05 mm` Double-D Horizontal-Keyhole `Joystick Retaining Clip` (`joystick_retaining_clip.stl`, ~3-min print):** Trimmed parallel top/bottom flats (`21.30 mm`) on a `Ø 27.20 mm` (`R = 13.60 mm`) circle with horizontal `-X` keyhole entry (`-6.80 mm` → `0.00 mm`) so it drops sideways (`~15°` tilt) past the existing `Front Shell`'s `21.00 mm` lower ribs onto the `27.90 mm` lower runway, spins `90°` flat (`13.60 < 13.95 mm`), slides straight up under both `±9.00 mm` upper anti-tilt rails, and clicks horizontally onto the existing `Joystick Cap` (`0.0000 mm³` across all 12 3D drop-in/spin/slide waypoints in `check_kinematics.py`!).
+- **Deepened `Back Shell` (`in_yb = 16.90 mm`) + `Upper`/`Lower Button Plungers` (`Y = +15.50..+16.70 mm`) for `15.13 → 14.35 mm` `Dual Button Unit`:** Keeps `Y = +8.15 mm` full-height white-housing stop rails (`18.90 mm` channel around `17.78 mm` white collar) and `24.40 mm` outer width while giving `+0.41 mm` air gap over the `+15.09 mm` unpressed Red/Blue caps (`0.0000 mm³` cross-triggering) and a full crisp click past `+14.31 mm`.
+- **Restored `Ø 24.0 mm` 12-Bump Open-Center Ring with `45°` Helical Garmin Twist-Lock (`v22`, `guide-case/versions/case_v22_garmin_twist_wide_crown.f3d`):** Face-down monolithic notches felt smooth compared to `v19`'s top-printed `0.80 mm` raised-bump ring; restored `joystick_cap_wide_crown.stl` (printing back-face down with all 12 `0.80 mm` proud bumps on top, `Supports: None`) and locked it onto `joystick_cap.stl` via two true-radial `45°` helical Garmin bayonet wedges + CW hard stops + end-of-twist click-detent beads (`46°` CW quarter-turn lock, cannot pull off or wobble).

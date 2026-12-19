@@ -83,6 +83,7 @@ def run(_context: str):
     tf = _world_copy('Front Shell', 'Front Shell')
     tb = _world_copy('Back Shell', 'Back Shell')
     tjc = _world_copy('Joystick Cap', 'Joystick Cap')
+    twc = _world_copy('Joystick Cap Wide Crown', 'Joystick Cap Wide Crown')
     tjcup = _translate_copy(_world_copy('Joystick Cap Cup', 'Joystick Cap Cup'), 42.0, 0.0, 0.0)
     trc = _world_copy('Joystick Retaining Clip', 'Joystick Retaining Clip')
     tup = _world_copy('Upper Button Plunger', 'Upper Button Plunger')
@@ -209,15 +210,17 @@ def run(_context: str):
         ('diag -X/-Z + click +0.30', -diag, 0.30, -diag),
     ]:
         t2_cr = _translate_copy(tjc, dx, dy, dz)
+        t2_wc = _translate_copy(twc, dx, dy, dz)
         t2_cu = _translate_copy(tjcup, dx, dy, dz)
         trc2 = _translate_copy(trc, dx, dy, dz)
         v_cr, box_cr = _intersect_info(tf, t2_cr)
+        v_wc, box_wc = _intersect_info(tf, t2_wc)
         v_cu, box_cu = _intersect_info(tf, t2_cu)
         v_rcs, box_rcs = _intersect_info(tf, trc2)
         v_rch, box_rch = _intersect_info(that_housing, trc2)
         v_caph, box_caph = _intersect_info(that_housing, t2_cr)
-        log('joy %s: Crown24_vs_Shell=%.4f | Cup18_vs_Shell=%.4f | Skirt_vs_Shell=%.4f | Cap+Skirt_vs_HAT=%.4f %s'
-            % (label, v_cr, v_cu, v_rcs, v_rch + v_caph, box_cr or box_cu or box_rcs or box_rch or box_caph))
+        log('joy %s: Cap+Crown_vs_Shell=%.4f | Cup18_vs_Shell=%.4f | Skirt_vs_Shell=%.4f | Cap+Skirt_vs_HAT=%.4f %s'
+            % (label, v_cr + v_wc, v_cu, v_rcs, v_rch + v_caph, box_cr or box_wc or box_cu or box_rcs or box_rch or box_caph))
 
     for dy_c, desc in [(0.08, 'pre-gap +0.08'), (0.35, 'firm-click +0.35'), (0.48, 'rail-overtravel-stop +0.48')]:
         tjc_c = _translate_copy(tjc, 0.0, dy_c, 0.0)
@@ -265,5 +268,30 @@ def run(_context: str):
         v_rjc, _ = _intersect_info(tjc_k, trc_k)
         log('skirt keyhole (%s): Skirt_vs_Shell=%.4f | Cap_vs_Shell=%.4f | Skirt_vs_Cap=%.4f mm3'
             % (desc, v_rsh, v_csh, v_rjc))
+
+    # 7. GARMIN 45-DEG HELICAL TWIST-LOCK CHECK ON `Joystick Cap Wide Crown` vs `Joystick Cap`!
+    #    Right-hand rotation around +Y (0, 1, 0): (0,1,0) x (1,0,0) = (0,0,-1), so +ang DECREASES theta (CLOCKWISE from front!)
+    #    and -ang INCREASES theta (COUNTER-CLOCKWISE from front!).
+    #    Drop-on is at -46 deg (CCW from locked), then twist CW (-46 -> 0 deg) while drawing +0.50 mm inward (+Y)!
+    y_ax_twist = adsk.core.Vector3D.create(0, 1, 0)
+    p_joy_ax = P(0.0, -28.0, z_joy)
+    for desc, ang_y_deg, dy_w in [
+        ('1. CCW drop-on approach (-46 deg, dy=-4.0)', -46.0, -4.00),
+        ('2. CCW drop-on seated (-46 deg, dy=-0.52)',  -46.0, -0.52),
+        ('3. Mid-helical ramp (-22 deg, dy=-0.28)',    -22.0, -0.28),
+        ('4. End-of-twist click detent (-4.0 deg)',     -4.0, -0.05),
+        ('5. Locked seated (0 deg, dy=0.00)',            0.0,  0.00),
+        ('6. CW hard-stop (+3.5 deg)',                   3.5,  0.00),
+        ('7. Axial pull-off test locked (dy=-0.50)',     0.0, -0.50),
+    ]:
+        twc_t = tbm.copy(twc)
+        if abs(ang_y_deg) > 1e-6:
+            mr = adsk.core.Matrix3D.create()
+            mr.setToRotation(math.radians(ang_y_deg), y_ax_twist, p_joy_ax)
+            tbm.transform(twc_t, mr)
+        if abs(dy_w) > 1e-6:
+            twc_t = _translate_copy(twc_t, 0.0, dy_w, 0.0)
+        v_wc_cap, box_wc_cap = _intersect_info(tjc, twc_t)
+        log('garmin crown twist (%s): vs JoyCap=%.4f mm3 %s' % (desc, v_wc_cap, box_wc_cap))
 
     finish()
