@@ -2,13 +2,17 @@
 # run.py (or tools/fusion_run.ps1) puts this file between prelude.py and each step.
 #
 # Pod frame (mm), same as the ski repo's small round pods:
-#   X = wire axis (-X input, +X output), Y = long axis of the VCA unit,
+#   X = wire axis, Y = long axis of the VCA unit,
 #   Z = up from the skin side; Z = 0 is the bottom of the sewn flange, lying on the shirt.
+#   The VCA's input is on +X (INPUT_SIDE): the opposite of the small pods, whose input is on -X.
+#   v1 had it on -X; the first prints showed the arrow pointing the wrong way.
 # VibraForge STL frame (Mechanical_Design/Vibration_Unit_VCA, y = unit axis, open end at +y) -> pod frame:
 #   X = x - 11,  Y = z - 16,  Z = (RING_FACE_Y - y) - RING_PROUD
 #
 # The helpers marked "v17" are copied from make4all/ski
 # vibraforge-cases/steps/29_vibraforge_v17_tapered_wire_plug.py, where they built the small pods.
+
+INPUT_SIDE = 1.0         # sign of X on the input side: the arrow's tail, the input bar and the base notch
 
 NEW = adsk.fusion.FeatureOperations.NewBodyFeatureOperation
 JOIN = adsk.fusion.FeatureOperations.JoinFeatureOperation
@@ -256,10 +260,11 @@ def sew_hole_edges(b, z):
 
 
 def orientation_notch(c, b, x, y, tag):
+    """v17's sew-orientation notch in the flange edge, on the input side."""
     sk = c.sketches.add(c.xYConstructionPlane)
     sk.name = 'sk %s input notch' % tag
     add_circle(sk, (x, y, 0.0), 2.8)
-    extrude(c, profile_by_area(sk), CUT, '3.0 mm', (0, 0, 1), participants=[b], name='%s -X orientation notch' % tag)
+    extrude(c, profile_by_area(sk), CUT, '3.0 mm', (0, 0, 1), participants=[b], name='%s input-side notch' % tag)
     sk.isLightBulbOn = False
 
 
@@ -332,20 +337,23 @@ def plug_bays_and_channels(c, b, px, py, x_tip, z_bay0, tag, drop_slot_z0=None):
 
 
 def top_marks(c, b, px, py, x_bar0, tag):
-    """1.0 deep inset arrow (-X input -> +X output) and -X input bar on the flat top (v17)."""
+    """1.0 deep inset arrow (input -> output) and input bar on the flat top: v17's marks, with the
+    input on the INPUT_SIDE (v17 and VCA v1: -X; VCA v2: +X)."""
+    s = INPUT_SIDE
     pl_top = offset_plane(c, c.xYConstructionPlane, '%f mm' % Z_TOP, name='pl %s top' % tag)
     sk = c.sketches.add(pl_top)
     sk.name = 'sk %s inset arrow' % tag
     add_poly(sk, [
-        (px - 7.5, py - 1.7, Z_TOP), (px + 1.0, py - 1.7, Z_TOP), (px + 1.0, py - 4.3, Z_TOP),
-        (px + 8.0, py + 0.0, Z_TOP), (px + 1.0, py + 4.3, Z_TOP), (px + 1.0, py + 1.7, Z_TOP),
-        (px - 7.5, py + 1.7, Z_TOP),
+        (px + s * 7.5, py - 1.7, Z_TOP), (px - s * 1.0, py - 1.7, Z_TOP), (px - s * 1.0, py - 4.3, Z_TOP),
+        (px - s * 8.0, py + 0.0, Z_TOP), (px - s * 1.0, py + 4.3, Z_TOP), (px - s * 1.0, py + 1.7, Z_TOP),
+        (px + s * 7.5, py + 1.7, Z_TOP),
     ])
     extrude(c, profile_by_area(sk), CUT, '1.0 mm', (0, 0, -1), participants=[b], name='%s inset arrow' % tag)
     sk.isLightBulbOn = False
     sk = c.sketches.add(pl_top)
     sk.name = 'sk %s inset input bar' % tag
-    add_poly(sk, _rect_xy(px - x_bar0 - 2.2, px - x_bar0, py + PORT_YC - 3.6, py + PORT_YC + 3.6, Z_TOP))
+    x_a, x_b = px + s * x_bar0, px + s * (x_bar0 + 2.2)
+    add_poly(sk, _rect_xy(min(x_a, x_b), max(x_a, x_b), py + PORT_YC - 3.6, py + PORT_YC + 3.6, Z_TOP))
     extrude(c, profile_by_area(sk), CUT, '1.0 mm', (0, 0, -1), participants=[b], name='%s inset input bar' % tag)
     sk.isLightBulbOn = False
 

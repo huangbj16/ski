@@ -1,7 +1,7 @@
 # Step 95 (read-only on the design): export print-ready STLs and an .f3d copy.
 #   stl/vca_<variant>_base.stl  right side up (flange on the bed)
 #   stl/vca_<variant>_cap.stl   upside down (flat top on the bed)
-#   both centred in XY with min Z = 0. --set label=v1 names the .f3d copy in versions/.
+#   both centred in XY with min Z = 0. --set label=v2 adds _v2 to the STL names and writes versions/vca_pod_v2.f3d.
 import struct
 
 FILES = {
@@ -56,7 +56,10 @@ def run(_context: str):
                 continue
             if not b.isLightBulbOn:
                 raise RuntimeError('%s is hidden; a hidden body exports nothing. Turn it on first.' % name)
-            path = os.path.join(folder, FILES[(variant, i)])
+            fname = FILES[(variant, i)]
+            if ARGS.get('label'):
+                fname = fname.replace('.stl', '_%s.stl' % safe_name(ARGS['label']))
+            path = os.path.join(folder, fname)
             if os.path.exists(path):
                 os.remove(path)
             opts = em.createSTLExportOptions(b, path)
@@ -66,7 +69,7 @@ def run(_context: str):
             if not os.path.exists(path):
                 raise RuntimeError('STL export wrote nothing for %s' % name)
             size, n = place_on_bed(path, flip=(i == 1))
-            log('%-22s %6d triangles, %s mm, %s' % (FILES[(variant, i)], n, size,
+            log('%-22s %6d triangles, %s mm, %s' % (fname, n, size,
                                                    'upside down' if i == 1 else 'right side up'))
     label = ARGS.get('label')
     if label:

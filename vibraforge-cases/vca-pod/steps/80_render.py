@@ -20,6 +20,9 @@ def shots():
         out.append(('%s_base_only' % v, [base], (px, py, 2.0), (0.30, -0.55, 0.80), 4.8))
         out.append(('%s_cap_below' % v, [cap], (px, py, 10.0), (0.45, -0.70, -0.75), 4.8))
         out.append(('%s_cap_with_unit_below' % v, [cap, UNIT_REF[v]], (px, py, 8.0), (0.45, -0.70, -0.75), 4.8))
+        if v == 'snap':     # close-ups of the +Y latch: barb in the post window, and the rim gap behind the arm
+            out.append(('snap_latch', [base, cap], (px, py + 24.5, 4.5), (0.30, 1.0, 0.30), 2.4, 5.5))
+            out.append(('snap_base_rim_gap', [base], (px, py + 22.0, 3.0), (0.35, -0.55, 0.75), 2.6, 6.0))
     return out
 
 
@@ -32,13 +35,14 @@ def run(_context: str):
     before = {o.fullPathName: o.isLightBulbOn for o in occs}
     cam0 = vp.camera
     try:
-        for name, show, tgt, d, ext in shots():
+        for shot in shots():
+            name, show, tgt, d, ext = shot[:5]
+            dist = shot[5] if len(shot) > 5 else 16.0     # cm; with a perspective camera this sets the zoom
             if want and name not in want:
                 continue
             for o in occs:
                 o.isLightBulbOn = o.component.name in show
             n = math.sqrt(sum(c * c for c in d))
-            dist = 16.0                                   # cm
             cam = vp.camera
             cam.cameraType = adsk.core.CameraTypes.PerspectiveCameraType
             cam.isSmoothTransition = False

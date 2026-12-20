@@ -1,11 +1,13 @@
 # Step 10: VCA pod, variant A "squeeze-release snap" (rectangular), built at the origin.
 #   VCA Snap Base (sewn to the shirt): 47.2 x 57.2 x 2.0 flange, 12x Ø2.8 sew holes, 30.6 x 40.6 window the
 #     VCA ring (with its retaining lips) passes through, 1.6 locating rim to Z 4.5, and two end posts with a
-#     9.8 x 2.05 window each. Prints right side up, no supports (the post windows are short bridges).
+#     9.8 x 2.05 window each, and a gap in the rim inside each post for the arm to flex into. Prints right
+#     side up, no supports (the post windows are short bridges).
 #   VCA Snap Cap: holds the unit (back cap against the ceiling, ring face 1.0 below the flange bottom), JST
 #     plug bays and v17 dovetail wire channels in both ears, and two 10 mm squeeze arms at the +-Y ends whose
-#     outward barbs click into the post windows. Squeeze both ends (about 0.3 mm each) to release, lift off.
-#     Prints upside down; the only overhang is each barb's 0.65 mm catch face.
+#     outward barbs click into the post windows. Squeeze both arms (about 0.65 mm each, pressed above the
+#     posts) to release, lift off. Prints upside down; the only overhang is each barb's 1.3 mm catch face.
+# v2: barb 1.3 deep (v1: 0.65, which hooked only 0.45 into the 2.0 post: too little in print), rim gaps.
 
 SB_FLANGE = (47.2, 57.2, 9.0)        # w, l, corner R
 SB_WIN = (30.6, 40.6, 5.05)          # the 30 x 40 R4.75 ring bead offset 0.3 all round
@@ -23,7 +25,11 @@ SC_EAR = (20.0, 16.0, 13.8, 3.2)     # centre |X|, w, h, R  -> ears X 12..28
 SC_EAR_BOT = 3.2 + DT_DZ             # v17 ear bottom raised with the channel
 SC_X_TIP = 28.0
 ARM_HX, SLOT_HX, GAP_Y0, ARM_Y0, ARM_Y1, ARM_ROOT = 5.0, 5.8, 20.9, 22.9, 24.1, 16.0
-BARB_HX, BARB_TIP, BARB_Z0, BARB_Z1 = 4.5, 24.75, 2.35, 4.3
+BARB_DEPTH = 1.3                     # v1 0.65; hooks BARB_TIP - POST_Y0 = 1.1 into the post (v1 0.45)
+BARB_HX, BARB_TIP, BARB_Z0, BARB_Z1 = 4.5, ARM_Y1 + BARB_DEPTH, 2.35, 4.3
+# Gap in the base rim inside each post: going on and off, the arm bends in by the hook depth (1.35 at its
+# bottom end), past the rim's outer face (Y 21.9, 1.0 inside the arm). The rim stays at the corners and sides.
+RIM_GAP_HX = SLOT_HX + 0.5
 
 
 def build_snap_base(px, py):
@@ -65,7 +71,7 @@ def build_snap_base(px, py):
                 PWIN_Z0, PWIN_Z1, '%s post window %s' % (tag, lab))
 
     sew_holes(c, b, [(px + hx, py + hy) for (hx, hy) in SB_HOLES], tag)
-    orientation_notch(c, b, px - SB_FLANGE[0] / 2.0, py, tag)
+    orientation_notch(c, b, px + INPUT_SIDE * SB_FLANGE[0] / 2.0, py, tag)
 
     _add_chamfer(c, sew_hole_edges(b, 0.0), '0.6 mm', '%s sew hole bottom chamfer' % tag)
     _add_fillet(c, sew_hole_edges(b, FLANGE_T), '0.6 mm', '%s sew hole top fillet' % tag)
@@ -96,6 +102,10 @@ def build_snap_base(px, py):
     def post_inner_top(e, lo, hi):
         return at_z(lo, hi, POST_TOP) and abs(abs(lo[1] - py) - POST_Y0) < 0.05 and abs(abs(hi[1] - py) - POST_Y0) < 0.05
     _add_chamfer(c, edges_where(b, post_inner_top), '0.8 mm', '%s post lead-in chamfer' % tag)
+
+    for sy, lab in ((1.0, 'posY'), (-1.0, 'negY')):
+        box_cut(c, b, px - RIM_GAP_HX, px + RIM_GAP_HX, py + sy * (SB_WIN[1] / 2.0 - 0.5),
+                py + sy * (SB_RIM[1] / 2.0 + 0.5), FLANGE_T, SB_RIM_TOP + 0.5, '%s rim gap for arm %s' % (tag, lab))
     return b
 
 

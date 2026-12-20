@@ -1,5 +1,5 @@
 # Step 20: VCA pod, variant B "round twist-lock", the small pods' v15-v17 Garmin twist scaled up, built at X = TWIST_PX.
-#   VCA Twist Base (sewn): Ø69.0 x 2.0 flange, 12x Ø2.8 sew holes on R31.7, -X notch, 2 scalloped grip tabs at
+#   VCA Twist Base (sewn): Ø69.0 x 2.0 flange, 12x Ø2.8 sew holes on R31.7, input-side notch, 2 scalloped grip tabs at
 #     +-Y, Ø47.0 open bore (the 30 x 40 ring turns inside it), rim R25.9 to Z 5.55 with the v17 helical lugs
 #     (68-110 / 248-290 deg, pitch 5.6), hard stops, detent beads and centring pads at the same angles.
 #   VCA Twist Cap: Ø60.0 drum, skirt R27.75 with the v17 helical hooks (70-108 / 250-288 deg), unit pocket,
@@ -46,7 +46,7 @@ def build_twist_base(px, py):
         a = math.radians(15.0 + i * 360.0 / TB_SEW_N)
         holes.append((px + TB_SEW_R * math.cos(a), py + TB_SEW_R * math.sin(a)))
     sew_holes(c, b, holes, tag)
-    orientation_notch(c, b, px - TB_FLANGE_R, py, tag)
+    orientation_notch(c, b, px + INPUT_SIDE * TB_FLANGE_R, py, tag)
     _add_chamfer(c, sew_hole_edges(b, 0.0), '0.6 mm', '%s sew hole bottom chamfer' % tag)
     _add_fillet(c, sew_hole_edges(b, FLANGE_T), '0.6 mm', '%s sew hole top fillet' % tag)
     _add_fillet(c, edges_where(b, lambda e, lo, hi: at_z(lo, hi, FLANGE_T) and is_round(e)
