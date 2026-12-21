@@ -1,5 +1,5 @@
 # Step 96: save the open document to a Fusion cloud project for the first time.
-#   --set project="Your Fusion project" --set name=20261220_vca_shirt_pod
+#   --set project="Your Fusion project" --set name=20261220_vca_shirt_pod [--set description="..."]
 # Refuses if the document is already saved or the project already holds a file with that name.
 import time
 
@@ -23,7 +23,8 @@ def run(_context: str):
     for j in range(folder.dataFiles.count):
         if folder.dataFiles.item(j).name == name:
             raise RuntimeError('%r already holds a file named %r' % (proj_name, name))
-    ok = doc.saveAs(name, folder, 'VCA big-motor shirt pod, snap (A) and twist (B) variants, v1', '')
+    desc = ARGS.get('description', 'VCA big-motor shirt pod, snap (A) and twist (B) variants')
+    ok = doc.saveAs(name, folder, desc, '')
     log('saveAs returned', ok)
     t0 = time.time()
     while time.time() - t0 < 120:

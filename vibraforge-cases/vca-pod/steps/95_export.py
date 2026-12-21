@@ -1,13 +1,20 @@
 # Step 95 (read-only on the design): export print-ready STLs and an .f3d copy.
 #   stl/vca_<variant>_base.stl  right side up (flange on the bed)
 #   stl/vca_<variant>_cap.stl   upside down (flat top on the bed)
-#   both centred in XY with min Z = 0. --set label=v2 adds _v2 to the STL names and writes versions/vca_pod_v2.f3d.
+#   stl/vca_twist_coupon_base.stl, stl/vca_twist_coupon_cap_d0.10.stl ...  the step-25 test coupons, same way up
+#   all centred in XY with min Z = 0. --set label=v2 adds _v2 to the STL names and writes versions/vca_pod_v2.f3d.
 import struct
 
-FILES = {
-    ('snap', 0): 'vca_snap_base.stl', ('snap', 1): 'vca_snap_cap.stl',
-    ('twist', 0): 'vca_twist_base.stl', ('twist', 1): 'vca_twist_cap.stl',
-}
+
+def exports():
+    """(body name, file name, upside down)"""
+    out = []
+    for v in VARIANT_ORIGIN:
+        base, cap = VARIANT_BODIES[v]
+        out += [(base, 'vca_%s_base.stl' % v, False), (cap, 'vca_%s_cap.stl' % v, True)]
+    out.append((CPN_BASE, 'vca_twist_coupon_base.stl', False))
+    out += [(cpn_cap_name(d), 'vca_twist_coupon_cap_d%.2f.stl' % d, True) for d in CPN_DELTAS]
+    return out
 
 
 def flip_x180(v):
@@ -47,30 +54,27 @@ def place_on_bed(path, flip):
 def run(_context: str):
     folder = out_dir('stl')
     em = design.exportManager
-    for variant in VARIANT_ORIGIN:
-        for i, name in enumerate(VARIANT_BODIES[variant]):
-            try:
-                b = body(name, name)
-            except RuntimeError:
-                log('skip %s (not built)' % name)
-                continue
-            if not b.isLightBulbOn:
-                raise RuntimeError('%s is hidden; a hidden body exports nothing. Turn it on first.' % name)
-            fname = FILES[(variant, i)]
-            if ARGS.get('label'):
-                fname = fname.replace('.stl', '_%s.stl' % safe_name(ARGS['label']))
-            path = os.path.join(folder, fname)
-            if os.path.exists(path):
-                os.remove(path)
-            opts = em.createSTLExportOptions(b, path)
-            opts.meshRefinement = adsk.fusion.MeshRefinementSettings.MeshRefinementHigh
-            opts.isBinaryFormat = True
-            em.execute(opts)
-            if not os.path.exists(path):
-                raise RuntimeError('STL export wrote nothing for %s' % name)
-            size, n = place_on_bed(path, flip=(i == 1))
-            log('%-22s %6d triangles, %s mm, %s' % (fname, n, size,
-                                                   'upside down' if i == 1 else 'right side up'))
+    for name, fname, flip in exports():
+        try:
+            b = body(name, name)
+        except RuntimeError:
+            log('skip %s (not built)' % name)
+            continue
+        if not b.isLightBulbOn:
+            raise RuntimeError('%s is hidden; a hidden body exports nothing. Turn it on first.' % name)
+        if ARGS.get('label'):
+            fname = fname.replace('.stl', '_%s.stl' % safe_name(ARGS['label']))
+        path = os.path.join(folder, fname)
+        if os.path.exists(path):
+            os.remove(path)
+        opts = em.createSTLExportOptions(b, path)
+        opts.meshRefinement = adsk.fusion.MeshRefinementSettings.MeshRefinementHigh
+        opts.isBinaryFormat = True
+        em.execute(opts)
+        if not os.path.exists(path):
+            raise RuntimeError('STL export wrote nothing for %s' % name)
+        size, n = place_on_bed(path, flip=flip)
+        log('%-36s %6d triangles, %s mm, %s' % (fname, n, size, 'upside down' if flip else 'right side up'))
     label = ARGS.get('label')
     if label:
         vpath = os.path.join(out_dir('versions'), 'vca_pod_%s.f3d' % safe_name(label))

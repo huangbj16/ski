@@ -8,6 +8,7 @@
 #     outward barbs click into the post windows. Squeeze both arms (about 0.65 mm each, pressed above the
 #     posts) to release, lift off. Prints upside down; the only overhang is each barb's 1.3 mm catch face.
 # v2: barb 1.3 deep (v1: 0.65, which hooked only 0.45 into the 2.0 post: too little in print), rim gaps.
+# v3: 1.7 lower (the back cap is now pushed into the enclosure, see BACK_PUSH); arms hang from Z 15.5.
 
 SB_FLANGE = (47.2, 57.2, 9.0)        # w, l, corner R
 SB_WIN = (30.6, 40.6, 5.05)          # the 30 x 40 R4.75 ring bead offset 0.3 all round
@@ -24,7 +25,8 @@ SC_BORE_TOP = 5.0
 SC_EAR = (20.0, 16.0, 13.8, 3.2)     # centre |X|, w, h, R  -> ears X 12..28
 SC_EAR_BOT = 3.2 + DT_DZ             # v17 ear bottom raised with the channel
 SC_X_TIP = 28.0
-ARM_HX, SLOT_HX, GAP_Y0, ARM_Y0, ARM_Y1, ARM_ROOT = 5.0, 5.8, 20.9, 22.9, 24.1, 16.0
+ARM_HX, SLOT_HX, GAP_Y0, ARM_Y0, ARM_Y1 = 5.0, 5.8, 20.9, 22.9, 24.1
+ARM_ROOT = SNAP_ARM_ROOT          # 15.5 (v2: 16.0, with the cap 1.7 taller)
 BARB_DEPTH = 1.3                     # v1 0.65; hooks BARB_TIP - POST_Y0 = 1.1 into the post (v1 0.45)
 BARB_HX, BARB_TIP, BARB_Z0, BARB_Z1 = 4.5, ARM_Y1 + BARB_DEPTH, 2.35, 4.3
 # Gap in the base rim inside each post: going on and off, the arm bends in by the hook depth (1.35 at its

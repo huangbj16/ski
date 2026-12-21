@@ -1,22 +1,19 @@
-# Step 20: VCA pod, variant B "round twist-lock", the small pods' v15-v17 Garmin twist scaled up, built at X = TWIST_PX.
-#   VCA Twist Base (sewn): Ø69.0 x 2.0 flange, 12x Ø2.8 sew holes on R31.7, input-side notch, 2 scalloped grip tabs at
-#     +-Y, Ø47.0 open bore (the 30 x 40 ring turns inside it), rim R25.9 to Z 5.55 with the v17 helical lugs
-#     (68-110 / 248-290 deg, pitch 5.6), hard stops, detent beads and centring pads at the same angles.
-#   VCA Twist Cap: Ø60.0 drum, skirt R27.75 with the v17 helical hooks (70-108 / 250-288 deg), unit pocket,
-#     plug bays and v17 dovetail wire channels exiting at +-X, wire drop slots, inset arrow.
-#   Same use as the small pods: drop the cap on, twist 48 deg CW to lock, 48 deg CCW to release.
-#   Base prints right side up, cap upside down, no supports.
+# Step 20: VCA pod, variant B "round twist-lock" (the small pods' v15-v17 Garmin twist, scaled), built at the
+# twist origin. The joint itself (cone seat, helical lugs and hooks, stops, detents, pads) comes from _common.py,
+# where the step-25 test coupons get the same code.
+#   VCA Twist Base (sewn): Ø61.4 x 2.0 flange, 12x Ø2.8 sew holes on R27.9, input-side notch, 2 scalloped grip
+#     tabs at +-Y, Ø46.7 bore the ring's bead turns in; above it a 45 deg cone foot and a 1.6 rim (R21.62..23.22,
+#     top Z 7.2) with 2 helical lugs (68-108 / 248-288 deg), hard stops, round detent pins and centring pads.
+#   VCA Twist Cap: Ø52.4 drum (v2: Ø60.0), skirt R24.62..26.22 with a 45 deg seat chamfer and 2 helical hooks
+#     (70-108 / 250-288 deg at lock), unit pocket, plug bays, v17 dovetail wire channels in 2 small ears at +-X
+#     (tip at X 26.5), wire drop slots, inset arrow.
+#   Drop the cap on, twist 48 deg CW to lock (the hooks wedge down onto the seat over the last few degrees, then
+#   click past the detents), 48 deg CCW to release. Base prints right side up, cap upside down, no supports.
+# v3: tight in Z, XY and rotation (see the twist-lock notes in _common.py), 7.6 smaller, 1.7 lower.
 
-TB_BORE_R = 23.5          # the ring's bead corner reaches R23.11
-TB_RIM_R = TB_BORE_R + 2.4
-TB_LUG_R = TB_RIM_R + 1.7
-TB_RIM_TOP = 5.55
-TC_R_IN = TB_LUG_R + 0.15
-TC_HOOK_IN = TB_RIM_R + 0.15
-TC_R_OUT = TC_R_IN + 2.25
-TC_SKIRT_TOP = 5.95
-TC_X_TIP = math.sqrt(TC_R_OUT ** 2 - (PORT_YC - JST_W / 2.0 - 0.9) ** 2) - 0.1   # drum surface at the channel edge
-TB_SEW_R, TB_SEW_N = TC_R_OUT + 1.7, 12          # holes clear outside the cap skirt, as v17
+TC_X_TIP = 26.5           # wire plug face: plug bays end at 19.6 (6.4 past the enclosure wall)
+TC_EAR = dict(x0=20.0, hw=4.4, rc=1.5, z0=6.0)   # ears carry the channel past the drum (R26.22) to TC_X_TIP
+TB_SEW_R, TB_SEW_N = TW_R_OUT + 1.7, 12          # holes clear outside the cap, as v17
 TB_FLANGE_R = TB_SEW_R + 2.8
 TB_TAB_RC, TB_TAB_W, TB_TAB_H, TB_TAB_T = TB_FLANGE_R + 1.4, 16.0, 6.4, 2.4
 
@@ -25,7 +22,6 @@ def build_twist_base(px, py):
     tag = 'twist base'
     c = new_comp('VCA Twist Base')
     xy = c.xYConstructionPlane
-    r_rim, r_lug = TB_RIM_R, TB_LUG_R
 
     sk = c.sketches.add(xy)
     sk.name = 'sk %s flange' % tag
@@ -33,12 +29,6 @@ def build_twist_base(px, py):
     f = extrude(c, profile_by_area(sk), NEW, '%f mm' % FLANGE_T, (0, 0, 1), name='%s sewing flange' % tag)
     b = f.bodies.item(0)
     b.name = 'VCA Twist Base'
-    sk.isLightBulbOn = False
-
-    sk = c.sketches.add(xy)
-    sk.name = 'sk %s rim' % tag
-    add_circle(sk, (px, py, 0.0), r_rim * 2.0)
-    extrude(c, profile_by_area(sk), JOIN, '%f mm' % TB_RIM_TOP, (0, 0, 1), participants=[b], name='%s rim' % tag)
     sk.isLightBulbOn = False
 
     holes = []
@@ -74,64 +64,45 @@ def build_twist_base(px, py):
 
     sk = c.sketches.add(xy)
     sk.name = 'sk %s open bore' % tag
-    add_circle(sk, (px, py, 0.0), TB_BORE_R * 2.0)
-    extrude(c, profile_by_area(sk), CUT, '%f mm' % (TB_RIM_TOP + 0.5), (0, 0, 1), participants=[b],
-            name='%s open bore' % tag)
+    add_circle(sk, (px, py, 0.0), TW_R_BORE * 2.0)
+    extrude(c, profile_by_area(sk), CUT, '%f mm' % FLANGE_T, (0, 0, 1), participants=[b], name='%s open bore' % tag)
     sk.isLightBulbOn = False
     _add_chamfer(c, edges_where(b, lambda e, lo, hi: at_z(lo, hi, 0.0) and is_round(e)
-                                and abs(e.geometry.radius / MM - TB_BORE_R) < 0.08),
+                                and abs(e.geometry.radius / MM - TW_R_BORE) < 0.08),
                  '0.3 mm', '%s bore bottom chamfer' % tag)
 
-    lug_poly = [(r_rim - 0.60, 2.50), (r_rim, 2.50), (r_lug, 4.20), (r_lug, 4.90), (r_rim - 0.60, 4.90)]
-    for th0, lab in ((68.0, 'posY'), (248.0, 'negY')):
-        _sweep_helical_arc_lug(c, b, px, py, r_rim, th0, 42.0, 2.50, PITCH, lug_poly,
-                               '%s helical lug %s' % (tag, lab), '%s hlug %s' % (tag, lab))
-
-    def sectors(theta, half, r1, z1, what):
-        pl, axis = _make_radial_plane(c, px, py, theta, 'pl %s %s' % (tag, what))
-        ux, uy = math.cos(math.radians(theta)), math.sin(math.radians(theta))
-        for sgn, lab in ((1.0, 'a'), (-1.0, 'b')):
-            pts = [(px + sgn * r * ux, py + sgn * r * uy, z) for (r, z) in
-                   ((r_rim - 0.60, FLANGE_T - 0.2), (r1, FLANGE_T - 0.2), (r1, z1), (r_rim - 0.60, z1))]
-            _revolve_sector_on_plane(c, b, pl, axis, pts, half, '%s %s %s' % (tag, what, lab),
-                                     'sk %s %s %s' % (tag, what, lab))
-
-    sectors(65.5, 2.5, r_lug, 4.90, 'hard stop')
-    sectors(112.5, 2.2, r_rim + 0.40, 3.50, 'detent bead')
-    sectors(34.0, 4.0, r_lug, 5.40, 'centring pad')
+    twist_base_joint(c, b, px, py, tag)
     return b
 
 
 def build_twist_cap(px, py):
     tag = 'twist cap'
     c = new_comp('VCA Twist Cap')
-    pl_b = zplane(c, Z_SKIRT_BOT, 'pl %s skirt' % tag)
+    pl_b = zplane(c, TW_Z_SB, 'pl %s bottom' % tag)
 
     sk = c.sketches.add(pl_b)
     sk.name = 'sk %s drum' % tag
-    add_circle(sk, (px, py, Z_SKIRT_BOT), TC_R_OUT * 2.0)
-    f = extrude(c, profile_by_area(sk), NEW, '%f mm' % (Z_TOP - Z_SKIRT_BOT), (0, 0, 1), name='%s drum' % tag)
+    add_circle(sk, (px, py, TW_Z_SB), TW_R_OUT * 2.0)
+    f = extrude(c, profile_by_area(sk), NEW, '%f mm' % (Z_TOP - TW_Z_SB), (0, 0, 1), name='%s drum' % tag)
     b = f.bodies.item(0)
     b.name = 'VCA Twist Cap'
     sk.isLightBulbOn = False
+
+    pl_e = zplane(c, TC_EAR['z0'], 'pl %s ear bot' % tag)
+    for lab, sx in (('in', -1.0), ('out', 1.0)):
+        sk = c.sketches.add(pl_e)
+        sk.name = 'sk %s wire ear %s' % (tag, lab)
+        x0, x1 = px + sx * TC_EAR['x0'], px + sx * TC_X_TIP
+        prof = _add_rounded_rect_xy(sk, (x0 + x1) / 2.0, py + PORT_YC, abs(x1 - x0), 2.0 * TC_EAR['hw'],
+                                    TC_EAR['rc'], TC_EAR['z0'])
+        extrude(c, prof, JOIN, '%f mm' % (Z_TOP - TC_EAR['z0']), (0, 0, 1), participants=[b],
+                name='%s wire ear %s' % (tag, lab))
+        sk.isLightBulbOn = False
     top_chamfer(c, b, tag)
 
-    sk = c.sketches.add(pl_b)
-    sk.name = 'sk %s skirt bore' % tag
-    add_circle(sk, (px, py, Z_SKIRT_BOT), TC_R_IN * 2.0)
-    extrude(c, profile_by_area(sk), CUT, '%f mm' % (TC_SKIRT_TOP - Z_SKIRT_BOT), (0, 0, 1), participants=[b],
-            name='%s bayonet skirt bore' % tag)
-    sk.isLightBulbOn = False
-
-    cap_pocket(c, b, px, py, TC_SKIRT_TOP, tag)
-    plug_bays_and_channels(c, b, px, py, TC_X_TIP, TC_SKIRT_TOP - 0.05, tag, drop_slot_z0=Z_SKIRT_BOT)
-
-    hook_poly = [(TC_R_IN + 0.60, Z_SKIRT_BOT), (TC_HOOK_IN, Z_SKIRT_BOT), (TC_HOOK_IN, 2.64),
-                 (TC_R_IN, 4.34), (TC_R_IN + 0.60, 4.34)]
-    for th0, lab in ((70.0, 'posY'), (250.0, 'negY')):
-        _sweep_helical_arc_lug(c, b, px, py, TC_R_IN, th0, 38.0, Z_SKIRT_BOT, PITCH, hook_poly,
-                               '%s helical hook %s' % (tag, lab), '%s hhk %s' % (tag, lab))
-
+    twist_cap_skirt(c, b, px, py, TW_DELTA, TW_Z_CAPFLOOR, tag)
+    cap_pocket(c, b, px, py, TW_Z_CAPFLOOR, tag)
+    plug_bays_and_channels(c, b, px, py, TC_X_TIP, TW_Z_CAPFLOOR - 0.05, tag, drop_slot_z0=TW_Z_SB)
     top_marks(c, b, px, py, TC_X_TIP - 5.5, tag)
     return b
 
@@ -147,6 +118,10 @@ def run(_context: str):
             if any(c.name == n for c in design.allComponents):
                 raise RuntimeError('%s already exists in this design' % n)
         px, py = VARIANT_ORIGIN['twist']
+        log('twist lock: bore R%.2f, rim R%.2f..%.2f top %.2f, lugs to R%.2f, skirt R%.2f..%.2f, seat cone from '
+            '(R%.2f, Z%.2f), hooks Z%.2f + delta %.2f, stop at %.2f deg, detent at %.2f deg, cap floor %.2f' % (
+                TW_R_BORE, TW_R_RI, TW_R_RO, TW_RIM_TOP, TW_R_LUG, TW_R_SI, TW_R_OUT, TW_R_FOOT, TW_Z_FOOT,
+                TW_Z_HOOK, TW_DELTA, TW_STOP_TH1, TW_BEAD_TH, TW_Z_CAPFLOOR))
         bb = build_twist_base(px, py)
         bc = build_twist_cap(px, py)
         for b in (bb, bc):

@@ -1,17 +1,21 @@
 # Handoff: VCA (big-motor) shirt pods
 
-**Status:** v2 (2026-12-20). Two fixes after the first prints of v1:
-- The arrow on the cap pointed the wrong way. It is reversed, with the input bar and the base notch.
-- The snap barbs were too small to hook into the post windows. They are now twice as deep.
+**Status:** v3 (2026-12-21). Three fixes after printing v2, then two changes after printing the v3 test coupons:
+- **The caps were 1.7 mm too tall.** The back cap (`Cap.stl`) is exported 1.7 mm above where it sits once pushed into the enclosure, and v1/v2 built the caps around it as exported. Both caps are now 1.7 mm lower (top at Z 17.2).
+- **The twist lock was loose in every direction** (up/down, sideways, and a little in rotation). It now seats on a 45° cone, the hooks wedge it down onto that cone, and the hooks lock 0.1 mm from a hard stop on one side and a detent on the other.
+- **The round variant was much bigger than the unit.** The cap is now Ø52.4 mm (v2: Ø60.0) and the base flange Ø61.4 mm (v2: Ø69.0).
+- **Preload 0.3 mm:** the coupon with 4 dots (`TW_DELTA` 0.3) fitted best, so the full twist cap now uses it (the first v3 export used 0.1).
+- **Open arrow over the status LED:** the whole arrow is cut through the cap's roof, so the board's LED shows through it. The arrow is still centred left-right (X), but sits 5.4 mm toward +Y, on the LED's line. The LED is under the junction of shaft and head. This is on both caps.
 
-v2 hasn't been printed yet.
+The coupons have been printed and tested; the full v3 parts have not.
 
-**What to reprint:**
+**What to print:**
 
-| Variant | Reprint | Why |
+| Variant | Print | Why |
 |---|---|---|
-| Snap | Cap **and** base | The base now has a gap in its rim for the arm to flex into. A v2 cap's arm jams on a v1 base's rim. |
-| Twist | Cap only | The v1 twist base is the v2 base turned 180°; only the notch moved. Its notch now marks the output side. |
+| Twist | Base **and** cap | All-new joint; the cap has `TW_DELTA` 0.3, as coupon 4 |
+| Snap | Cap only | 1.7 mm lower, open arrow. The snap base is unchanged from v2 |
+| Twist coupons | Done: `vca_twist_coupon_base_v3.stl` and `vca_twist_coupon_cap_d*_v3.stl`, unchanged | Coupon 4 (0.3) chosen |
 
 **Goal:** bring the large VibraForge VCA vibration unit in line with the final small round pods (`../` v15–v17). A PETG ring is sewn to the outside of the base-layer shirt, and a cap holds the unit with its cables still plugged in. The cap comes off for washing.
 
@@ -23,13 +27,14 @@ There are two latch options to compare:
 |---|---|
 | ![snap](images/snap_assembled.jpg) | ![twist](images/twist_assembled.jpg) |
 | ![snap cap from below](images/snap_cap_with_unit_below.jpg) | ![twist cap from below](images/twist_cap_below.jpg) |
-| ![snap latch close-up](images/snap_latch.jpg) | |
+| ![snap latch close-up](images/snap_latch.jpg) | ![twist base joint](images/twist_base_joint.jpg) |
+| ![snap cap from above, LED in green](images/snap_led_window.jpg) | ![twist cap from above, LED in green](images/twist_led_window.jpg) |
 
 | | A: snap (`steps/10_snap_variant.py`) | B: twist (`steps/20_twist_variant.py`) |
 |---|---|---|
-| Sewn base | 47.2 × 57.2 × 2.0 mm flange, 12× Ø2.8 sew holes, 30.6 × 40.6 mm ring window, 1.6 mm locating rim to Z 4.5 with a 12.6 mm gap inside each post, 2 end posts with a 9.8 × 2.05 mm window each; 3,194 mm³ / 4.1 g | Ø69.0 × 2.0 mm flange, 12× Ø2.8 sew holes on R31.7, 2 scalloped grip tabs, Ø47.0 mm open bore, v17 helical lugs, hard stops, detent beads and centring pads; 5,646 mm³ / 7.2 g |
-| Cap | 38.2 × 48.2 mm body, wire ears to ±28 mm, barbs to ±25.4 mm, 16.75 mm tall; 13,928 mm³ / 17.7 g | Ø60.0 mm drum, 16.75 mm tall; 25,387 mm³ / 32.2 g |
-| On / off | Press down until both ends click / squeeze both arms about 0.65 mm, just above the posts, and lift | Drop on, twist 48° CW / 48° CCW and lift, as on the small pods |
+| Sewn base | 47.2 × 57.2 × 2.0 mm flange, 12× Ø2.8 sew holes, 30.6 × 40.6 mm ring window, 1.6 mm locating rim to Z 4.5 with a 12.6 mm gap inside each post, 2 end posts with a 9.8 × 2.05 mm window each; 3,194 mm³ / 4.1 g | Ø61.4 × 2.0 mm flange, 12× Ø2.8 sew holes on R27.9, 2 scalloped grip tabs, Ø46.7 mm bore, 45° cone foot and 1.6 mm rim to Z 7.2 with helical lugs, hard stops, detent pins and centring pads; 4,117 mm³ / 5.2 g |
+| Cap | 38.2 × 48.2 mm body, wire ears to ±28 mm, barbs to ±25.4 mm, 15.05 mm tall; 12,189 mm³ / 15.5 g | Ø52.4 mm drum, wire ears to X ±26.5 mm, 15.0 mm tall; 13,340 mm³ / 16.9 g (v2: 25,387 / 32.2 g) |
+| On / off | Press down until both ends click / squeeze both arms about 0.65 mm, just above the posts, and lift | Drop on, twist 48° CW (it gets stiff over the last 20° or so, then clicks) / 48° CCW and lift |
 | Print | Base right side up, cap upside down; no supports | Same |
 
 ## Shared design
@@ -37,41 +42,97 @@ There are two latch options to compare:
 - **The unit:**
   - VibraForge `Mechanical_Design/Vibration_Unit_VCA` `Enclosure.stl` and `Cap.stl`.
   - The VCA ring, with 0.4 mm retaining lips on its short edges so the actuator can't pop out of the open end (`reference/`).
+  - **The back cap is pushed in (v3):** `Cap.stl` is a 1.0 mm plate on a 2.0 mm plug. As exported, the plate sits 1.7 mm above the enclosure's top edge; pushed in, it rests on it (`BACK_PUSH` in `steps/_common.py`). Steps 05 and 90 move the back cap mesh down 1.7 mm.
 - **Ring position:** the ring face sits **1.0 mm below the flange bottom**, pressing into the shirt.
-  - Set by the cap's ceiling: the unit's back cap sits 0.10 mm under it.
-  - The ring passes through the base with 0.3 mm clearance on the snap and 0.39 mm on the twist. The base does not touch it.
+  - Set by the cap's ceiling (Z 15.0): the pushed-in back cap sits 0.10 mm under it.
+  - The ring passes through the base with 0.3 mm clearance on the snap and 0.25 mm on the twist (its bead corners turn in the bore). The base does not touch it.
 - **Holding the unit:** four Ø0.9 grip ribs on the long pocket walls, 0.06 mm clear of the enclosure (v17 used 0.055 mm), keep the unit in the cap when the cap is lifted off.
 - **Cables:**
   - The enclosure's JST windows on both long walls lead into open-bottom 8.0 mm plug bays.
   - The v17 45° dovetail wire channels are raised to the VCA port height, so the unchanged `pod_wire_plug.stl` (v17) locks the wires in both caps.
 - **Orientation:** the VCA's input is on **+X** (`INPUT_SIDE` in `steps/_common.py`), the opposite side from the small pods. v1 copied the small pods' −X; the first prints showed the arrow backwards.
   - The inset arrow on the cap top points from the input (+X) to the output (−X).
+  - **v3:** the whole arrow (8.5 × 3.4 mm shaft, 7.0 × 8.6 mm head) is a window through the 2.2 mm roof (`top_marks`).
+    - It spans X −7.75..+7.75, centred left-right as before, but its centre line moved from Y 0 to Y +5.44, the LED's line (`arrow_origin`).
+    - The LED (X +0.38) sits under the junction of shaft and head.
+    - The input bar is still a 1.0 mm inset.
   - An inset input bar sits on the +X ear.
   - The base has a notch on the +X flange edge: line it up with the input bar.
+- **Status LED (v3):** the VCA board's one RGB NeoPixel (5050, U3) faces up, about 2.5 mm under the back cap's 1.0 mm plate.
+  - From `Board_VCA_CPL.csv` in the VibraForge repo, with the board turned so its RX (input) connector is on +X, as `INPUT_SIDE` says. The other way round it would not fit past the enclosure's corner posts.
+  - That puts the LED at X +0.38, Y +5.44 (`LED_X`, `LED_Y`). This is inferred from the files, not measured on a unit.
+  - The back cap has no hole there, so the LED shows through its 1.0 mm plate: a light or translucent back cap shows it best.
 - **Allergy rule kept:** 100% PETG, no TPU, silicone or adhesive. The sew holes have a 0.6 mm chamfer below and a 0.6 mm fillet on top, and the flange edge a 0.7 mm fillet.
-- **Pod frame:** X = wire axis, Y = the unit's long axis, Z = up from the shirt (Z 0 = flange bottom). From the VibraForge STL frame: `X = x − 11`, `Y = z − 16`, `Z = 6.6 − y`.
+- **Pod frame:** X = wire axis, Y = the unit's long axis, Z = up from the shirt (Z 0 = flange bottom). From the VibraForge STL frame: `X = x − 11`, `Y = z − 16`, `Z = 6.6 − y` (back cap: 1.7 lower).
 
 ## A: snap details
 
-- **Squeeze arms:** at each ±Y end a U-cut frees a 10 × 1.2 mm arm hanging 13.85 mm from the roof. Its barb clicks into the base post's window (a bridge, printed without support).
+- **Squeeze arms:** at each ±Y end a U-cut frees a 10 × 1.2 mm arm hanging from Z 15.5 (`SNAP_ARM_ROOT`, 1.7 mm under the top) down to Z 2.15. Its barb clicks into the base post's window (a bridge, printed without support).
 - **Barb (v2):** 1.3 mm deep (`BARB_DEPTH`), so it reaches 1.08 mm past the post's inner face (measured from the solids).
   - v1's 0.65 mm barb reached only 0.45 mm past it, because the arm stands 0.2 mm inside the post. That was too little to hold once printed.
-- **Bending:** going on and off, the arm bends in 1.08 mm at the barb and 1.33 mm at its end.
-  - Outer-fibre strain is about 1.4% (estimate, simple cantilever; v1 was about 0.6%).
+- **Bending:** going on and off, the arm bends in 1.08 mm at the barb and 1.34 mm at its end.
+  - Outer-fibre strain is about 1.5% (estimate, simple cantilever; v2 1.4% with its 0.5 mm longer arm, v1 about 0.6%).
   - Pressing about 0.65 mm just above the post releases it.
-- **Rim gap (v2):** bent in, the arm reaches |Y| 21.57, past the rim's outer face at 21.9. So the base rim has a 12.6 mm gap inside each post (`RIM_GAP_HX`). The rim stays at the corners and along the sides, which still locate the cap.
-- **Risk:** the arms bend across the print layers, which is PETG's weak direction, and v2 bends them more than twice as far as v1. They are the part most likely to crack over many wash cycles. If they do:
-  - try a 1.0 mm `BARB_DEPTH`, which hooks 0.8 mm and gives about 1.0% strain;
+- **Rim gap (v2):** bent in, the arm reaches |Y| 21.46, past the rim's outer face at 21.9. So the base rim has a 12.6 mm gap inside each post (`RIM_GAP_HX`). The rim stays at the corners and along the sides, which still locate the cap.
+- **Risk:** the arms bend across the print layers, which is PETG's weak direction. They are the part most likely to crack over many wash cycles. If they do:
+  - try a 1.0 mm `BARB_DEPTH`, which hooks 0.8 mm and gives about 1.1% strain;
   - or a thinner arm, which is weaker but bends more easily.
-- **Overhang:** each barb's catch face overhangs 1.3 mm when the cap prints upside down. It is the only overhang; it printed at 0.65 mm in v1.
+- **Overhang:** each barb's catch face overhangs 1.3 mm when the cap prints upside down. It is the only overhang.
 
 ## B: twist details
 
-- **Base opening:** the 30 × 40 mm ring has to turn inside the base, so the base has a Ø47.0 bore; the ring's bead corners reach R23.11.
-- **Latch geometry:** rim R25.9, lugs R27.6, cap skirt R27.75–30.0.
-  - Lugs, hooks, stops, detents and pads keep the v17 profiles and angles (pitch 5.6 mm, 48° twist).
-  - The latch was built by `_sweep_helical_arc_lug` and `_revolve_sector_on_plane`, copied from `../steps/29_...py`.
-- **Weight:** the drum is solid around the rectangular pocket, which is why it is nearly twice the snap cap's mass. Lightening pockets opening downward could take some of it out.
+| Section through the joint, at lock (blue base, orange cap) | Whole pod, cut through Y |
+|---|---|
+| ![joint section](images/twist_joint_section.jpg) | ![section](images/twist_section.jpg) |
+
+The joint's numbers and builders are in `steps/_common.py` (the `TW_*` block, `twist_base_joint`, `twist_cap_skirt`), shared by the full parts and the coupons.
+
+- **Why v2 was loose:**
+  - Its skirt hung 0.15 mm over the flange, so the cap could drop 0.15 mm.
+  - It could also slide 0.15 mm sideways (radial clearance).
+  - The hooks had 4.3° (about 2 mm) between the hard stop and the detent.
+- **v3 holds it in Z, X and Y:**
+  - The skirt's 45° inner chamfer sits on a 45° cone round the foot of the base rim. The cone centres the cap and sets its height.
+  - The hooks are raised `TW_DELTA` (0.3 mm, from the coupons) into the lugs. Hooks and lugs share the 5.6 mm pitch, so the gap closes like a screw thread, 0.016 mm per degree.
+  - Over the last 64 × `TW_DELTA` degrees of the twist (about 19° for 0.3), the lugs pull the cap down onto the cone, and the hooks, lugs, skirt and rim flex slightly.
+  - The 45° hook/lug faces also centre the cap.
+- **v3 holds it in rotation:** at lock each hook sits 0.10 mm from a hard stop and 0.11 mm from a round detent pin.
+  - The pin is an R0.8 vertical pin reaching 0.25 mm into the hooks' path, just past the shortened lug end (lugs 68–108°, v2 68–110°).
+  - Unlocking, the hook's end rides over the pin's round flank (the skirt flexes out 0.25 mm).
+  - Total free turn is 0.22 mm, against v2's 4.3°, and the preload's friction holds it.
+- **Smaller:** everything moved in to just clear the turning unit.
+  - The ring's bead (R23.11) turns in the flange bore (R23.36).
+  - A 45° inner cone then steps the rim in over it, to an inner face of R21.62 above Z 3.74, where only the enclosure (R21.31) is inside.
+  - Rim R21.62–23.22, lugs to R24.42, skirt R24.62–26.22 (1.6 mm, as the rim). Cap Ø60.0 → Ø52.4, flange Ø69.0 → Ø61.4.
+  - The plug bays still reach 6.4 mm past the enclosure wall (v17: 6.3). For that, the cap has two small ears at ±X, carrying the wire channels to X ±26.5 (0.9 mm past the drum, from Z 6.0 up).
+- **Radial clearances** are 0.2 mm (`TW_CR`), hook to rim and skirt to lugs/pads. They only have to clear; the cones do the centring.
+- **Print:** the base's inner cone and the lug undersides are 45° overhangs (right side up); the hooks' top faces are 45° overhangs in the upside-down cap. No supports.
+- **Known modelling error:** the helical sweeps (as in v17) drift about ±0.01 mm in height along a hook. The measured preload is 0.29 / 0.28 / 0.27 mm at the start, middle and end of each hook for `TW_DELTA` 0.3. That is below print accuracy.
+
+### Twist-lock test coupons (`steps/25_twist_coupons.py`)
+
+![coupons](images/coupons_all.jpg)
+
+- **What they are:** only the joint, cut from the same code as the full parts.
+  - Base ring: the cone foot, rim, lugs, stops, detents and pads on a 1.2 mm ring with two grip tabs; 3.1 g.
+  - Four cap rings: the skirt with its chamfer, hooks and wire drop slots, under a 2.0 mm top ring; 3.3 g each.
+- **The four caps:**
+
+  | Dots on top | `TW_DELTA` | Measured hook-to-lug at lock (middle) |
+  |---|---|---|
+  | 1 | 0.00 mm | +0.02 mm (a hair loose) |
+  | 2 | 0.10 mm | −0.08 mm preload |
+  | 3 | 0.20 mm | −0.18 mm |
+  | 4 | 0.30 mm | −0.28 mm |
+
+- **Result (2026-12-21):** coupon 4 (0.3 mm) fitted best, and the full cap uses it. Its skirt and hooks are the same solid as that coupon's (1,112.91 mm³, all in common).
+  - Above the skirt, the full cap is a solid drum, stiffer than the coupon's 2 mm ring, and the full base's flange is thicker than the coupon's. So the full pod may feel a little tighter than the coupon did.
+  - If it is too tight, rebuild with `--set twist_delta=0.2`.
+- **How to test:** print the base right side up and the caps upside down, at the settings you will use for the real parts. Try each cap.
+  - It should drop on freely, get stiff over the last few degrees, click past the detents, and then not move at all.
+  - Too loose: try the next cap up. Won't reach the click, or too hard to turn: the next cap down.
+- **Then:** rebuild the full twist cap with that value, e.g. `--set twist_delta=0.2` on steps 20, 90, 95 (the default is now 0.3). Step 90 checks the coupon base joint equals the full base's (1,466.64 mm³ in common), and the matching coupon cap's skirt the full cap's (1,112.91 mm³).
+- **Between steps:** the steps are 0.1 mm. In-between values (for example `--set coupon_deltas=0.15,0.25`) can be made the same way.
 
 ## Checks (`steps/90_check.py`, against the real meshes)
 
@@ -79,47 +140,67 @@ There are two latch options to compare:
 - **Snap:**
   - Cap vs. base overlap when assembled is 0 mm³.
   - The barbs hook 1.08 mm into the posts.
-  - The arm's whole path while bent in (Y 21.47–22.90, Z 2.2–6.6) vs. the base is 0 mm³.
-- **Twist base vs. itself turned 180°:** 5.8 mm³ differ, which is the notch alone. That is why the v1 twist base needs no reprint.
-- **Twist:** cap vs. base overlap is 0 mm³ locked and 0 mm³ just dropped on (45–48°). From 6° to 42°, only the detent beads overlap (about 0.6 mm³), riding 0.25 mm under the hooks as on the small pods.
+  - The arm's whole path while bent in (Y 21.46–22.90, Z 2.2–6.6) vs. the base is 0 mm³.
+- **Twist base vs. itself turned 180°:** 5.8 mm³ differ, which is the notch alone.
+- **Twist fit, measured by walking through the solids** (full cap and every coupon):
+  - Seat: cap chamfer on the base cone at 45°, 135°, 225° and 315° (within the 0.01 mm probe step).
+  - Hook to lug: as in the coupon table.
+  - Hook leading end over the cone: 0.23 mm + `TW_DELTA`.
+  - Hard stop 0.103 mm, detent 0.113 mm. Radial: hook to rim 0.205 mm, skirt to pad 0.210 mm.
+- **Twist overlap through the turn** (full cap, `TW_DELTA` 0.3; the same as coupon 4):
+  - 8.9 mm³ at lock: the preload, 4.1 at 8°, 0.7 at 16°, gone by 24°.
+  - About 0.25 mm³ from there to 40°: the detent pins riding under the hooks.
+  - 0 from 44° to 48°, so the cap drops on and lifts off freely.
+  - Turning 0.5° past lock adds the stop.
+- **LED window (both caps):** the roof is open over the LED's centre. The clear circle round it has R1.70 (the shaft's half width), and 73% of the LED's 5 × 5 mm is under the opening.
 - **Closest gaps:** 0.10 mm at the ceiling, 0.16 mm at the pocket walls.
 - **STLs:** exported volumes match the solids within 0.06%.
 
 ## Measured, chosen, unknown
 
 - **Measured from the STLs:**
-  - Ring bead: 30.0 × 40.0 mm, corner R ≈ 4.75, reaching R23.11; Z −1.0..2.4.
-  - Enclosure body: 26.38 × 36.38 mm.
-  - Back cap: 27.08 × 37.08 mm.
+  - Ring bead: 30.0 × 40.0 mm, corner R ≈ 4.75, reaching R23.11 at Z 0.2–0.6; under R22.4 above Z 1.7.
+  - Enclosure body: 26.38 × 36.38 mm, corners reaching R21.31.
+  - Back cap: 27.08 × 37.08 mm plate, 1.0 mm, on a 22.48 × 32.48 × 2.0 mm plug. Pushed in, its top is at Z 14.9.
   - JST windows: Y −5.65..1.05, Z 10.1..13.9.
   - Short-wall slot: X ±2.15 at +Y.
 - **Chosen:**
   - 1.0 mm ring protrusion.
-  - Plug bays sized like v17 (8.0 mm wide, 6.3 mm beyond the enclosure wall).
-- **Found in the first prints (v1):** the arrow pointed the wrong way, and the 0.65 mm barbs were too small to hook into the post windows.
+  - Plug bays 8.0 mm wide, reaching at least v17's 6.3 mm beyond the enclosure wall (twist 6.4, snap 7.9).
+  - Twist: 1.6 mm rim and skirt, 1.2 mm lugs and hooks, 0.2 mm radial clearance, 0.1 mm rotary gaps.
+  - `TW_DELTA` 0.3, from the printed coupons.
+- **Found in prints:**
+  - v1: the arrow pointed the wrong way, and the 0.65 mm barbs were too small to hook into the post windows.
+  - v2: the twist lock was loose in all directions, the caps were 1.7 mm too tall (back cap not pushed in), and the round variant was too large.
+  - v3 coupons: 0.3 mm preload fitted best.
 - **Unknown, to test with prints:**
+  - Whether the full twist pod at 0.3 feels like coupon 4 (it may be a little tighter).
+  - Whether the LED is bright enough through the back cap. Its position is inferred from the board files, not measured.
+  - Whether the 1.6 mm twist skirt keeps its click after many cycles.
   - Whether 1.0 mm is the right protrusion for the VCA.
   - Grip-rib friction.
-  - Whether the 1.3 mm barb holds without cracking the arm.
-  - How well the 1.3 mm catch-face overhang prints.
-  - The plug length at the VCA board's side connectors.
+  - Whether the 1.3 mm barb holds without cracking the snap arm.
+  - Whether the twist's 6.4 mm plug bays are long enough for the VCA's JST plugs and their wire bend.
   - What the enclosure's +Y short-wall slot is for (the pocket leaves 1 mm of relief there).
 
 ## Files and running
 
-- `versions/vca_pod_v2.f3d`: the whole design, including the reference unit as mesh bodies (export the ring from there if you need its STL). `vca_pod_v1.f3d` is the first version.
-- `steps/`: the build, numbered. `_common.py` holds the shared numbers and the helpers copied from v17.
-- `reference/`: the meshes steps 05 and 90 read (STLs are gitignored; see `reference/README.md`).
+- `versions/vca_pod_v3.f3d`: the whole design, including the coupons and the reference unit as mesh bodies (export the ring from there if you need its STL). `vca_pod_v1.f3d` and `vca_pod_v2.f3d` are the earlier versions.
+- Fusion cloud, project "VibraForge Organizer": `20261221_vca_shirt_pod_v3` (v1: `20261220_vca_shirt_pod`, v2: `20261220_vca_shirt_pod_v2`). Saved with `steps/96_save_cloud.py`.
+- `steps/`: the build, numbered. `_common.py` holds the shared numbers, the twist joint, and the helpers copied from v17.
+- `reference/`: the meshes steps 05, 80 and 90 read (STLs are gitignored; see `reference/README.md`).
 - `tools/fusion_run.ps1`: a PowerShell version of `run.py` for Windows without Python. It uses the repo's `prelude.py`.
 
 From the repo root:
 
 ```
+python run.py vibraforge-cases/vca-pod/steps/05_reference_unit.py --write --doc vca_pod --project vibraforge-cases/vca-pod
 python run.py vibraforge-cases/vca-pod/steps/10_snap_variant.py --write --doc vca_pod --project vibraforge-cases/vca-pod
 python run.py vibraforge-cases/vca-pod/steps/20_twist_variant.py --write --doc vca_pod --project vibraforge-cases/vca-pod
-python run.py vibraforge-cases/vca-pod/steps/05_reference_unit.py --write --doc vca_pod --project vibraforge-cases/vca-pod
+python run.py vibraforge-cases/vca-pod/steps/25_twist_coupons.py --write --doc vca_pod --project vibraforge-cases/vca-pod
 python run.py vibraforge-cases/vca-pod/steps/90_check.py --doc vca_pod --project vibraforge-cases/vca-pod
-python run.py vibraforge-cases/vca-pod/steps/95_export.py --doc vca_pod --project vibraforge-cases/vca-pod --set label=v3
+python run.py vibraforge-cases/vca-pod/steps/80_render.py --write --doc vca_pod --project vibraforge-cases/vca-pod
+python run.py vibraforge-cases/vca-pod/steps/95_export.py --doc vca_pod --project vibraforge-cases/vca-pod --set label=v4
 ```
 
-Exports go to `stl/vca_*_v3.stl` (bases right side up, caps upside down) and `versions/vca_pod_v3.f3d`, both under `vca-pod/`.
+Add `--set twist_delta=0.2` (for example) to steps 20, 90 and 95 to build the full twist cap with another preload. Exports go to `stl/vca_*_v4.stl` (bases right side up, caps upside down) and `versions/vca_pod_v4.f3d`, both under `vca-pod/`.
