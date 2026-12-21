@@ -22,6 +22,10 @@ v4 hasn't been printed yet.
 | Snap | Cap only | Shorter pocket. The snap base is unchanged since v2 |
 | Twist coupons | Not needed | 0.3 was chosen with the v3 coupons. `steps/25` still builds them, at the v4 radius |
 
+The four v4 parts are committed in `stl/`: `vca_snap_base_v4.stl`, `vca_snap_cap_v4.stl`, `vca_twist_base_v4.stl` and `vca_twist_cap_v4.stl`. The repo ignores `*.stl`, so they were added with `git add -f`.
+- Bases are right side up and caps upside down, as they print.
+- Starting fresh, print all four. Each pod also needs two v17 `pod_wire_plug.stl`, one per cable (`../steps/30_export_v17_wire_plug_stl.py`).
+
 **Goal:** bring the large VibraForge VCA vibration unit in line with the final small round pods (`../` v15–v17). A PETG ring is sewn to the outside of the base-layer shirt, and a cap holds the unit with its cables still plugged in. The cap comes off for washing.
 
 There are two latch options to compare:
@@ -204,6 +208,7 @@ The joint's numbers and builders are in `steps/_common.py` (the `TW_*` block, `t
 
 - `versions/vca_pod_v4.f3d`: the whole design, including the coupons and the reference unit as mesh bodies (export the ring from there if you need its STL). `vca_pod_v1.f3d` to `vca_pod_v3.f3d` are the earlier versions.
 - Fusion cloud, project "VibraForge Organizer": v1 `20261220_vca_shirt_pod`, v2 `20261220_vca_shirt_pod_v2`, v3 `20261221_vca_shirt_pod_v3`. v4 is not saved there yet. Saves use `steps/96_save_cloud.py`.
+- `stl/`: the v4 print files (committed). Other exports there stay ignored.
 - `steps/`: the build, numbered. `_common.py` holds the shared numbers, the twist joint, and the helpers copied from v17.
 - `reference/`: the meshes steps 05, 80 and 90 read (STLs are gitignored; see `reference/README.md`).
 - `tools/fusion_run.ps1`: a PowerShell version of `run.py` for Windows without Python. It uses the repo's `prelude.py`.
