@@ -11,7 +11,10 @@
 #   click past the detents), 48 deg CCW to release. Base prints right side up, cap upside down, no supports.
 # v3: tight in Z, XY and rotation (see the twist-lock notes in _common.py), 7.6 smaller, 1.7 lower.
 
-TC_X_TIP = 26.5           # wire plug face: plug bays end at 19.6 (6.4 past the enclosure wall)
+TC_X_TIP_MIN = 26.5       # wire plug face at least here: plug bays end 6.4 past the enclosure wall (v17: 6.3)
+TC_X_DRUM = math.sqrt(TW_R_OUT ** 2 - (PORT_YC - JST_W / 2.0 - 0.9) ** 2) - 0.1   # drum surface at the channel edge (v2)
+TC_X_TIP = max(TC_X_TIP_MIN, TC_X_DRUM)
+TC_EARS = TC_X_TIP > TC_X_DRUM + 1e-6    # v3 (drum R26.22) needed ears to reach 26.5; v4 (R27.96) does not
 TC_EAR = dict(x0=20.0, hw=4.4, rc=1.5, z0=6.0)   # ears carry the channel past the drum (R26.22) to TC_X_TIP
 TB_SEW_R, TB_SEW_N = TW_R_OUT + 1.7, 12          # holes clear outside the cap, as v17
 TB_FLANGE_R = TB_SEW_R + 2.8
@@ -88,8 +91,8 @@ def build_twist_cap(px, py):
     b.name = 'VCA Twist Cap'
     sk.isLightBulbOn = False
 
-    pl_e = zplane(c, TC_EAR['z0'], 'pl %s ear bot' % tag)
-    for lab, sx in (('in', -1.0), ('out', 1.0)):
+    pl_e = zplane(c, TC_EAR['z0'], 'pl %s ear bot' % tag) if TC_EARS else None
+    for lab, sx in ((('in', -1.0), ('out', 1.0)) if TC_EARS else ()):
         sk = c.sketches.add(pl_e)
         sk.name = 'sk %s wire ear %s' % (tag, lab)
         x0, x1 = px + sx * TC_EAR['x0'], px + sx * TC_X_TIP

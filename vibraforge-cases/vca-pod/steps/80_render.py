@@ -26,7 +26,7 @@ def shots():
             out.append(('snap_latch', [base, cap], (px, py + 24.5, 4.5), (0.30, 1.0, 0.30), 2.4, 5.5))
             out.append(('snap_base_rim_gap', [base], (px, py + 22.0, 3.0), (0.35, -0.55, 0.75), 2.6, 6.0))
         if v == 'twist':
-            out.append(('twist_base_joint', [base], (px, py + 23.0, 4.5), (0.55, 0.45, 0.55), 2.6, 6.0))
+            out.append(('twist_base_joint', [base], (px, py + TW_R_RO - 0.2, 4.5), (0.55, 0.45, 0.55), 2.6, 6.0))
     caps = [cpn_cap_name(d) for d in CPN_DELTAS]
     bx, by = CPN_BASE_AT
     x_mid = (bx - 33.0 + cpn_cap_at(len(caps) - 1)[0] + TW_R_OUT) / 2.0
@@ -77,7 +77,8 @@ def section_shots():
     base, cap = VARIANT_BODIES['twist']
     th = TW_TH_HOOK + TW_SPAN_HOOK / 2.0
     a = math.radians(th)
-    joint = (px + 24.0 * math.cos(a), py + 24.0 * math.sin(a), 5.0)
+    r_j = (TW_R_RI + TW_R_OUT) / 2.0
+    joint = (px + r_j * math.cos(a), py + r_j * math.sin(a), 5.0)
     out = [
         ('twist_section', [(base, COL_BASE, (0, 0)), (cap, COL_CAP, (0, 0))], (px, py), (px, py), th,
          (px, py, 8.0), 7.0, None),
@@ -88,7 +89,7 @@ def section_shots():
         bx, by = CPN_BASE_AT
         i = min(1, len(CPN_DELTAS) - 1)
         cx, cy = cpn_cap_at(i)
-        cj = (bx + 24.0 * math.cos(a), by + 24.0 * math.sin(a), 5.0)
+        cj = (bx + r_j * math.cos(a), by + r_j * math.sin(a), 5.0)
         out.append(('coupon_joint_section', [(CPN_BASE, COL_BASE, (0, 0)),
                                              (cpn_cap_name(CPN_DELTAS[i]), COL_CAP, (bx - cx, by - cy))],
                     None, (bx, by), th, cj, 1.5, 0.6))
@@ -215,7 +216,7 @@ def run(_context: str):
                 cam.target = P(px, py, Z_TOP)
                 cam.eye = adsk.core.Point3D.create(px * MM, py * MM, Z_TOP * MM + 20.0)
                 cam.upVector = adsk.core.Vector3D.create(0, 1, 0)
-                cam.viewExtents = 6.4
+                cam.viewExtents = 6.8
                 for _ in range(2):
                     vp.camera = cam
                     vp.refresh()

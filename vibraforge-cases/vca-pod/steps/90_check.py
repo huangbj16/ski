@@ -252,21 +252,22 @@ def twist_fit(base, cap, c, off, delta, label):
 
 def coupon_match(full_base, full_cap, cpn_base, cpn_caps):
     c_full = VARIANT_ORIGIN['twist']
-    ring_b = _tmp_annulus(c_full, 21.0, 26.0, FLANGE_T, TW_RIM_TOP + 0.3)
-    ring_c = _tmp_annulus(c_full, 22.5, 26.0, TW_Z_SB - 0.1, TW_Z_CAPFLOOR - 0.05)
+    rb, rc = (TW_R_RI - 0.6, TW_R_FOOT + 0.8), (TW_R_HI - 0.9, TW_R_OUT - 0.2)
+    ring_b = _tmp_annulus(c_full, rb[0], rb[1], FLANGE_T, TW_RIM_TOP + 0.3)
+    ring_c = _tmp_annulus(c_full, rc[0], rc[1], TW_Z_SB - 0.1, TW_Z_CAPFLOOR - 0.05)
     fb = _common_mm3(_moved(full_base), ring_b)
     cb_t = _moved(cpn_base, c_full[0] - CPN_BASE_AT[0], c_full[1] - CPN_BASE_AT[1])
     cb = _common_mm3(cb_t, ring_b)
-    log('  coupon base joint vs full base joint (R21..26, Z 2..%.1f): %.2f vs %.2f mm3, %.2f in common' % (
-        TW_RIM_TOP + 0.3, cb, fb, _common_mm3(_tmp_common(ring_b, cb_t), _moved(full_base))))
+    log('  coupon base joint vs full base joint (R%.1f..%.1f, Z 2..%.1f): %.2f vs %.2f mm3, %.2f in common' % (
+        rb[0], rb[1], TW_RIM_TOP + 0.3, cb, fb, _common_mm3(_tmp_common(ring_b, cb_t), _moved(full_base))))
     fc = _common_mm3(_moved(full_cap), ring_c)
     for i, (d, cap) in enumerate(cpn_caps):
         at = cpn_cap_at(i)
         cc_t = _moved(cap, c_full[0] - at[0], c_full[1] - at[1])
         cc = _common_mm3(cc_t, ring_c)
         inter = _common_mm3(_tmp_common(ring_c, cc_t), _moved(full_cap))
-        log('  coupon cap d%.2f skirt vs full cap (delta %.2f) skirt (R22.5..26, Z 2.1..7.55): %.2f vs %.2f mm3, '
-            '%.2f in common' % (d, TW_DELTA, cc, fc, inter))
+        log('  coupon cap d%.2f skirt vs full cap (delta %.2f) skirt (R%.1f..%.1f, Z 2.1..7.55): %.2f vs %.2f mm3, '
+            '%.2f in common' % (d, TW_DELTA, rc[0], rc[1], cc, fc, inter))
 
 
 def _tmp_common(t1, t2):
@@ -305,6 +306,36 @@ def led_window(cap, px, py):
         'under the opening' % (LED_X, LED_Y, min(reach), max(reach), 100.0 * n_in / n_all))
 
 
+def lift_out(base, pts, px, py, deg, r_min=None):
+    """v4: the cap comes off with the unit in it, ring included, while the base stays sewn on. Lift the unit
+    straight up out of the base in 0.25 steps (turned deg CCW from lock: the twist's unlock angle) and look for
+    unit points inside the base on the way. r_min: skip points nearer the axis (no base material there)."""
+    zmax = bbox_mm(base)[1][2]
+    moved = []
+    for lab, p in pts:
+        q = rotate(p, px, py, deg) if deg else p
+        if q[2] > zmax + 0.1 or (r_min is not None and math.hypot(q[0] - px, q[1] - py) < r_min):
+            continue
+        moved.append((lab, q))
+    hits, n_dz = [], 0
+    z_lo = min(q[2] for _, q in moved) if moved else zmax
+    dz = 0.0
+    while dz <= zmax - z_lo + 0.25:
+        cand = [(lab, (q[0], q[1], q[2] + dz)) for lab, q in moved if -0.1 <= q[2] + dz <= zmax + 0.1]
+        h = inside_count(base, cand)
+        if h:
+            hits.append((round(dz, 2), len(h), h[0]))
+        n_dz += 1
+        dz += 0.25
+    what = 'unit lifted out of %s%s (%d steps to %.1f mm, %d points)' % (
+        base.name, ', turned %+.0f deg' % deg if deg else '', n_dz, dz - 0.25, len(moved))
+    if not hits:
+        log('  %s: clear' % what)
+    else:
+        log('  %s: BLOCKED at %d lifts, first at +%.2f mm (%d points, e.g. %s)' % (what, len(hits), hits[0][0],
+                                                                             hits[0][1], hits[0][2]))
+
+
 def report_hits(what, hits):
     if not hits:
         log('  %-44s clear' % what)
@@ -333,6 +364,7 @@ def run(_context: str):
         led_window(cap, px, py)
         if variant == 'snap':
             report_hits('unit vs %s' % base.name, inside_count(base, pts))
+            lift_out(base, pts, px, py, 0.0)
             log('  cap vs base overlap, assembled: %.3f mm3' % overlap_mm3(cap, base))
             snap_latch(cap, base, px, py)
         else:
@@ -341,6 +373,7 @@ def run(_context: str):
                 volume_mm3(base) - same))
             for deg in (0.0, 12.0, 24.0, 36.0, 48.0):
                 report_hits('unit vs %s, turned %+.0f deg' % (base.name, deg), inside_count(base, pts, deg, px, py))
+            lift_out(base, pts, px, py, TW_TWIST, r_min=TW_R_BORE - 0.6)
             twist_fit(base, cap, (px, py), (0.0, 0.0), TW_DELTA, 'full twist cap on base')
             try:
                 cb = body(CPN_BASE, CPN_BASE)

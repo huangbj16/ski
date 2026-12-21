@@ -52,7 +52,9 @@ SEW_D = 2.8
 Z_SKIRT_BOT = 2.15           # cap skirt 0.15 above the flange
 Z_CEIL = BACK_TOP_Z + 0.10   # pocket ceiling, 0.1 above the back cap
 Z_TOP = Z_CEIL + 2.2         # 2.2 roof (1.0 arrow inset leaves 1.2)
-POCKET_W, POCKET_L, POCKET_RC = 27.4, 37.4, 3.4   # 0.16/side over the back cap, 0.51/side over the body
+POCKET_W, POCKET_L, POCKET_RC = 27.4, 36.9, 3.4   # v4: 0.5 shorter (v3 37.4): 0.26/side over the body's length,
+#                                                   0.51/side over its width (the grip ribs hold it across)
+POCKET_L_TOP, POCKET_Z_TOP = 37.4, BACK_TOP_Z - 1.1   # the back cap's 37.08 plate (Z 13.9..14.9) keeps v3's 0.16/side
 RIB_YS = (10.0, -13.0)       # grip ribs on both long pocket walls, clear of the plug bays
 RIB_R = 0.45                 # rib tip 0.06 clear of the enclosure body, as the small pods' 0.055
 RIB_Z1 = 12.5
@@ -291,9 +293,17 @@ def cap_pocket(c, b, px, py, z0, tag):
     prof = _add_rounded_rect_xy(sk, px, py, POCKET_W, POCKET_L, POCKET_RC, z0)
     extrude(c, prof, CUT, '%f mm' % (Z_CEIL - z0), (0, 0, 1), participants=[b], name='%s VCA unit pocket' % tag)
     sk.isLightBulbOn = False
+    # v4: the top of the pocket keeps v3's length for the back cap's plate, which is 0.7 longer than the body
+    pl_t = zplane(c, POCKET_Z_TOP, 'pl %s plate relief' % tag)
+    sk = c.sketches.add(pl_t)
+    sk.name = 'sk %s back cap plate relief' % tag
+    prof = _add_rounded_rect_xy(sk, px, py, POCKET_W, POCKET_L_TOP, POCKET_RC, POCKET_Z_TOP)
+    extrude(c, prof, CUT, '%f mm' % (Z_CEIL - POCKET_Z_TOP), (0, 0, 1), participants=[b],
+            name='%s back cap plate relief' % tag)
+    sk.isLightBulbOn = False
 
     # +Y end: the enclosure's short wall has a wire slot at X -2.15..2.15, Z 2.6..8.6; keep 1 mm clear of it
-    box_cut(c, b, px - 3.0, px + 3.0, py + POCKET_L / 2.0 - 0.2, py + POCKET_L / 2.0 + 1.0, z0, 10.0,
+    box_cut(c, b, px - 3.0, px + 3.0, py + POCKET_L / 2.0 - 0.2, py + POCKET_L_TOP / 2.0 + 1.0, z0, 10.0,
             '%s end slot relief' % tag)
 
     sk = c.sketches.add(pl)
@@ -398,7 +408,10 @@ def top_chamfer(c, b, tag):
 # hooks sit 0.1 from a hard stop and 0.1 from a round detent. Everything moved in to just clear the turning unit:
 # the ring's bead (R23.11) turns in the flange bore, and above the cone only the enclosure (R21.31) is inside the rim.
 TW_R_BORE = RING_DIAG + 0.25          # 23.36 flange bore
-TW_R_RI = BODY_R_MAX + 0.31           # 21.62 rim inner face above the foot
+TW_R_RI = TW_R_BORE                   # 23.36 v4: the rim's inner face rises straight from the flange bore, so the
+#                                       unit lifts out with its ring (bead corners R23.11) when the cap comes off
+#                                       and the base stays sewn on. v3 stepped it in on a 45 deg cone to R21.62
+#                                       (BODY_R_MAX + 0.31), which made the pod smaller but trapped the ring.
 TW_T_RIM = 1.6
 TW_R_RO = TW_R_RI + TW_T_RIM          # 23.22 rim outer face
 TW_H_LUG = 1.2
@@ -475,11 +488,11 @@ def _revolve_full(c, b, px, py, rz_poly, op, name, theta=45.0):
 def twist_base_joint(c, b, px, py, tag):
     """Cone foot and rim, 2 helical lugs, 2 hard stops, 2 round detents, 2 centring pads, on body b, whose flange
     (top at FLANGE_T) already has the TW_R_BORE bore. Shared by the twist base and the base coupon."""
-    _revolve_full(c, b, px, py, [
-        (TW_R_BORE, FLANGE_T - 0.5), (TW_R_FOOT, FLANGE_T - 0.5), (TW_R_FOOT, TW_Z_FOOT),
-        (TW_R_RO, tw_cone_z(TW_R_RO)), (TW_R_RO, TW_RIM_TOP), (TW_R_RI, TW_RIM_TOP),
-        (TW_R_RI, FLANGE_T + (TW_R_BORE - TW_R_RI)), (TW_R_BORE, FLANGE_T),
-    ], JOIN, '%s cone foot and rim' % tag)
+    sec = [(TW_R_BORE, FLANGE_T - 0.5), (TW_R_FOOT, FLANGE_T - 0.5), (TW_R_FOOT, TW_Z_FOOT),
+           (TW_R_RO, tw_cone_z(TW_R_RO)), (TW_R_RO, TW_RIM_TOP), (TW_R_RI, TW_RIM_TOP)]
+    if TW_R_RI < TW_R_BORE - 1e-6:     # v3: an inner 45 deg cone stepped the rim in over the ring
+        sec += [(TW_R_RI, FLANGE_T + (TW_R_BORE - TW_R_RI)), (TW_R_BORE, FLANGE_T)]
+    _revolve_full(c, b, px, py, sec, JOIN, '%s cone foot and rim' % tag)
 
     z0 = tw_lug_z(TW_TH_LUG)
     zt = z0 + TW_H_LUG + TW_LUG_TOP_T
